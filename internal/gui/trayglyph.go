@@ -107,6 +107,9 @@ func trayIconFor(goos string, light bool) (icon []byte, template bool) {
 // dark. It is the largest of trayLinux's birds, the one icon Wails hands
 // the bar until setTrayBirds has given it every size.
 func linuxTrayIcon(light bool) []byte {
+	if productName() != "magpie" {
+		return trayGlyph(linuxTrayColour(light))
+	}
 	c := linuxTrayColour(light)
 	names, _ := fs.Glob(trayLinux, "traylinux/bird-64.png")
 	if len(names) == 1 {

@@ -88,6 +88,64 @@ func TestClaude1MMarked(t *testing.T) {
 	}
 }
 
+func TestClaudeDisconnectDropsEmptyEnv(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	if err := provider.Save(provider.Provider{ID: "v", Name: "V", Chat: "https://example.test/v1", Key: "k", Models: []string{"small"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := catalog.SaveLive("v", "https://example.test/v1", []catalog.Model{{ID: "small", Context: 200000}}); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(home, ".claude", "settings.json")
+	writeFile(t, path, `{"model":"claude-sonnet"}`)
+	a := claude(home)
+	if err := a.Field("model").Set("v/small"); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := edit.GetJSON(path, "env.ANTHROPIC_BASE_URL"); !ok {
+		t.Fatal("connect did not write env")
+	}
+	if err := a.Unwire(); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := edit.GetJSONRaw(path, "env"); ok {
+		t.Fatal("disconnect left an env object magpie created")
+	}
+	if got, _ := edit.GetJSON(path, "model"); got != "claude-sonnet" {
+		t.Fatalf("model = %q", got)
+	}
+}
+
+func TestClaudeDisconnectKeepsExistingEnv(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	if err := provider.Save(provider.Provider{ID: "v", Name: "V", Chat: "https://example.test/v1", Key: "k", Models: []string{"small"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := catalog.SaveLive("v", "https://example.test/v1", []catalog.Model{{ID: "small", Context: 200000}}); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(home, ".claude", "settings.json")
+	writeFile(t, path, `{"model":"claude-sonnet","env":{"KEEP":"1"}}`)
+	a := claude(home)
+	if err := a.Field("model").Set("v/small"); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Unwire(); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := edit.GetJSON(path, "env.KEEP"); got != "1" {
+		t.Fatalf("env.KEEP = %q", got)
+	}
+}
+
 func TestClaudeFirstCall(t *testing.T) {
 	opts := []Option{
 		{Value: "magpie/x6-relay/openai/gpt-6.2-sol-discount", Ref: "x6-relay/openai/gpt-6.2-sol-discount"},

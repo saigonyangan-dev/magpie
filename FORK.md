@@ -66,8 +66,8 @@ Checked through the GUI save handler and the local gateway, not by calling the r
 | `developer` role and `max_completion_tokens` on Haiku | both accepted |
 | Unknown model id | gateway returns the relay's 404 and names the model |
 | Codex `exec` one prompt | ok. The relay has no WebSocket (`404`); magpie already sends the turn over HTTP |
-| Claude Code one prompt | ok on a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects `x6-relay/openai/gpt-6.2-sol-discount` as `unrecognized_model` and does not call the gateway. Connecting Claude Code, when it would otherwise land on that first listed model, now picks the first `x6-relay` model whose id starts with `claude-` |
-| Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The unused `[model_providers.magpie]` table stays, which upstream leaves on purpose. Claude's model goes back; an empty `env` object can remain |
+| Claude Code one prompt | ok on a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects `x6-relay/openai/gpt-6.2-sol-discount` as `unrecognized_model` and does not call the gateway. Connecting Claude Code, when it would otherwise land on that first listed model, picks the first `x6-relay` model whose id starts with `claude-` |
+| Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The `[model_providers.magpie]` table stays once it has been written. Upstream leaves it so a thread saved while Codex was on magpie still loads, and this fork does the same. Claude's model goes back. An `env` object that was not in the file before magpie connected, and is empty once magpie's keys are gone, is removed |
 
 `claude1M` does not put `[1m]` on an `x6-relay/` id. Claude Code 2.1.335 treats that suffix as an unknown model and never sends the turn.
 
@@ -84,7 +84,10 @@ Version resources say ProductName Relay Launcher. The manifest identity stays `a
 
 Under Wine, `magpie.com version` printed `magpie relay-dev`, and `magpie.com serve` answered `GET /v1/models`. The window itself needs WebView2, which Wine does not have, so the desktop UI was not opened.
 
+## What the window says
+
+A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`), the program file (`magpie.exe`, `magpie.com`) and model ids (`magpie/…`) stay. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
+
 ## Not done yet
 
 - Account login. The customer pastes a relay API key.
-- Tray tooltip, window icon, and the About page still say magpie. Do not rename internal identifiers while changing those.

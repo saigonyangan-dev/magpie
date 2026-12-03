@@ -31,3 +31,48 @@ var relay = {
     return ed;
   },
 };
+
+// A customer build's boot.js sets product. The page then says that name
+// wherever the word magpie is the product, and leaves paths, the program
+// file and model ids (magpie/…) as they are. The credit line keeps magpie.
+(function () {
+  var name = window.bootPrefs && bootPrefs.product;
+  if (name !== "Relay Launcher") return;
+  function say(s) {
+    if (!s || s.indexOf("magpie") < 0) return s;
+    return s.replace(/(^|[^A-Za-z0-9_./\\])magpie(?![A-Za-z0-9_./])/g, function (_, p) { return p + name; });
+  }
+  var painting = false;
+  function paint(root) {
+    if (painting || !root) return;
+    painting = true;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var e = n.parentElement;
+        if (!e || e.closest("script,style,code,textarea,[data-keep]")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (var i = 0; i < nodes.length; i++) {
+      var next = say(nodes[i].nodeValue);
+      if (next !== nodes[i].nodeValue) nodes[i].nodeValue = next;
+    }
+    var about = document.getElementById("about");
+    if (about && !about.querySelector("[data-relay-credit]")) {
+      var row = document.createElement("div");
+      row.className = "row pref";
+      row.dataset.relayCredit = "1";
+      row.innerHTML = '<div class="who"><div class="name">Relay Launcher</div><div class="sub" data-keep="1">Built on magpie (MIT), © yetone.</div></div>';
+      about.prepend(row);
+    }
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.setAttribute("href", "icons/relay.svg");
+    var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (apple) apple.setAttribute("content", name);
+    painting = false;
+  }
+  paint(document.body);
+  new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();

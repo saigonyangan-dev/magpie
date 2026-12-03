@@ -1854,6 +1854,30 @@ func claudeIn(at place) *Agent {
 		forgetValues(peeked)
 		return nil
 	}
+	// dropCreatedEnv removes an env object magpie itself added, once
+	// disconnect has taken magpie's keys out and nothing is left in it.
+	// An env the file already had is left, empty or not.
+	envCreatedKey := at.key("claude.env.created")
+	dropCreatedEnv := func() error {
+		if stashShared()[envCreatedKey] != "1" {
+			return nil
+		}
+		raw, ok := edit.GetJSONRaw(path, "env")
+		if !ok {
+			forget(envCreatedKey)
+			return nil
+		}
+		var m map[string]json.RawMessage
+		if json.Unmarshal([]byte(raw), &m) != nil || len(m) != 0 {
+			forget(envCreatedKey)
+			return nil
+		}
+		if err := edit.DelJSON(path, "env"); err != nil {
+			return err
+		}
+		forget(envCreatedKey)
+		return nil
+	}
 	// unroute takes magpie's endpoint and models out of Claude Code's env
 	// and puts back the endpoint and token the stash kept from before magpie
 	// was wired in; it answers the model Claude Code was on then, for
@@ -1891,6 +1915,9 @@ func claudeIn(at place) *Agent {
 				if err := edit.DelJSON(path, keys...); err != nil {
 					return "", err
 				}
+			}
+			if err := dropCreatedEnv(); err != nil {
+				return "", err
 			}
 			return "", dropStray()
 		}
@@ -1970,6 +1997,9 @@ func claudeIn(at place) *Agent {
 			}
 		}
 		forgetValues(taken)
+		if err := dropCreatedEnv(); err != nil {
+			return "", err
+		}
 		return was, nil
 	}
 	var writeTiers func(main string, tiers map[string]string) error
@@ -2151,6 +2181,13 @@ func claudeIn(at place) *Agent {
 	// writeTiers routes Claude Code through the gateway with main as its
 	// model and each tier on the model given.
 	writeTiers = func(main string, tiers map[string]string) error {
+		// remembered only when this write is what creates env, so a later
+		// disconnect can take the empty object away
+		if stashShared()[envCreatedKey] != "1" {
+			if _, ok := edit.GetJSONRaw(path, "env"); !ok {
+				stash(map[string]string{envCreatedKey: "1"})
+			}
+		}
 		// a 1M model goes in marked [1m] however it was named, or Claude
 		// Code takes it for 200K
 		mark1M := claude1M()
