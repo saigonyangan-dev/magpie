@@ -43,7 +43,6 @@ const remotePage = web && !/^(localhost|127(\.\d+){3}|\[::1\]|::1)$/i.test(locat
 // and settings, until Settings › General turns it off.
 let gatewayMode = web && !!window.bootPrefs?.gateway;
 const GATEWAY_HIDES = ["agents"];
-const RELAY_LAUNCHER_HIDES = ["sessions", "library", "artifacts", "routing", "groups", "gateway", "usage", "masking", "plugins"];
 // Plugins › Built-in (builtins.go, Lxxyx): the window's parts switched off,
 // by id. data-feature="<id>" leaves by a style while off; its tab leaves the
 // nav (navHides), a link opens Agents (show), Settings skips its rows.
@@ -7246,8 +7245,7 @@ function renderAdd() {
   c.title = t("any OpenAI or Anthropic compatible URL");
   c.onclick = () => reEdit({ custom: true });
   const imp = el("button", "text", t("Import…"));
-  c.hidden = true;
-  imp.hidden = true;
+  c.hidden = imp.hidden = true;
   imp.title = t("Bring over providers set up in other apps");
   imp.onclick = openImportApps;
   // the sheet's tools, one group: scrolled out of sight beside the sidebar
@@ -7267,17 +7265,7 @@ function renderAdd() {
   const drawTiles = () => {
     tiles.replaceChildren();
     const f = presetQuery.trim().toLowerCase();
-    const x6 = providers.presets.find((p) => p.id === "x6-relay");
-    if (x6 && !f && !providers.providers.length) {
-      const kind = el("div", "kind");
-      kind.append(el("b", "", t("Your relay")), el("span", "", t("one key, every model")));
-      const grid = el("div", "grid");
-      grid.append(tile(x6));
-      const tip = el("div", "none");
-      tip.append(t("Paste your API key below to connect Relay Launcher to your account."));
-      tiles.append(kind, grid, tip);
-      return;
-    }
+    if (relay.first(tiles, providers, f, tile)) return;
     // the note is found in the words it is shown in, too (远程 for Remote magpie)
     const hit = (pr) => !f || pr.name.toLowerCase().includes(f) || pr.id.includes(f) || hostOf(pr.chat || pr.responses || pr.anthropic).includes(f) || (pr.note || "").toLowerCase().includes(f) || (pr.note ? t(pr.note).toLowerCase().includes(f) : false);
     // a section: its name, what it is in a word, and its rows, three to a line
@@ -9763,7 +9751,7 @@ function drawEditor(p, presetID) {
 
   const of = editing;
   const [adv, advIn] = advFold({ cls: "advanced", editor: true, open: advanced && advanced.of === editing ? advanced.open : advancedSet(draft, p) || (custom && !!(draft.balanceURL || "").trim()), keep: (open) => { advanced = { of, open }; } });
-  const relayOnly = (draft.preset || pr?.id) === "x6-relay";
+  const ro = relay.on(draft, pr);
   // a plugin's panels for this provider (magpie.panels' provider), told
   // which: rows of the form, before Advanced
   const panels = p && magpie.slot?.("provider", { provider: { id: p.id, name: p.name || p.id } }) || "";
@@ -10034,13 +10022,11 @@ function drawEditor(p, presetID) {
     ];
   };
   if (addressField) ed.append(...addressField);
-  if (p?.keyList?.length) ed.append(...field(t("Accounts"), renderKeyAccounts(p), p.routing ? t("Tick every key to use; Routing says how requests spread over them.") : t("Tick every key to use. Requests go to the first; when it runs out of quota or hits a rate limit, the next ticked key takes over.")));
+  if (!ro && p?.keyList?.length) ed.append(...field(t("Accounts"), renderKeyAccounts(p), p.routing ? t("Tick every key to use; Routing says how requests spread over them.") : t("Tick every key to use. Requests go to the first; when it runs out of quota or hits a rate limit, the next ticked key takes over.")));
   if (p?.keyList?.filter((k) => k.on).length > 1) advIn.append(...routingAdvanced(p));
   // a project's fields stay with two keys or more: they aren't a key's
   if (vertex) ed.append(...vertexFields());
-  else if (relayOnly && !p?.keyList?.length) {
-    ed.append(...field(t("API key"), keyWrap, t("Paste your relay API key. Models load automatically after saving.")));
-  }
+  else if (ro) relay.key(ed, p, keyWrap);
   // keys are replaced in Accounts; the box is for no key yet (Kylin_Cloud on X)
   else if (!p?.keyList?.length) ed.append(...field(t("API key"), keyWrap, isNew ? t("Kept in ~/.config/magpie/providers.json, readable by you alone. Nothing is read from your shell.") : ""));
 
@@ -10426,7 +10412,7 @@ function drawEditor(p, presetID) {
     ed.append(...field(t(jev ? "Jev endpoint" : "System One endpoint"), du, tmpl().includes(WORKSPACE) ? t("The address the decision model is asked at, POST …/systemone under it; the workspace ID above fills it in") : jev ? t("The address Jev is asked at; paste the one from your gateway's docs, e.g. Cloudflare's …/accounts/<account id>/ai/run") : t("The address its decision models are asked at, POST …/systemone under it")));
   }
 
-  if (!relayOnly && !custom && !(decides && !p)) {
+  if (!ro && !custom && !(decides && !p)) {
     const ebox = el("div");
     const row = field(t("Endpoints"), ebox, "");
     refreshEndpoints = () => {
@@ -10443,10 +10429,7 @@ function drawEditor(p, presetID) {
     refreshEndpoints();
     ed.append(...row);
   }
-  if (!relayOnly) {
-    ed.append(panels, adv);
-    groupAdvanced(advIn);
-  }
+  if (!ro) { ed.append(panels, adv); groupAdvanced(advIn); }
 
   if (custom) {
     const [more, inner] = advFold({ editor: true, label: t("More endpoints") });
@@ -10508,15 +10491,9 @@ function drawEditor(p, presetID) {
   }
 
   const bar = el("div", "bar");
-  if (relayOnly) {
-    bar.append(el("span", "grow"));
-    const saveBtn = el("button", "text primary", t(isNew ? "Save and load models" : "Save"));
-    saveBtn.onclick = save;
-    bar.append(saveBtn);
-    ed.append(bar);
-    setTimeout(() => key.focus(), 0);
-    return ed;
-  }
+  // save() below is hoisted, and this saveBtn is the one it passes to saving().
+  const saveBtn = el("button", "text primary", t(isNew ? "Add" : "Save"));
+  if (ro) return relay.bar(bar, saveBtn, ed, key, save, isNew);
   if (p) {
     const del = el("button", "text danger", t("Remove"));
     del.onclick = () => providerAction("delete", { id: p.id }, t("{name} removed", { name: p.name }));
@@ -10538,8 +10515,7 @@ function drawEditor(p, presetID) {
   bar.append(el("span", "grow"));
   const cancel = el("button", "text ed-cancel", t("Cancel"));
   cancel.onclick = cancelEdit;
-  const saveBtn = el("button", "text primary", t(isNew ? "Add" : "Save"));
-  const save = () => {
+  function save() {
     if (p && pickingNone()) return editorError(t("Pick a model first."), "warn");
     // a typed icon address first; one that fails stays (hoobnn)
     const waiting = custom && ed.iconFlush?.();
@@ -10661,7 +10637,7 @@ function drawEditor(p, presetID) {
     saving(saveBtn, t(isNew ? "Adding…" : "Saving…"));
     const okMsg = t(isNew ? "{name} added" : "{name} saved", { name: draft.name || draft.id });
     saveAccountModelsDraft(picked).then(() => self.saveGatewayKeys?.(p)).then(() => self.saveAgentAccounts?.(p)).then(() => providerAction("save", body, okMsg), (e) => { doneSaving(saveBtn); editorError(e.message || String(e)); });
-  };
+  }
   saveBtn.onclick = save;
   bar.append(cancel, saveBtn);
   ed.append(bar);
@@ -23406,7 +23382,7 @@ function navHides() {
   if (mode !== "window") return;
   // the reader's own order (navorder.js), imported only once there is one
   window.navArrange ? navArrange() : navList("Order").length && import("./navorder.js").then(navHides, () => {});
-  for (const b of $("#nav").querySelectorAll("button[data-view]")) b.hidden = (gatewayMode && GATEWAY_HIDES.includes(b.dataset.view)) || RELAY_LAUNCHER_HIDES.includes(b.dataset.view) || featureHides(b) || navMine().includes(b.dataset.view);
+  for (const b of $("#nav").querySelectorAll("button[data-view]")) b.hidden = (gatewayMode && GATEWAY_HIDES.includes(b.dataset.view)) || relay.hides.includes(b.dataset.view) || featureHides(b) || navMine().includes(b.dataset.view);
 }
 function applyFeatures(list) {
   if (!Array.isArray(list)) return;

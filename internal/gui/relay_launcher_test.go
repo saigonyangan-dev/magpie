@@ -1,0 +1,82 @@
+package gui
+
+import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// Nav pages are hidden from navHides, which assigns button.hidden. An
+// attribute on the button in index.html is overwritten and conflicts with
+// every upstream edit of that line.
+func TestRelayNavHidesInScriptOnly(t *testing.T) {
+	js, err := os.ReadFile("assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	html, err := os.ReadFile("assets/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	relay, err := os.ReadFile("assets/plugins/relay/relay.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(relay), `hides: ["sessions", "library", "artifacts", "routing", "groups", "gateway", "usage", "masking", "plugins"]`) {
+		t.Fatal("relay.hides is missing")
+	}
+	if !strings.Contains(string(js), "relay.hides.includes(b.dataset.view)") {
+		t.Fatal("navHides does not apply relay.hides")
+	}
+	if !strings.Contains(string(html), `<script src="plugins/relay/relay.js"></script>`) {
+		t.Fatal("index.html does not load relay.js before the page")
+	}
+	nav := regexp.MustCompile(`(?s)<nav class="seg" id="nav".*?</nav>`).Find(html)
+	if nav == nil {
+		t.Fatal("nav not found")
+	}
+	btn := regexp.MustCompile(`<button data-view="([^"]+)"[^>]*>`)
+	for _, m := range btn.FindAllSubmatch(nav, -1) {
+		if strings.Contains(string(m[0]), " hidden") {
+			t.Errorf("nav button %s is hidden in HTML; navHides is the one mechanism", m[1])
+		}
+	}
+}
+
+// A saved X6 key is replaced from the same API key field. The field is
+// not gated on an empty key list, and Save is in scope when the relay
+// bar is built: it is a function declaration, and the button it updates
+// is created before the return.
+func TestRelayEditorReplacesKey(t *testing.T) {
+	js, err := os.ReadFile("assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	relay, err := os.ReadFile("assets/plugins/relay/relay.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(js)
+	if strings.Contains(s, "keyList?.length") && strings.Contains(s, "relayOnly && !p?.keyList") {
+		t.Fatal("relay editor hides the API key once a key is saved")
+	}
+	if !strings.Contains(s, "else if (ro) relay.key(ed, p, keyWrap)") {
+		t.Fatal("relay editor has no API key field")
+	}
+	if !strings.Contains(s, "if (!ro && p?.keyList?.length)") {
+		t.Fatal("relay editor still shows the Accounts list in place of the key field")
+	}
+	if strings.Contains(string(relay), "keyList") {
+		t.Fatal("relay key field is gated on the key list")
+	}
+	if !strings.Contains(s, "function save()") {
+		t.Fatal("provider save is not a function declaration")
+	}
+	bar := strings.Index(s, `const saveBtn = el("button", "text primary"`)
+	back := strings.Index(s, "if (ro) return relay.bar(")
+	fn := strings.Index(s, "function save()")
+	if bar < 0 || back < 0 || fn < 0 || !(bar < back && back < fn) {
+		t.Fatalf("relay Save button is not wired to save() (bar %d back %d fn %d)", bar, back, fn)
+	}
+}

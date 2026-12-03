@@ -2,7 +2,6 @@ package provider
 
 import (
 	"cmp"
-	"os"
 	"slices"
 	"strings"
 )
@@ -971,10 +970,9 @@ func Presets() []PresetDef {
 	return out
 }
 
-// relayPresetOnly keeps Relay Launcher to its operator's endpoint, rather
-// than every preset upstream magpie carries. Set RELAY_PRESET_ONLY=0 to
-// restore the original add sheet while working on the fork.
-func relayPresetOnly() bool { return os.Getenv("RELAY_PRESET_ONLY") != "0" }
+// relayPresetOnly is true only in a customer build (-tags relayonly):
+// Presets then lists x6-relay alone. Tests omit the tag and keep the
+// full upstream table. See relay_preset.go.
 
 // presetAliases are ids presets carried before, each the preset since and
 // the region it is (none: the preset's default): qianfan's first day's
