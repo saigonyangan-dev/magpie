@@ -59,6 +59,17 @@ var relay = {
       var next = say(nodes[i].nodeValue);
       if (next !== nodes[i].nodeValue) nodes[i].nodeValue = next;
     }
+    // tooltips and placeholders are attributes, so the text walk misses them
+    var labeled = root.querySelectorAll("[title],[aria-label],[placeholder]");
+    for (var j = 0; j < labeled.length; j++) {
+      var el = labeled[j];
+      if (el.closest("[data-keep]")) continue;
+      ["title", "aria-label", "placeholder"].forEach(function (a) {
+        var v = el.getAttribute(a);
+        var n = say(v);
+        if (n !== v) el.setAttribute(a, n);
+      });
+    }
     var about = document.getElementById("about");
     if (about && !about.querySelector("[data-relay-credit]")) {
       var row = document.createElement("div");
@@ -74,5 +85,5 @@ var relay = {
     painting = false;
   }
   paint(document.body);
-  new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
 })();

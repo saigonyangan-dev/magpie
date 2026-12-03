@@ -86,7 +86,7 @@ Under Wine, `magpie.com version` printed `magpie relay-dev`, and `magpie.com ser
 
 ## What the window says
 
-A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`), the program file (`magpie.exe`, `magpie.com`) and model ids (`magpie/…`) stay. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
+A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, button tooltips, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`), the program file (`magpie.exe`, `magpie.com`) and model ids (`magpie/…`) stay. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
 
 ## Not done yet
 
