@@ -16,6 +16,7 @@ import (
 // writes is written by now, and the kernel lets go of every handle, so
 // the process ends at once instead (TerminateProcess skips the detaches).
 func endProcess(code int) {
+	flushVisible()
 	_ = windows.TerminateProcess(windows.CurrentProcess(), uint32(code))
 	os.Exit(code) // not reached
 }

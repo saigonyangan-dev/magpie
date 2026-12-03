@@ -82,9 +82,25 @@ var relay = {
       var row = document.createElement("div");
       row.className = "row pref";
       row.dataset.relayCredit = "1";
-      row.innerHTML = '<div class="who"><div class="name">Relay Launcher</div><div class="sub" data-keep="1">Built on magpie (MIT), © yetone.</div></div>';
+      row.innerHTML = '<div class="who"><div class="name">Relay Launcher</div><div class="sub" data-keep="1"></div></div>';
       about.prepend(row);
     }
+    var credit = about && about.querySelector("[data-keep]");
+    if (credit && typeof t === "function") {
+      var line = t("Built on magpie (MIT), © yetone.");
+      if (credit.textContent !== line) credit.textContent = line;
+    }
+    try {
+      if (providers && Array.isArray(providers.providers) && !providers.providers.length && !providers.fileError && !(editing && editing.preset === "x6-relay") && typeof reEdit === "function") {
+        adding = false;
+        reEdit({ preset: "x6-relay" });
+      }
+    } catch (e) {}
+    document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });
+    document.querySelectorAll("button").forEach(function (b) {
+      var label = (b.textContent || "").replace(/\s+/g, "");
+      if (/^(＋|\+)?(Addprovider|添加供应商|Addaprovider|添加第一个供应商)$/i.test(label)) b.hidden = true;
+    });
     if (window.bootPrefs && bootPrefs.noUpdates) {
       ["#update", ".update-pill-row", ".update-auto-row", ".update-every-row", ".update-channel-row", ".update-download-row", ".update-restart-row", "#updateSourceRow", "#updateProxyRow", ".whatsnew-row"].forEach(function (sel) {
         var nodes = document.querySelectorAll(sel);

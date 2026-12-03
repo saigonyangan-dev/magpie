@@ -8,3 +8,7 @@ package agent
 const magpieID = "relay-launcher"
 
 func productWord() string { return "Relay Launcher" }
+
+func commandName() string { return "RelayLauncher" }
+
+func actorHeader() string { return "relay-launcher" }

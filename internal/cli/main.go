@@ -238,6 +238,7 @@ var (
 // Main runs magpie with os.Args, at the version the build was stamped with.
 func Main(v string) {
 	version = v
+	defer flushVisible()
 	if coderun.Helping() {
 		// internal: a run_code script, in a process of its own; it reads
 		// and writes no file of magpie's

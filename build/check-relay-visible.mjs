@@ -7,6 +7,7 @@
 // would read them: prose that still says magpie, other than the credit,
 // fails. Pass a built exe as the first argument to include it.
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
 const credit = "Built on magpie (MIT)";
 const root = new URL("..", import.meta.url).pathname;
@@ -18,7 +19,7 @@ function note(where, text) {
 
 function say(s) {
   if (!s || !/magpie/i.test(s)) return s;
-  if (s.includes(credit)) return s;
+    if (s.includes(credit) || s.includes("基于 magpie（MIT）")) return s;
   if (/usemagpie|yetone\/magpie|discord\.gg|\/magpie\//i.test(s)) return s;
   s = s.replace(/\.config\/magpie/gi, ".config/relay-launcher");
   s = s.replace(/magpie/gi, "Relay Launcher");
@@ -44,7 +45,7 @@ for (const file of ["internal/gui/assets/i18n.js", "internal/gui/assets/index.ht
   for (const s of stringsOf(file)) {
     if (!prose(s) || hidden.test(s)) continue;
     const next = say(s);
-    if (/magpie/i.test(next) && !next.includes(credit)) note(file, s);
+    if (/magpie/i.test(next) && !next.includes(credit) && !next.includes("基于 magpie（MIT）")) note(file, s);
   }
 }
 
@@ -94,7 +95,22 @@ function scanBinary(path) {
   console.log("binary prose still saying magpie: " + seen.size);
 }
 
-if (process.argv[2]) scanBinary(process.argv[2]);
+function scanCLI(bin) {
+  const home = "/tmp/relay-cli-check-home";
+  const cmds = [["--help"], ["help"], ["version"], ["provider", "--help"], ["agent", "--help"], ["settings", "--help"]];
+  for (const args of cmds) {
+    const r = spawnSync(bin, args, { encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home + "/.config" } });
+    const text = (r.stdout || "") + (r.stderr || "");
+    if (/magpie/i.test(text) && !text.includes(credit) && !text.includes("基于 magpie（MIT）")) {
+      note(bin + " " + args.join(" "), text.replace(/\s+/g, " ").slice(0, 180));
+    }
+  }
+}
+
+if (process.argv[2]) {
+  scanBinary(process.argv[2]);
+  scanCLI(process.argv[2]);
+}
 
 if (hits.length) {
   console.log("user-visible magpie, other than the About credit:");

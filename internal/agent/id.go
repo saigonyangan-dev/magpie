@@ -6,3 +6,7 @@ package agent
 const magpieID = "magpie"
 
 func productWord() string { return "magpie" }
+
+func commandName() string { return "magpie" }
+
+func actorHeader() string { return "magpie" }

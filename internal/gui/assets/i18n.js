@@ -4,6 +4,14 @@
 // works. {name} slots are filled by t(str, vars).
 const I18N = {
   zh: {
+    "your relay's fixed endpoint": "中继的固定地址",
+    "Your relay": "你的中继",
+    "one key, every model": "一把密钥，所有模型",
+    "Paste your API key below to connect Relay Launcher to your account.": "在下方粘贴 API 密钥，把 Relay Launcher 连接到你的账户。",
+    "Paste your relay API key. Models load automatically after saving.": "粘贴中继 API 密钥。保存后会自动加载模型。",
+    "Paste a new value for this key; its name, place and settings stay": "粘贴这个密钥的新值；名称、地址和设置保持不变",
+    "Save and load models": "保存并加载模型",
+    "Built on magpie (MIT), © yetone.": "基于 magpie（MIT），© yetone。",
     // the update webhook of a magpie in a container (updatehook.js)
     "Asking {host} to update the container…": "正在请 {host} 更新容器…",
     "{host} took it and updates the container to {v}": "{host} 已收到，正在把容器更新到 {v}",

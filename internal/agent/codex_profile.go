@@ -51,7 +51,7 @@ func codexProviderTable(v1, token string) []edit.KV {
 		// gets the header set there, the user's others kept; written
 		// inline beside that table it defined http_headers twice and
 		// every model switch failed (wztlink1013 on Discord).
-		{Path: "http_headers", Value: edit.Inline{{Path: "x-openai-actor-authorization", Value: "magpie"}}},
+		{Path: "http_headers", Value: edit.Inline{{Path: "x-openai-actor-authorization", Value: actorHeader()}}},
 	}
 }
 
