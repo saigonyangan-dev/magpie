@@ -78,6 +78,12 @@ var relay = {
       row.innerHTML = '<div class="who"><div class="name">Relay Launcher</div><div class="sub" data-keep="1">Built on magpie (MIT), © yetone.</div></div>';
       about.prepend(row);
     }
+    if (window.bootPrefs && bootPrefs.noUpdates) {
+      ["#update", ".update-pill-row", ".update-auto-row", ".update-every-row", ".update-channel-row", ".update-download-row", ".update-restart-row", "#updateSourceRow", ".whatsnew-row"].forEach(function (sel) {
+        var nodes = document.querySelectorAll(sel);
+        for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
+      });
+    }
     var icon = document.querySelector('link[rel="icon"]');
     if (icon) icon.setAttribute("href", "icons/relay.svg");
     var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');

@@ -77,8 +77,10 @@ A short cap on `openai/gpt-6.2-sol-discount` returned `ok` with `finish_reason=s
 
 `sh build/windows/package-relay.sh` cross-compiles the windowed app (`production,relayonly,comlauncher,packedassets,grpcnotrace`, `-H windowsgui`). WebView2 needs no cgo, so the build does not need Windows. It writes:
 
-- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. The program file is still `magpie.exe`, with `magpie.com` beside it.
+- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. The program file is `RelayLauncher.exe`. `magpie.com` beside it runs that program from a terminal.
 - `dist/RelayLauncher-windows-amd64.zip`, the same two programs and a short README.
+
+A relay-only build does not check or download magpie's update feed. About shows the version and no update offer. Accepting upstream's feed would replace this program with stock magpie.
 
 Version resources say ProductName Relay Launcher. The manifest identity stays `ai.usemagpie.magpie`. The binaries are not signed. Windows SmartScreen will warn.
 
@@ -86,7 +88,7 @@ Under Wine, `magpie.com version` printed `magpie relay-dev`, and `magpie.com ser
 
 ## What the window says
 
-A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, button tooltips, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`), the program file (`magpie.exe`, `magpie.com`) and model ids (`magpie/…`) stay. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
+A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, button tooltips, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`) and model ids (`magpie/…`) stay. The Windows program file is `RelayLauncher.exe`; `magpie.com` beside it is the terminal helper. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
 
 ## Not done yet
 

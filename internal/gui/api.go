@@ -1393,6 +1393,9 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		if name := productName(); name != "magpie" {
 			boot["product"] = name
 		}
+		if updatesOff() {
+			boot["noUpdates"] = true
+		}
 		// and the version that served the page: a browser's page reloads
 		// once another answers in its place (visamzh on X), as after its
 		// own restart to update (backAsNew)
