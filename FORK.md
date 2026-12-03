@@ -90,6 +90,17 @@ The window itself needs WebView2, which Wine does not have, so the desktop UI wa
 
 A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, and the page. The config folder it shows is `~/.config/relay-launcher`. Settings › About starts with Relay Launcher and the line `Built on magpie (MIT), © yetone.` Links to usemagpie.ai, the upstream GitHub repository and Discord are not shown. The header logo is the X6 mark, not the magpie bird.
 
+## Sign-in
+
+The first screen is **Log in with X6**. Relay Launcher opens the system browser on the harness authorize URL for the selected line, listens on `127.0.0.1` (never `localhost`) for `/x6/oauth/callback`, checks `state`, and exchanges the code at the same harness host. The device id is a UUID created once per install. The API key from `POST /harness/v1/devices/credential` is stored in `x6-session.json` (mode 0600) in the relay config directory, not in an agent config. Access tokens stay in memory. Refresh, wallet (at least every 60s, backing off on 429), and logout (`POST /harness/v1/auth/logout`, then the local secret is deleted) all use the line that issued the session.
+
+| Line | Harness | Console | Data plane |
+| --- | --- | --- | --- |
+| `cn` (default, pinned) | `https://harness-api.x6.ai` | `https://console.x6.ai` | `https://api.x6.ai` |
+| `global` | `https://harness-api.x6pro.io` | `https://console.x6pro.io` | `https://api.x6pro.io` |
+
+OpenAI-compatible calls use `{data}/v1`. Anthropic uses `{data}` with no extra `/v1`. **Use an API key instead** is still on the first screen for a key the customer already has. The balance row shows USD `available_balance` and `points_remaining` when the wallet returns them.
+
 ## Not done yet
 
-- Account login. The customer pastes a relay API key.
+- A human X6 account is required to finish the browser approval. Everything up to the authorize redirect, and everything after the loopback callback, is covered by a mock harness.

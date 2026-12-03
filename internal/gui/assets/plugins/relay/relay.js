@@ -90,12 +90,7 @@ var relay = {
       var line = t("Built on magpie (MIT), © yetone.");
       if (credit.textContent !== line) credit.textContent = line;
     }
-    try {
-      if (providers && Array.isArray(providers.providers) && !providers.providers.length && !providers.fileError && !(editing && editing.preset === "x6-relay") && typeof reEdit === "function") {
-        adding = false;
-        reEdit({ preset: "x6-relay" });
-      }
-    } catch (e) {}
+    try { x6Card(); } catch (e) {}
     document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });
     document.querySelectorAll("button").forEach(function (b) {
       var label = (b.textContent || "").replace(/\s+/g, "");
@@ -151,6 +146,106 @@ var relay = {
     var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (apple) apple.setAttribute("content", name);
     painting = false;
+  }
+  function x6Card() {
+    var host = document.getElementById("view-providers");
+    if (!host || typeof el !== "function") return;
+    var logged = providers && Array.isArray(providers.providers) && providers.providers.length;
+    var card = document.getElementById("x6login");
+    if (logged || window.x6KeyFallback) {
+      if (card) card.hidden = true;
+      x6Account();
+      return;
+    }
+    if (editing && editing.preset === "x6-relay" && !window.x6KeyFallback) {
+      adding = false;
+      editing = null;
+      draft = null;
+    }
+    var sheet = document.getElementById("addSheet");
+    if (sheet && !sheet.hidden) sheet.hidden = true;
+    if (!card) {
+      card = el("div", "editor roomy");
+      card.id = "x6login";
+      card.style.margin = "28px auto";
+      card.style.maxWidth = "440px";
+      var h = el("div", "ehead");
+      h.append(el("b", "", t("Log in with X6")));
+      card.append(h);
+      card.append(el("div", "hint", t("One click opens the browser. Relay Launcher keeps the device key; you never paste it.")));
+      var line = el("select");
+      line.id = "x6line";
+      [["cn", t("China")], ["global", t("Global")], ["auto", t("Auto, whichever answers faster")]].forEach(function (o) {
+        var op = el("option", "", o[1]);
+        op.value = o[0];
+        line.append(op);
+      });
+      line.value = "cn";
+      line.style.margin = "12px 0";
+      card.append(line);
+      var go = el("button", "text primary", t("Log in with X6"));
+      go.type = "button";
+      var msg = el("div", "hint");
+      go.onclick = function () {
+        go.disabled = true;
+        msg.textContent = t("Opening the browser to sign in…");
+        api("x6/login", { line: line.value, locale: document.documentElement.lang || "" }).then(function () {
+          window.x6KeyFallback = false;
+          return loadProvidersNow();
+        }).then(function () {
+          card.hidden = true;
+          if (typeof show === "function") show("agents");
+        }).catch(function (e) {
+          msg.textContent = (e && e.message) || String(e);
+          go.disabled = false;
+        });
+      };
+      var alt = el("button", "text", t("Use an API key instead"));
+      alt.type = "button";
+      alt.onclick = function () {
+        window.x6KeyFallback = true;
+        card.hidden = true;
+        adding = false;
+        if (typeof reEdit === "function") reEdit({ preset: "x6-relay" });
+      };
+      var bar = el("div", "bar");
+      bar.append(go, alt);
+      card.append(msg, bar);
+      host.prepend(card);
+    }
+    if (card.hidden) card.hidden = false;
+  }
+  var x6Shown = 0;
+  function x6Account() {
+    var now = Date.now();
+    if (now - x6Shown < 15000 && document.getElementById("x6account")) return;
+    x6Shown = now;
+    api("x6/session").then(function (s) {
+      var host = document.getElementById("view-providers");
+      if (!host) return;
+      var bar = document.getElementById("x6account");
+      if (!s || !s.loggedIn) { if (bar) bar.hidden = true; return; }
+      if (!bar) {
+        bar = el("div", "row pref");
+        bar.id = "x6account";
+        host.prepend(bar);
+      }
+      bar.hidden = false;
+      var bits = ["X6", s.line === "global" ? t("Global") : t("China")];
+      if (s.org) bits.push(s.org);
+      if (s.balance) bits.push((s.currency || "USD") + " " + s.balance);
+      if (s.points) bits.push(t("{n} points", { n: s.points }));
+      bar.replaceChildren();
+      var who = el("div", "who");
+      who.append(el("div", "name", bits.join(" · ")));
+      if (s.needsLogin) who.append(el("div", "sub", t("Sign in again to refresh the balance.")));
+      var out = el("button", "text", t("Log out"));
+      out.type = "button";
+      out.onclick = function () {
+        api("x6/logout", {}).then(function () { return loadProvidersNow(); }).then(function () { x6Shown = 0; x6Card(); });
+      };
+      bar.append(who, out);
+    }).catch(function () {});
   }
   paint(document.body);
   new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });

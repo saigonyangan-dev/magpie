@@ -5,6 +5,16 @@
 const I18N = {
   zh: {
     "your relay's fixed endpoint": "中继的固定地址",
+    "Log in with X6": "使用 X6 登录",
+    "One click opens the browser. Relay Launcher keeps the device key; you never paste it.": "点一下就会打开浏览器。Relay Launcher 自己保存设备密钥，不需要粘贴。",
+    "China": "国内",
+    "Global": "全球",
+    "Auto, whichever answers faster": "自动，选应答更快的线路",
+    "Opening the browser to sign in…": "正在打开浏览器以登录…",
+    "Use an API key instead": "改用 API 密钥",
+    "Log out": "退出登录",
+    "{n} points": "{n} 积分",
+    "Sign in again to refresh the balance.": "请重新登录以刷新余额。",
     "Your relay": "你的中继",
     "one key, every model": "一把密钥，所有模型",
     "Paste your API key below to connect Relay Launcher to your account.": "在下方粘贴 API 密钥，把 Relay Launcher 连接到你的账户。",
