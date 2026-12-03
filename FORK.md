@@ -77,7 +77,7 @@ A short cap on `openai/gpt-6.2-sol-discount` returned `ok` with `finish_reason=s
 
 `sh build/windows/package-relay.sh` cross-compiles the windowed app (`production,relayonly,comlauncher,packedassets,grpcnotrace`, `-H windowsgui`). WebView2 needs no cgo, so the build does not need Windows. It writes:
 
-- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. Installed apps shows DisplayName Relay Launcher, Publisher x6.ai, and this exe as DisplayIcon. The program file is `RelayLauncher.exe`. `RelayLauncher.com` beside it runs that program from a terminal.
+- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, a desktop shortcut of the same name (checked by default, and created by a silent install) that uses the X6 icon in `RelayLauncher.exe`, and an uninstaller that removes both shortcuts. Installed apps shows DisplayName Relay Launcher, Publisher x6.ai, and this exe as DisplayIcon. The program file is `RelayLauncher.exe`. `RelayLauncher.com` beside it runs that program from a terminal.
 - `dist/RelayLauncher-windows-amd64.zip`, the same two programs and a short README.
 
 A relay-only build does not check or download an update feed. About shows the version and no update offer.
@@ -91,6 +91,8 @@ The window itself needs WebView2, which Wine does not have, so the desktop UI wa
 A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, and the page. The config folder it shows is `~/.config/relay-launcher`. Settings › About starts with Relay Launcher and the line `Built on magpie (MIT), © yetone.` Links to usemagpie.ai, the upstream GitHub repository and Discord are not shown. The header logo is the X6 mark, not the magpie bird.
 
 ## Sign-in
+
+With no X6 provider saved, the window opens on Providers and shows **Log in with X6**. After that login, or after **Use an API key instead** is saved, it opens Agents. An install that already has the provider opens on Agents. The Agents quick start is those two steps: log in with X6, then connect an agent. The routing step, the plugins row, and the profiles bar are not shown.
 
 The first screen is **Log in with X6**. Relay Launcher opens the system browser on the harness authorize URL for the selected line, listens on `127.0.0.1` (never `localhost`) for `/x6/oauth/callback`, checks `state`, and exchanges the code at the same harness host. The device id is a UUID created once per install. The API key from `POST /harness/v1/devices/credential` is stored in `x6-session.json` (mode 0600) in the relay config directory, not in an agent config. Access tokens stay in memory. Refresh, wallet (at least every 60s, backing off on 429), and logout (`POST /harness/v1/auth/logout`, then the local secret is deleted) all use the line that issued the session.
 

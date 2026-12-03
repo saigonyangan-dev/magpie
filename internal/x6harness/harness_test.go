@@ -149,9 +149,11 @@ func TestLoginSavesSecretOnce(t *testing.T) {
 	line := Line{ID: "cn", Harness: srv.URL, Data: "https://api.x6.ai", Console: "https://console.x6.ai"}
 
 	dir := t.TempDir()
-	oldApply := ApplyKey
+	oldApply, oldUnwire := ApplyKey, Unwire
 	ApplyKey = func(Line, string) (int, error) { return 3, nil }
-	t.Cleanup(func() { ApplyKey = oldApply })
+	unwired := 0
+	Unwire = func() error { unwired++; return nil }
+	t.Cleanup(func() { ApplyKey, Unwire = oldApply, oldUnwire })
 
 	app := &App{Dir: dir, Client: &Client{HTTP: srv.Client()}, Resolve: func(id string) (Line, error) {
 		if id != "cn" {
@@ -221,6 +223,9 @@ func TestLoginSavesSecretOnce(t *testing.T) {
 	}
 	if err := app.Logout(context.Background()); err != nil {
 		t.Fatal(err)
+	}
+	if unwired != 1 {
+		t.Fatalf("logout unwired %d times", unwired)
 	}
 	saved, _ = Load(dir)
 	if saved.APIKey != "" || saved.RefreshToken != "" || saved.DeviceID != first {

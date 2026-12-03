@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 )
@@ -39,3 +40,18 @@ func applyKey(line Line, apiKey string) (int, error) {
 
 // DropKey removes the X6 provider created for the device key.
 var DropKey = func() error { return provider.Delete("x6-relay") }
+
+// Unwire disconnects every agent this build is currently wired into, so
+// logout does not leave Codex or Claude Code pointed at the device key.
+var Unwire = func() error {
+	var err error
+	for _, a := range agent.All() {
+		if a == nil || !a.Wired() {
+			continue
+		}
+		if e := a.Disconnect(); e != nil && err == nil {
+			err = e
+		}
+	}
+	return err
+}

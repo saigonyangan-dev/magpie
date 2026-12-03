@@ -214,6 +214,9 @@ func (a *App) Logout(ctx context.Context) error {
 	if _, err := ClearSecrets(a.dir()); err != nil {
 		return err
 	}
+	if err := Unwire(); err != nil {
+		return err
+	}
 	_ = DropKey()
 	a.mu.Lock()
 	a.access = ""

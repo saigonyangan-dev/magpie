@@ -90,7 +90,7 @@ var relay = {
       var line = t("Built on magpie (MIT), © yetone.");
       if (credit.textContent !== line) credit.textContent = line;
     }
-    try { x6Card(); } catch (e) {}
+    try { x6Card(); x6Boot(); x6Agents(); } catch (e) {}
     document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });
     document.querySelectorAll("button").forEach(function (b) {
       var label = (b.textContent || "").replace(/\s+/g, "");
@@ -146,6 +146,43 @@ var relay = {
     var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (apple) apple.setAttribute("content", name);
     painting = false;
+  }
+  function x6Boot() {
+    // The list is not loaded until Providers is shown, so an empty install
+    // would otherwise stay on Agents. Read it once and open Providers when
+    // there is no account yet. An account already there leaves Agents up.
+    if (window.x6Booted || window.x6Booting) return;
+    if (typeof api !== "function" || typeof show !== "function") return;
+    window.x6Booting = true;
+    api("providers").then(function (p) {
+      window.x6Booted = true;
+      var list = p && Array.isArray(p.providers) ? p.providers : [];
+      window.x6Empty = !list.length;
+      if (window.x6Empty && view === "agents") show("providers");
+    }).catch(function () { window.x6Booting = false; });
+  }
+  function x6Agents() {
+    if (window.x6Empty && providers && Array.isArray(providers.providers) && providers.providers.length && !window.x6WentAgents) {
+      window.x6Empty = false;
+      window.x6WentAgents = true;
+      adding = false;
+      editing = null;
+      draft = null;
+      if (typeof show === "function") show("agents");
+    }
+    document.querySelectorAll(".guide-step[data-step=routing], .ag-install-plugins, #view-agents .profiles, #view-agents > .profiles").forEach(function (n) { if (!n.hidden) n.hidden = true; });
+    var stepTitle = t("Log in with X6");
+    var stepSay = t("One click opens the browser. Relay Launcher keeps the device key; you never paste it.");
+    var step = document.querySelector(".guide-step[data-step=source] .guide-title");
+    if (step && step.textContent !== stepTitle) step.textContent = stepTitle;
+    var say1 = document.querySelector(".guide-step[data-step=source]:not(.done) .guide-say");
+    if (say1 && say1.textContent !== stepSay) say1.textContent = stepSay;
+    var go = document.querySelector(".guide-step[data-step=source] .guide-go");
+    if (go && !go.dataset.x6) {
+      go.dataset.x6 = "1";
+      go.textContent = stepTitle;
+      go.onclick = function (e) { e.stopPropagation(); if (typeof show === "function") show("providers"); };
+    }
   }
   function x6Card() {
     var host = document.getElementById("view-providers");
@@ -249,4 +286,9 @@ var relay = {
   }
   paint(document.body);
   new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
+  // api() arrives with app.js, after this file. Ask once it is there.
+  var x6Timer = setInterval(function () {
+    try { x6Boot(); } catch (e) {}
+    if (window.x6Booted) clearInterval(x6Timer);
+  }, 200);
 })();
