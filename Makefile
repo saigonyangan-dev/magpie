@@ -9,7 +9,7 @@ endif
 
 # A tag may hold $, ( or `, which the shell lines below would run: the
 # version keeps only what a version is spelled with.
-VERSION ?= $(or $(shell git describe --tags --always --dirty 2>/dev/null | tr -cd 'A-Za-z0-9._+-'),dev)
+VERSION ?= $(or $(shell git describe --tags --always --dirty 2>/dev/null | tr -cd 'A-Za-z0-9._+-'),relay-dev)
 LDFLAGS  = -s -w -X main.version=$(VERSION)
 TAGS     = production
 # Tags every build of the binary takes. grpcnotrace: sigstore's Rekor v2

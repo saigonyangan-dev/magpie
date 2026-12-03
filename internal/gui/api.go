@@ -1499,7 +1499,7 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// here so app.js's core carries no code for it (applyPrefs keeps
 		// it current); the app's windows keep "magpie"
 		if n, ok := boot["name"].(string); ok && isWeb(w) {
-			t, _ := json.Marshal(n + " · magpie")
+			t, _ := json.Marshal(n + " · Relay Launcher")
 			out = append(append(append(out, "document.title = "...), t...), ";\n"...)
 		}
 		// and the icons and window colours in the accent (webappmark.go)

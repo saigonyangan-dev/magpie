@@ -1,5 +1,8 @@
 /magpie
 /magpie.exe
+/relay-launcher.exe
+/.gocache/
+/.gomodcache/
 /magpie.app/
 /dist/
 /magpie-dev
