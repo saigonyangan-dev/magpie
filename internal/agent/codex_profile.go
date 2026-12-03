@@ -35,7 +35,7 @@ const codexProfileFile = magpieID + ".config.toml"
 // the bearer key.
 func codexProviderTable(v1, token string) []edit.KV {
 	return []edit.KV{
-		{Path: "name", Value: "magpie"},
+		{Path: "name", Value: productWord()},
 		{Path: "base_url", Value: v1},
 		{Path: "wire_api", Value: "responses"},
 		{Path: "experimental_bearer_token", Value: token},

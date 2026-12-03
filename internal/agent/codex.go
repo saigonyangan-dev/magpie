@@ -2598,13 +2598,13 @@ func codexIn(at place) *Agent {
 					var out, groups []Option
 					for _, e := range provider.CodexSubagentPicks() {
 						if e.Group != "" {
-							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · via magpie",
+							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · " + viaPhrase(),
 								Icon: e.Provider.Icon, Icons: e.Icons, Group: RoutingGroups, Ref: e.ID})
 							continue
 						}
-						note := e.Provider.Name + " · via magpie"
+						note := e.Provider.Name + " · " + viaPhrase()
 						if a := e.Provider.Account; a != nil && a.User != "" {
-							note = a.User + " · via magpie"
+							note = a.User + " · " + viaPhrase()
 						}
 						out = append(out, Option{Value: e.ID, Label: e.Name, Note: note, Icon: e.Provider.Icon,
 							Group: e.Provider.Name, Ref: e.ID, Context: e.Context})
@@ -2626,13 +2626,13 @@ func codexIn(at place) *Agent {
 					var out, groups []Option
 					for _, e := range provider.CodexSubagentPicks() {
 						if e.Group != "" {
-							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · via magpie",
+							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · " + viaPhrase(),
 								Icon: e.Provider.Icon, Icons: e.Icons, Group: RoutingGroups, Ref: e.ID})
 							continue
 						}
-						note := e.Provider.Name + " · via magpie"
+						note := e.Provider.Name + " · " + viaPhrase()
 						if a := e.Provider.Account; a != nil && a.User != "" {
-							note = a.User + " · via magpie"
+							note = a.User + " · " + viaPhrase()
 						}
 						out = append(out, Option{Value: e.ID, Label: e.Name, Note: note, Icon: e.Provider.Icon,
 							Group: e.Provider.Name, Ref: e.ID, Context: e.Context})

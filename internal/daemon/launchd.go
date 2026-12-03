@@ -13,8 +13,7 @@ import (
 // login, and again when it stops with a failure.
 type launchd struct{}
 
-// Label is the launch agent's; the tray's at login is com.yetone.magpie.
-const Label = "com.yetone.magpie.serve"
+// Label is the launch agent's (launchd_label.go).
 
 func home() string {
 	h, _ := os.UserHomeDir()

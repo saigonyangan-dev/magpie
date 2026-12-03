@@ -1,7 +1,7 @@
 ; Relay Launcher installer. The program file is RelayLauncher.exe.
-; magpie.com beside it runs that program from a terminal. The Start
-; menu shortcut is Relay Launcher. No admin rights. Config stays in
-; %USERPROFILE%\.config\magpie.
+; RelayLauncher.com beside it runs that program from a terminal. The
+; Start menu shortcut is Relay Launcher. No admin rights. Config stays
+; in %USERPROFILE%\.config\relay-launcher.
 ; package-relay.sh passes -DROOT as the repository root.
 !ifndef ROOT
   !define ROOT "."
@@ -10,7 +10,7 @@ Unicode True
 !define MUI_ICON "${ROOT}/build/windows/relay-icon/installer.ico"
 !define MUI_UNICON "${ROOT}/build/windows/relay-icon/installer.ico"
 !define MUI_WELCOMEPAGE_TITLE "Relay Launcher"
-!define MUI_WELCOMEPAGE_TEXT "Relay Launcher connects Codex, Claude Code and the other agents to one X6 relay key.$\r$\n$\r$\nIt installs for the current user, with a Start menu shortcut. Settings stay in %USERPROFILE%\.config\magpie. This build does not replace itself from magpie's update feed.$\r$\n$\r$\nBuilt on magpie (MIT), © yetone."
+!define MUI_WELCOMEPAGE_TEXT "Relay Launcher connects Codex, Claude Code and the other agents to one X6 relay key.$\r$\n$\r$\nIt installs for the current user, with a Start menu shortcut. Settings stay in %USERPROFILE%\.config\relay-launcher. This build does not replace itself from an update feed.$\r$\n$\r$\nBuilt on magpie (MIT), © yetone."
 !define MUI_FINISHPAGE_TITLE "Relay Launcher is installed"
 !define MUI_FINISHPAGE_TEXT "Open Relay Launcher from the Start menu, paste your relay API key, and save. WebView2, which current Windows 11 includes, is required for the window."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\RelayLauncher.exe"
@@ -37,14 +37,15 @@ ShowUninstDetails show
 Section "Relay Launcher"
   SetOutPath $INSTDIR
   File "${ROOT}/dist/relay/RelayLauncher.exe"
-  File "${ROOT}/dist/relay/magpie.com"
+  File "${ROOT}/dist/relay/RelayLauncher.com"
   File "${ROOT}/dist/relay/README.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Relay Launcher.lnk" "$INSTDIR\RelayLauncher.exe" "" "$INSTDIR\RelayLauncher.exe" 0
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayName" "Relay Launcher"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.2-relay"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "Publisher" "magpie (MIT); Relay Launcher fork"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayIcon" "$INSTDIR\RelayLauncher.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.3-relay"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "Publisher" "x6.ai"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoRepair" 1
 SectionEnd
@@ -52,7 +53,7 @@ SectionEnd
 Section "Uninstall"
   Delete "$SMPROGRAMS\Relay Launcher.lnk"
   Delete "$INSTDIR\RelayLauncher.exe"
-  Delete "$INSTDIR\magpie.com"
+  Delete "$INSTDIR\RelayLauncher.com"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

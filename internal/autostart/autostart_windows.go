@@ -10,7 +10,7 @@ import (
 	"github.com/yetone/magpie/internal/update"
 )
 
-const name = "magpie"
+// runName is the Run value's name (brand.go).
 
 // Where the Run value and Task Manager's switch for it are kept, under
 // HKCU. Vars so the tests keep to keys of their own.
@@ -35,7 +35,7 @@ var openApprovedKey = registry.OpenKey
 // readRunValue is how the magpie Run value is read off a key that opened. A
 // test has no Run value to hand back, so it stands in for this too.
 var readRunValue = func(k registry.Key) (string, error) {
-	s, _, err := k.GetStringValue(name)
+	s, _, err := k.GetStringValue(runName())
 	return s, err
 }
 
@@ -69,7 +69,7 @@ func switchedOff() bool {
 		return false
 	}
 	defer k.Close()
-	b, _, err := k.GetBinaryValue(name)
+	b, _, err := k.GetBinaryValue(runName())
 	return err == nil && len(b) > 0 && b[0]&1 == 1
 }
 
@@ -86,7 +86,7 @@ func clearApprovedMarker() error {
 		return nil // no marker is nothing to clear
 	}
 	defer a.Close()
-	if err := a.DeleteValue(name); err != nil && !errors.Is(err, registry.ErrNotExist) {
+	if err := a.DeleteValue(runName()); err != nil && !errors.Is(err, registry.ErrNotExist) {
 		return err
 	}
 	return nil
@@ -100,7 +100,7 @@ func enable(exe string) error {
 		return err
 	}
 	defer k.Close()
-	if err := k.SetStringValue(name, `"`+exe+`" `+Arg); err != nil {
+	if err := k.SetStringValue(runName(), `"`+exe+`" `+Arg); err != nil {
 		return err
 	}
 	// switched on here after Task Manager switched it off: on again there
@@ -116,7 +116,7 @@ func disable() error {
 		return nil // no Run key is nothing to turn off
 	}
 	defer k.Close()
-	if err := k.DeleteValue(name); err != nil && !errors.Is(err, registry.ErrNotExist) {
+	if err := k.DeleteValue(runName()); err != nil && !errors.Is(err, registry.ErrNotExist) {
 		return err
 	}
 	return nil

@@ -185,7 +185,7 @@ func ccProviderJSONAt(v1 string) any {
 		ms[m.ID] = e
 	}
 	// an api the user set in place of openai-completions stays (protocolKept)
-	return map[string]any{"name": "magpie", "api": "openai-completions", "baseURL": v1, "apiKey": false, "models": ms}
+	return map[string]any{"name": productWord(), "api": "openai-completions", "baseURL": v1, "apiKey": false, "models": ms}
 }
 
 // ccEffortMap is settings.json's reasoningEffort, model id to effort.

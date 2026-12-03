@@ -2,7 +2,7 @@
 
 Branded fork of [yetone/magpie](https://github.com/yetone/magpie) (MIT). The customer app talks only to the X6 relay at `https://api.x6.ai/v1`.
 
-Internal names stay magpie: config is still `~/.config/magpie`, provider ids, gateway tokens, and model ids `magpie/<provider>/<model>` are unchanged. Only the visible product name and the preset list change. `LICENSE` and the upstream copyright stay.
+A `relayonly` build keeps its own files in `~/.config/relay-launcher` (and the cache, state and log folders of that name). It does not read or import `~/.config/magpie`. Its gateway listens on `127.0.0.1:3426` unless `RELAY_LAUNCHER_ADDR` is set; `MAGPIE_ADDR` is ignored. The provider id it writes into agents is `relay-launcher`, and model rows say `via Relay Launcher`, so connecting or disconnecting it does not treat an upstream magpie's wiring as its own. `LICENSE` and the upstream copyright stay. The only place the word magpie is meant to be read is Settings › About: `Built on magpie (MIT), © yetone.`
 
 ## Customer binary
 
@@ -44,7 +44,7 @@ There is no `RELAY_PRESET_ONLY` environment variable.
 
 The provider editor for `x6-relay` shows the API key and **Save and load models** (or **Save** once the provider exists). Pasting a new key into that field and saving replaces the stored key; an empty field leaves the saved key. That editor code lives in `internal/gui/assets/plugins/relay/relay.js`, loaded before `app.js`, so the core script budget only pays for the hooks in `drawEditor`. Pages other than Agents and Providers are hidden by `relay.hides`, applied in `navHides`. The nav buttons in `index.html` are not marked `hidden`; `navHides` assigns that itself.
 
-The preset icon is `internal/gui/assets/icons/x6.svg` (a one-tone mask, drawn by `icon()`).
+The preset icon is `internal/gui/assets/icons/x6.png`, the official X6 mark. The window, tray, favicon, installer and Windows version resource use that same picture. `build/check-relay-visible.mjs` fails when installer text, locale prose, or a built binary still shows magpie outside that About credit. CI runs it on Linux.
 
 `internal/gui/core_budget_test.go` is raised by the bytes those hooks add (67 on this tree). The reason is in the commit that raised it, not in the test's comment.
 
@@ -67,7 +67,7 @@ Checked through the GUI save handler and the local gateway, not by calling the r
 | Unknown model id | gateway returns the relay's 404 and names the model |
 | Codex `exec` one prompt | ok. The relay has no WebSocket (`404`); magpie already sends the turn over HTTP |
 | Claude Code one prompt | ok on a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects `x6-relay/openai/gpt-6.2-sol-discount` as `unrecognized_model` and does not call the gateway. Connecting Claude Code, when it would otherwise land on that first listed model, picks the first `x6-relay` model whose id starts with `claude-` |
-| Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The `[model_providers.magpie]` table stays once it has been written. Upstream leaves it so a thread saved while Codex was on magpie still loads, and this fork does the same. Claude's model goes back. An `env` object that was not in the file before magpie connected, and is empty once magpie's keys are gone, is removed |
+| Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The provider table this build wrote (`[model_providers.relay-launcher]`) stays once it has been written, the same way upstream leaves its own table. Claude's model goes back. An `env` object that was not in the file before this build connected, and is empty once its keys are gone, is removed |
 
 `claude1M` does not put `[1m]` on an `x6-relay/` id. Claude Code 2.1.335 treats that suffix as an unknown model and never sends the turn.
 
@@ -77,18 +77,18 @@ A short cap on `openai/gpt-6.2-sol-discount` returned `ok` with `finish_reason=s
 
 `sh build/windows/package-relay.sh` cross-compiles the windowed app (`production,relayonly,comlauncher,packedassets,grpcnotrace`, `-H windowsgui`). WebView2 needs no cgo, so the build does not need Windows. It writes:
 
-- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. The program file is `RelayLauncher.exe`. `magpie.com` beside it runs that program from a terminal.
+- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. Installed apps shows DisplayName Relay Launcher, Publisher x6.ai, and this exe as DisplayIcon. The program file is `RelayLauncher.exe`. `RelayLauncher.com` beside it runs that program from a terminal.
 - `dist/RelayLauncher-windows-amd64.zip`, the same two programs and a short README.
 
-A relay-only build does not check or download magpie's update feed. About shows the version and no update offer. Accepting upstream's feed would replace this program with stock magpie.
+A relay-only build does not check or download an update feed. About shows the version and no update offer.
 
-Version resources say ProductName Relay Launcher. The manifest identity stays `ai.usemagpie.magpie`. The binaries are not signed. Windows SmartScreen will warn.
+Version resources say ProductName Relay Launcher, CompanyName x6.ai, OriginalFilename RelayLauncher.exe. The manifest identity is `x6.ai.RelayLauncher`. The binaries are not signed. Windows SmartScreen will warn.
 
-Under Wine, `magpie.com version` printed `magpie relay-dev`, and `magpie.com serve` answered `GET /v1/models`. The window itself needs WebView2, which Wine does not have, so the desktop UI was not opened.
+The window itself needs WebView2, which Wine does not have, so the desktop UI was checked in a browser against the same assets.
 
 ## What the window says
 
-A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, button tooltips, and the rest of the page where the word magpie is the product. Paths (`~/.config/magpie`) and model ids (`magpie/…`) stay. The Windows program file is `RelayLauncher.exe`; `magpie.com` beside it is the terminal helper. Settings › About starts with a line: built on magpie (MIT), © yetone. The exe's icon and version resource use the X6 mark and the product name Relay Launcher. The installer wizard says the same, and its icon is that mark.
+A `relayonly` build shows Relay Launcher on the window, the tray tooltip and menu, the header, and the page. The config folder it shows is `~/.config/relay-launcher`. Settings › About starts with Relay Launcher and the line `Built on magpie (MIT), © yetone.` Links to usemagpie.ai, the upstream GitHub repository and Discord are not shown. The header logo is the X6 mark, not the magpie bird.
 
 ## Not done yet
 

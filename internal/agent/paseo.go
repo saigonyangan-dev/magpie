@@ -158,7 +158,7 @@ func paseo(home string) *Agent {
 			},
 			Set: func(v string) error { return paseoWrite(path, v != "") },
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in Paseo's Claude model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in Paseo's Claude model picker"}}
 			},
 		}},
 	}

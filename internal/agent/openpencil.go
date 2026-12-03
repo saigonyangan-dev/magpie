@@ -127,7 +127,7 @@ func openPencil(home, cfg string) *Agent {
 				return write(v != "")
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in OpenPencil's chat model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in OpenPencil's chat model picker"}}
 			},
 		}},
 	}, path)
@@ -206,7 +206,7 @@ func openPencilEntry(gw string) openPencilAgent {
 			break
 		}
 	}
-	e := openPencilAgent{ID: magpieID, Preset: "custom", DisplayName: "magpie", Kind: "openai-compat",
+	e := openPencilAgent{ID: magpieID, Preset: "custom", DisplayName: productWord(), Kind: "openai-compat",
 		APIKey: agentKeyAt("openpencil", gw), BaseURL: gw + "/v1", Enabled: true}
 	if len(ms) > 0 {
 		e.Model = ms[0]

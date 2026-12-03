@@ -3679,7 +3679,7 @@ func magpiesPicker(path string) bool {
 		return false
 	}
 	for _, o := range p.Options {
-		if o.Model == "" || !strings.HasSuffix(o.Description, "via magpie") {
+		if o.Model == "" || !strings.HasSuffix(o.Description, viaPhrase()) {
 			return false
 		}
 	}

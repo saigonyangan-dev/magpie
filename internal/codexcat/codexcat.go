@@ -431,7 +431,7 @@ func entriesAt(ms []catalog.Model, after int, effort string) []any {
 		}
 		text, msgs := officialFor(own, m.ID)
 		e := model{
-			Slug: m.ID, DisplayName: shownName(m), Description: m.Name + " via magpie",
+			Slug: m.ID, DisplayName: shownName(m), Description: m.Name + " " + viaWord(),
 			Instructions: text, Messages: msgs, Efforts: []level{},
 			Shell: "unified_exec", Visibility: "list", InAPI: true, Priority: after + i + 1,
 			ApplyPatch: "freeform", Tools: []string{}, Modalities: []string{"text"},
@@ -473,7 +473,7 @@ func entriesAt(ms []catalog.Model, after int, effort string) []any {
 			// (KimYx0207 on X). The description still ends " via magpie",
 			// which is how its entry is told from Codex's own
 			// (catalog.MagpieAdded)
-			e.Description = m.Name + " (text only: Accepts images is in its provider's Model settings in magpie) via magpie"
+			e.Description = m.Name + " (text only: Accepts images is in its provider's Model settings in " + productWord() + ") " + viaWord()
 		}
 		if c := m.Context; c > 0 {
 			// the model's or its provider's threshold, else the one for
@@ -1338,7 +1338,7 @@ func listedEntry(m catalog.Model, priority int, work settings.Settings, autoRevi
 	e := ownEntry(raw, m.ID, shownName(m), priority)
 	desc, _ := e["description"].(string)
 	// another magpie's entry ends so already: said once
-	e["description"] = cmp.Or(strings.TrimSuffix(strings.TrimSpace(desc), " via magpie"), m.Name) + " via magpie"
+	e["description"] = cmp.Or(strings.TrimSuffix(strings.TrimSpace(desc), " "+viaWord()), m.Name) + " " + viaWord()
 	if c := m.Context; c > 0 {
 		// the window magpie resolves (the user's, else this entry's own),
 		// and where the user has Codex compact it, theirs alone: not
@@ -1547,10 +1547,9 @@ func UsedTag(used []string) string {
 // models that reason (ultraHere).
 const catalogFormat = "v3"
 
-// tagMark is where a tag starts in an ETag magpie made.
-const tagMark = "+magpie-"
+// tagMark is where a tag starts in an ETag this build made (phrase.go).
 
-// WithTag is an ETag of the backend's (or none) with magpie's tag in it:
+// WithTag is an ETag of the backend's (or none) with this build's tag in it:
 // W/"abc" becomes W/"abc+magpie-<tag>".
 func WithTag(etag, tag string) string {
 	if strings.HasSuffix(etag, `"`) && len(etag) > 1 {

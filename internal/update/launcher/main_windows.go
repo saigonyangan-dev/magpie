@@ -66,7 +66,7 @@ func main() {
 	// update.ComEnv: the app keeps these handles and borrows this console
 	p, err := os.StartProcess(target, nil, &os.ProcAttr{
 		Files: files,
-		Env:   append(os.Environ(), "MAGPIE_COM=1"),
+		Env:   append(os.Environ(), companionEnv()),
 		Sys:   &syscall.SysProcAttr{CmdLine: cmdline},
 	})
 	if err != nil {

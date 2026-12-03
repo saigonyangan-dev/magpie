@@ -39,8 +39,15 @@ var relay = {
   var name = window.bootPrefs && bootPrefs.product;
   if (name !== "Relay Launcher") return;
   function say(s) {
-    if (!s || s.indexOf("magpie") < 0) return s;
-    return s.replace(/(^|[^A-Za-z0-9_./\\])magpie(?![A-Za-z0-9_./])/g, function (_, p) { return p + name; });
+    if (!s || !/magpie/i.test(s)) return s;
+    if (s.indexOf("Built on magpie (MIT)") >= 0) return s;
+    s = s.replace(/https?:\/\/usemagpie\.ai\S*/gi, "https://x6.ai");
+    s = s.replace(/usemagpie\.ai/gi, "x6.ai");
+    s = s.replace(/github\.com\/yetone\/magpie\S*/gi, "https://x6.ai");
+    s = s.replace(/discord\.gg\/\S+/gi, "https://x6.ai");
+    s = s.replace(/\.config\/magpie/gi, ".config/relay-launcher");
+    s = s.replace(/magpie/gi, name);
+    return s;
   }
   var painting = false;
   function paint(root) {
@@ -49,7 +56,7 @@ var relay = {
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         var e = n.parentElement;
-        if (!e || e.closest("script,style,code,textarea,[data-keep]")) return NodeFilter.FILTER_REJECT;
+        if (!e || e.closest("script,style,textarea,[data-keep]")) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
     });
@@ -79,13 +86,52 @@ var relay = {
       about.prepend(row);
     }
     if (window.bootPrefs && bootPrefs.noUpdates) {
-      ["#update", ".update-pill-row", ".update-auto-row", ".update-every-row", ".update-channel-row", ".update-download-row", ".update-restart-row", "#updateSourceRow", ".whatsnew-row"].forEach(function (sel) {
+      ["#update", ".update-pill-row", ".update-auto-row", ".update-every-row", ".update-channel-row", ".update-download-row", ".update-restart-row", "#updateSourceRow", "#updateProxyRow", ".whatsnew-row"].forEach(function (sel) {
         var nodes = document.querySelectorAll(sel);
         for (var i = 0; i < nodes.length; i++) nodes[i].hidden = true;
       });
+      var aboutRows = document.querySelectorAll("#about .row");
+      for (var r = 0; r < aboutRows.length; r++) {
+        var name = aboutRows[r].querySelector(".name");
+        var label = name ? name.textContent : "";
+        var body = aboutRows[r].textContent || "";
+        if (/update|mirror|download source|what's new|whats new|restart only/i.test(label) || /downloaded from|statusline|\/v1\/magpie\/|Website|Community|Discord|GitHub|Open-source licenses/i.test(body)) {
+          aboutRows[r].hidden = true;
+        }
+      }
     }
     var icon = document.querySelector('link[rel="icon"]');
-    if (icon) icon.setAttribute("href", "icons/relay.svg");
+    if (icon) icon.setAttribute("href", "icons/x6.png");
+    var brand = document.querySelector(".brand .logo");
+    if (brand && !brand.querySelector("img")) {
+      brand.innerHTML = '<img src="icons/x6.png" alt="" width="18" height="18" style="width:18px;height:18px;border-radius:4px"><span class="tail" hidden></span>';
+    }
+    var marks = document.querySelectorAll(".ic[data-icon='x6']");
+    for (var m = 0; m < marks.length; m++) {
+      if (marks[m].querySelector("img")) continue;
+      marks[m].textContent = "";
+      var img = document.createElement("img");
+      img.src = "icons/x6.png";
+      img.alt = "";
+      img.draggable = false;
+      img.width = 16;
+      img.height = 16;
+      img.style.cssText = "width:16px;height:16px;border-radius:3px";
+      marks[m].append(img);
+    }
+    var restart = document.querySelectorAll("#about button");
+    for (var b = 0; b < restart.length; b++) {
+      if (/restart only/i.test(restart[b].textContent || "")) restart[b].hidden = true;
+    }
+    var away = document.querySelectorAll("a[href], .row, code");
+    for (var k = 0; k < away.length; k++) {
+      var href = away[k].getAttribute("href") || "";
+      var blob = href + " " + (away[k].textContent || "");
+      if (/usemagpie|yetone\/magpie|discord\.gg|\/magpie\//i.test(blob)) {
+        var row = away[k].closest(".row") || away[k];
+        row.hidden = true;
+      }
+    }
     var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (apple) apple.setAttribute("content", name);
     painting = false;

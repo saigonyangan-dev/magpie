@@ -2933,8 +2933,8 @@ func parseCodex(b []byte) ([]Model, error) {
 // which Codex's slugs never look like). Read back as Codex's own, they were
 // listed under OpenAI, and kept there after Codex was routed elsewhere.
 func MagpieAdded(etag, slug, description string) bool {
-	return strings.HasSuffix(description, " via magpie") ||
-		strings.Contains(etag, "+magpie-") && strings.Contains(slug, "/")
+	return strings.HasSuffix(description, " "+ownVia()) ||
+		strings.Contains(etag, ownTag()) && strings.Contains(slug, "/")
 }
 
 // EffortRank orders the reasoning levels agents and vendors name, weakest

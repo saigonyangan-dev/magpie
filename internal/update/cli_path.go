@@ -224,14 +224,7 @@ var cliStuck = func() string {
 	return ""
 }
 
-func cliNames() []string {
-	if runtime.GOOS == "windows" {
-		// PATHEXT's order: magpie.com, the console program magpie writes
-		// beside the app (com.go), runs before magpie.exe
-		return []string{"magpie.com", "magpie.exe", "magpie.cmd", "magpie.bat"}
-	}
-	return []string{"magpie"}
-}
+func cliNames() []string { return cliFileNames() }
 
 // findCLI is the magpie a shell with PATH dirs runs, "" none.
 func findCLI(dirs []string) string {
@@ -368,13 +361,12 @@ func tildeHome(p string) string {
 // the program by its folder (%~dp0) and file name, which an update keeps:
 // it replaces the program where it is, under its name.
 
-// shimName is the file a shim is written to.
-const shimName = "magpie.cmd"
+// shimName is the file a shim is written to (cli_brand.go).
 
-// shimText is the magpie.cmd that runs the program exe in its folder.
+// shimText is the command file that runs the program exe in its folder.
 func shimText(exe string) string {
 	name := filepath.Base(strings.ReplaceAll(exe, `\`, "/"))
-	return "@echo off\r\nrem added by magpie (Settings > Command line): the magpie command runs " + name + " in this folder\r\n\"%~dp0" + name + "\" %*\r\n"
+	return shimBody(name)
 }
 
 // needsShim says whether the program exe can't be run as `magpie` by its
@@ -394,7 +386,7 @@ func writeShim(exe string) (string, error) {
 		return p, nil
 	}
 	if err := os.WriteFile(p, []byte(shimText(exe)), 0o755); err != nil {
-		return "", fmt.Errorf("writing %s, which runs %s as magpie: %w", p, filepath.Base(exe), err)
+		return "", fmt.Errorf("writing %s, which runs %s as %s: %w", p, filepath.Base(exe), comLabel(), err)
 	}
 	return p, nil
 }

@@ -1,3 +1,5 @@
+//go:build !relayonly
+
 package update
 
 import (
@@ -12,7 +14,7 @@ import (
 // The launcher reads the name comText writes with its own copy of the
 // marker (launcher/args.go): the two are one.
 func TestComMagicIsTheLaunchers(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("launcher", "args.go"))
+	b, err := os.ReadFile(filepath.Join("launcher", "trailer.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
