@@ -3183,6 +3183,38 @@ func buildClaudeVia(fold bool) []Option {
 // or not, and compacts it, over and over, long before it runs out; a ref
 // written in bare (typed, or picked while the window wasn't known) was left
 // that way.
+// claudeFirstCall is the first X6 model Claude Code will actually send,
+// when pick is an X6 model whose id is not claude-…. "" leaves pick: it
+// is not an X6 model, it already names a Claude model, or the list has
+// no Claude model on that relay.
+func claudeFirstCall(pick string, opts []Option) string {
+	refOf := func(value string) string {
+		for _, o := range opts {
+			if o.Value == value && o.Ref != "" {
+				return o.Ref
+			}
+		}
+		return value
+	}
+	bare := func(ref string) string {
+		id := ref
+		if i := strings.LastIndex(id, "/"); i >= 0 {
+			id = id[i+1:]
+		}
+		return strings.TrimSuffix(id, "[1m]")
+	}
+	ref := refOf(pick)
+	if !strings.HasPrefix(ref, "x6-relay/") || strings.HasPrefix(bare(ref), "claude-") {
+		return ""
+	}
+	for _, o := range opts {
+		if strings.HasPrefix(o.Ref, "x6-relay/") && strings.HasPrefix(bare(o.Ref), "claude-") {
+			return o.Value
+		}
+	}
+	return ""
+}
+
 func claude1M() func(ref string) string { return claude1MFor("claude") }
 
 // claude1MFor is claude1M for a Claude Code run by another agent, by the

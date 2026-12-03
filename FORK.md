@@ -66,7 +66,7 @@ Checked through the GUI save handler and the local gateway, not by calling the r
 | `developer` role and `max_completion_tokens` on Haiku | both accepted |
 | Unknown model id | gateway returns the relay's 404 and names the model |
 | Codex `exec` one prompt | ok. The relay has no WebSocket (`404`); magpie already sends the turn over HTTP |
-| Claude Code one prompt | ok only when the model is a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects the default first model (`x6-relay/openai/gpt-6.2-sol-discount`) as `unrecognized_model` and does not call the gateway |
+| Claude Code one prompt | ok on a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects `x6-relay/openai/gpt-6.2-sol-discount` as `unrecognized_model` and does not call the gateway. Connecting Claude Code, when it would otherwise land on that first listed model, now picks the first `x6-relay` model whose id starts with `claude-` |
 | Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The unused `[model_providers.magpie]` table stays, which upstream leaves on purpose. Claude's model goes back; an empty `env` object can remain |
 
 `claude1M` does not put `[1m]` on an `x6-relay/` id. Claude Code 2.1.335 treats that suffix as an unknown model and never sends the turn.

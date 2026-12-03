@@ -87,3 +87,20 @@ func TestClaude1MMarked(t *testing.T) {
 		}
 	}
 }
+
+func TestClaudeFirstCall(t *testing.T) {
+	opts := []Option{
+		{Value: "magpie/x6-relay/openai/gpt-6.2-sol-discount", Ref: "x6-relay/openai/gpt-6.2-sol-discount"},
+		{Value: "magpie/x6-relay/anthropic/claude-haiku-5-5-discount", Ref: "x6-relay/anthropic/claude-haiku-5-5-discount"},
+		{Value: "magpie/other/claude-sonnet", Ref: "other/claude-sonnet"},
+	}
+	if got := claudeFirstCall(opts[0].Value, opts); got != opts[1].Value {
+		t.Fatalf("gpt pick: got %q", got)
+	}
+	if got := claudeFirstCall(opts[1].Value, opts); got != "" {
+		t.Fatalf("claude pick should stay: %q", got)
+	}
+	if got := claudeFirstCall(opts[2].Value, opts); got != "" {
+		t.Fatalf("another provider should stay: %q", got)
+	}
+}

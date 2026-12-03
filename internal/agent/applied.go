@@ -923,6 +923,15 @@ func (a *Agent) connect() (Connection, error) {
 		// account's alone beside them): the first group (#939)
 		pick = group
 	}
+	if a.ID == "claude" && how == "first" {
+		// Claude Code 2.1.335 refuses a custom id that is not a Claude
+		// model (unrecognized_model) and never calls the gateway. The X6
+		// relay lists another vendor's model first, so that is what
+		// "first" would write.
+		if better := claudeFirstCall(pick, opts); better != "" {
+			pick = better
+		}
+	}
 	if pick == "" {
 		return Connection{}, fmt.Errorf("magpie has no models %s can use: add a subscription or a provider first", a.Name)
 	}
