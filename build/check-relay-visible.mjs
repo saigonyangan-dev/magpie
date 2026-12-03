@@ -60,6 +60,8 @@ function rawFile(file) {
     if (!/magpie/i.test(line)) continue;
     if (line.includes(credit) || line.toLowerCase().includes("built on magpie (mit)")) continue;
     if (line.trim().startsWith(";") || line.trim().startsWith("#") || line.trim().startsWith("//")) continue;
+    // the uninstaller names the old registration only to delete it
+    if (/Uninstall\\magpie|App Paths\\magpie\.exe|Magpie\.lnk/.test(line) && /Delete|ReadRegStr/.test(line)) continue;
     note(file, line.trim());
   }
 }

@@ -130,6 +130,9 @@ func Agents(ctx context.Context, r *Report) {
 		r.Agents = append(r.Agents, d)
 		codex = codex || a.ID == "codex"
 	}
+	if err := agent.RemoveOwnProviderTable(); err != nil {
+		r.Agents = append(r.Agents, Done{What: "provider table", Err: err.Error()})
+	}
 	// what no Disconnect could name: an agent whose config points at
 	// magpie's gateway with the marks magpie kept gone (its folder deleted
 	// by hand, a fresh install beside an old config) reads as not
@@ -209,6 +212,12 @@ func Folders() (remove []string, keep string) {
 	}
 	add(cfg)
 	add(appdir.Cache())
+	add(appdir.Logs())
+	// Windows keeps the log folder inside %LOCALAPPDATA%\<name>. The
+	// folder itself is this app's; the logs directory alone would leave it.
+	if logs := appdir.Logs(); filepath.Base(filepath.Dir(logs)) == filepath.Base(cfg) {
+		add(filepath.Dir(logs))
+	}
 	if c, err := appdir.SystemCache(); err == nil {
 		add(c)
 	}

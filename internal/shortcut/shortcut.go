@@ -20,9 +20,6 @@ import (
 	"github.com/yetone/magpie/internal/lazyre"
 )
 
-// Name is what the shortcut is called, and what Windows search finds.
-const Name = "Magpie"
-
 // StateName is the file in magpie's folder recording that the shortcut was
 // made, and for which exe.
 const StateName = "start-menu-shortcut"
@@ -159,5 +156,6 @@ func Remove(exe string) error {
 	if err := unregister(Target(exe)); err != nil {
 		errs = append(errs, err)
 	}
+	dropLegacy(Target(exe))
 	return errors.Join(errs...)
 }

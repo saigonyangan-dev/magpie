@@ -963,7 +963,7 @@ func AdaptiveWithEffort(model string) bool { return glmOutputEffort.MatchString(
 // pi-ai still sends thinking disabled for reasoning off with the switch on,
 // so a model that can stop thinking still does.
 func AsksAdaptively(model string) bool {
-	return adaptiveOnly(model) || AdaptiveWithEffort(model) || geminiGeneration(strings.ToLower(model)) >= 3
+	return adaptiveOnly(model) || AdaptiveWithEffort(model) || geminiGeneration(strings.ToLower(model)) >= 3 || provider.ForcesAdaptive(model)
 }
 
 // glmOutputEffort is effortInOutputConfig's Z.ai half.

@@ -25,6 +25,7 @@ ShowInstDetails show
 ShowUninstDetails show
 
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
@@ -46,7 +47,7 @@ Section "Relay Launcher" SecProgram
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayName" "Relay Launcher"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayIcon" "$INSTDIR\RelayLauncher.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.6-relay"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.7-relay"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "Publisher" "x6.ai"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoRepair" 1
@@ -59,8 +60,26 @@ Section "Desktop shortcut" SecDesktop
 SectionEnd
 
 Section "Uninstall"
+  ; Put agents back and delete this app's files while the program is still here.
+  ; --yes is the full uninstall (upstream's default). --keep-data would leave them.
+  IfFileExists "$INSTDIR\RelayLauncher.exe" 0 app_gone
+    ExecWait '"$INSTDIR\RelayLauncher.exe" uninstall --yes'
+  app_gone:
   Delete "$DESKTOP\Relay Launcher.lnk"
   Delete "$SMPROGRAMS\Relay Launcher.lnk"
+  ; a previous build registered itself under magpie when this folder is that install
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\magpie" "InstallLocation"
+  ${If} $0 == $INSTDIR
+    Delete "$SMPROGRAMS\Magpie.lnk"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\magpie"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\magpie.exe"
+  ${EndIf}
+  DeleteRegKey HKCU "Software\Classes\relay-launcher"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\RelayLauncher.exe"
+  RMDir /r "$LOCALAPPDATA\relay-launcher"
+  RMDir /r "$APPDATA\RelayLauncher.exe"
+  Delete "$APPDATA\RelayLauncher.exe"
+  RMDir /r "$PROFILE\.config\relay-launcher"
   Delete "$INSTDIR\RelayLauncher.exe"
   Delete "$INSTDIR\RelayLauncher.com"
   Delete "$INSTDIR\README.txt"

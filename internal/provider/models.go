@@ -2588,7 +2588,7 @@ func (p Provider) Levelless(model string) bool {
 // model thinks and lists its family with levels (catalog's levels: a model
 // just added, gpt-6.1-sol).
 func effortsOf(m catalog.Model) []string {
-	if len(m.Efforts) > 0 || m.Provider != "" {
+	if m.EffortsKnown || len(m.Efforts) > 0 || m.Provider != "" {
 		return m.Efforts
 	}
 	return borrowedEfforts(m.ID)
@@ -3944,6 +3944,13 @@ type Entry struct {
 	Icons      []string  `json:"-"`                // a group's: its providers' icons, one per provider
 	Images     bool      `json:"images,omitempty"` // takes images as input (a group's: a member does)
 	ImageInput *bool     `json:"-"`                // explicit answer, nil when unknown
+	// EffortsKnown is the vendor's list naming the levels, including none
+	// (catalog.Model's). Codex is not then offered a default set.
+	EffortsKnown bool `json:"-"`
+	// Params are supported_parameters from the vendor's list.
+	Params []string `json:"-"`
+	// ForceAdaptive is force_adaptive_thinking from the vendor's list.
+	ForceAdaptive bool `json:"-"`
 	// Inputs and Outputs are what the model's source listed it takes and
 	// gives (catalog.Model's InputModalities, OutputModalities); see
 	// Modalities
@@ -4329,7 +4336,7 @@ func sharedEntry(p *Provider, m catalog.Model, s settings.Settings) Entry {
 	// an agent's list showed the whole magpie/<provider>/<model> (#955)
 	name := cmp.Or(m.Name, m.ID)
 	e := Entry{ID: p.ID + "/" + m.ID, Model: m.ID, Family: p.Family, Name: name, Efforts: effortsOf(m), Provider: p,
-		Images: images, ImageInput: imageInput, Context: ctx, WindowSet: p.ContextOf(m.ID) > 0, MaxContext: m.MaxContext, Output: output, OutputSet: outputOf(s, p.ID, m.ID) > 0, Free: m.Free, Rate: m.Rate, RateWas: m.RateWas, Tag: m.Tag, Tiers: m.Tiers, Released: m.Released,
+		Images: images, ImageInput: imageInput, EffortsKnown: m.EffortsKnown, Params: m.Params, ForceAdaptive: m.ForceAdaptive, Context: ctx, WindowSet: p.ContextOf(m.ID) > 0, MaxContext: m.MaxContext, Output: output, OutputSet: outputOf(s, p.ID, m.ID) > 0, Free: m.Free, Rate: m.Rate, RateWas: m.RateWas, Tag: m.Tag, Tiers: m.Tiers, Released: m.Released,
 		Inputs: InputsOf(m), Outputs: m.OutputModalities, Codex: m.Codex,
 		AlwaysThinks: m.AlwaysThinks, DynamicTools: m.DynamicTools, DefaultEffort: m.DefaultEffort}
 	if lv, ok := catalog.CodexLevels(m.Codex); ok {

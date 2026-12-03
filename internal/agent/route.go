@@ -418,7 +418,7 @@ func buildModels(agent string) []catalog.Model {
 		// the kinds the model's source listed (a video, say), which an
 		// agent that can send them is told of (zcodeInputs, #5098)
 		inputs, outputs := e.Modalities()
-		m := catalog.Model{ID: e.ID, Name: labels[i], Provider: firstOf(e.Provider.Catalogs()), Efforts: efforts, Images: e.Images || seen, ImageInput: e.ImageInput, InputModalities: inputs, OutputModalities: outputs, Context: e.Context, Output: e.Output, OutputSet: e.OutputSet, AgentsV2: e.AgentsV2, Reasoning: e.Thinks(),
+		m := catalog.Model{ID: e.ID, Name: labels[i], Provider: firstOf(e.Provider.Catalogs()), Efforts: efforts, Images: provider.AgentImages(e, seen), ImageInput: provider.AgentImageInput(e, seen), InputModalities: inputs, OutputModalities: outputs, Context: e.Context, Output: e.Output, OutputSet: e.OutputSet, AgentsV2: e.AgentsV2, Reasoning: e.Thinks(),
 			AlwaysThinks: e.AlwaysThinks, DynamicTools: e.DynamicTools, DefaultEffort: e.DefaultEffort}
 		if e.Group == "" {
 			m.ImageCountBudget = e.Provider.ImageCapOf(e.Provider.ListedModelID(e.Model))
@@ -438,10 +438,6 @@ func buildModels(agent string) []catalog.Model {
 		// what a call costs the user (Pi's cost, #781)
 		if pr, ok := priceOf(e); ok {
 			m.Price = &pr
-		}
-		if seen && !e.Images {
-			yes := true
-			m.ImageInput = &yes
 		}
 		// APIs is the preferred client protocol, preserving the vendor's
 		// own content where possible. A group's members may differ, so a

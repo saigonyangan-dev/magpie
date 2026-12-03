@@ -3646,19 +3646,25 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	}
 	if imageInput != nil && !*imageInput {
 		var currentImage bool
-		if see, ok := seeing(); ok && hasImage(from, body) {
-			seen, err := s.seenBody(withDescribeFor(r.Context(), call.Agent, call.Model, sessionOf(r.Header), unknownSight), from, body, see)
-			if err != nil {
-				call.Status, call.Error = 502, "image not described"
-				if r.Context().Err() != nil {
-					call.Status, call.Error = canceled(r.Context())
+		// A relay model whose list said text-only stays text-only. Describing
+		// the picture with another model would hide that.
+		if describeTextOnly() {
+			if see, ok := seeing(); ok && hasImage(from, body) {
+				seen, err := s.seenBody(withDescribeFor(r.Context(), call.Agent, call.Model, sessionOf(r.Header), unknownSight), from, body, see)
+				if err != nil {
+					call.Status, call.Error = 502, "image not described"
+					if r.Context().Err() != nil {
+						call.Status, call.Error = canceled(r.Context())
+					}
+					s.notDescribed(r, &call, start)
+					writeError(w, from, 502, fmt.Sprintf("model %q can't see images, and %s couldn't describe the image for it: %v%s%s", call.Model, see, err, missingSeerNote(), autoSeerNote(see)))
+					turnedAway()
+					return
 				}
-				s.notDescribed(r, &call, start)
-				writeError(w, from, 502, fmt.Sprintf("model %q can't see images, and %s couldn't describe the image for it: %v%s%s", call.Model, see, err, missingSeerNote(), autoSeerNote(see)))
-				turnedAway()
-				return
+				body = seen
+			} else {
+				body, currentImage = textOnlyBody(from, body)
 			}
-			body = seen
 		} else {
 			body, currentImage = textOnlyBody(from, body)
 		}
@@ -7298,6 +7304,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	}
 	// the reply limit a vendor turned a larger one away over (maxoutput.go)
 	body = s.withinOutputCap(p, to, model, path, body)
+	body = fitListedParams(model, body, listedParams(p, model))
 	res, err = s.forwardOnce(ctx, p, to, path, body, in)
 	if err != nil {
 		// a Remote magpie whose computer came back at another address
