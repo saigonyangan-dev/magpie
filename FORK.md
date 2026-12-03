@@ -48,8 +48,43 @@ The preset icon is `internal/gui/assets/icons/x6.svg` (a one-tone mask, drawn by
 
 `internal/gui/core_budget_test.go` is raised by the bytes those hooks add (67 on this tree). The reason is in the commit that raised it, not in the test's comment.
 
+## What a real key showed
+
+Checked through the GUI save handler and the local gateway, not by calling the relay on its own. Model used for most protocol calls: `anthropic/claude-haiku-5-5-discount`. A native chat check used `deepseek/deepseek-flash-discount`.
+
+| Check | Result |
+| --- | --- |
+| Save and load models | 43 models in about 2s |
+| Chat, not streaming | ok (Haiku about 43s; DeepSeek Flash about 2s) |
+| Chat, streaming | ok |
+| Responses, not streaming | ok |
+| Responses, streaming | ok, including `: keepalive` comments |
+| Messages, not streaming | ok (about 13s on a retry; a 50s client limit was too short the first time) |
+| Messages, streaming | ok |
+| Chat tool call | ok (`echo` with `{"text":"ok"}`) |
+| Messages tool call | ok (`tool_use`) |
+| `developer` role and `max_completion_tokens` on Haiku | both accepted |
+| Unknown model id | gateway returns the relay's 404 and names the model |
+| Codex `exec` one prompt | ok. The relay has no WebSocket (`404`); magpie already sends the turn over HTTP |
+| Claude Code one prompt | ok only when the model is a Claude id such as `x6-relay/anthropic/claude-haiku-5-5-discount`. Claude Code 2.1.335 rejects the default first model (`x6-relay/openai/gpt-6.2-sol-discount`) as `unrecognized_model` and does not call the gateway |
+| Disconnect | Codex's model goes back to what it was and `model_provider` is cleared. The unused `[model_providers.magpie]` table stays, which upstream leaves on purpose. Claude's model goes back; an empty `env` object can remain |
+
+`claude1M` does not put `[1m]` on an `x6-relay/` id. Claude Code 2.1.335 treats that suffix as an unknown model and never sends the turn.
+
+A short cap on `openai/gpt-6.2-sol-discount` returned `ok` with `finish_reason=stop`, not an empty body. Models that are listed but not callable are not filtered in advance; a call that names one the relay does not serve comes back as that 404.
+
+## Windows package
+
+`sh build/windows/package-relay.sh` cross-compiles the windowed app (`production,relayonly,comlauncher,packedassets,grpcnotrace`, `-H windowsgui`). WebView2 needs no cgo, so the build does not need Windows. It writes:
+
+- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, and an uninstaller. The program file is still `magpie.exe`, with `magpie.com` beside it.
+- `dist/RelayLauncher-windows-amd64.zip`, the same two programs and a short README.
+
+Version resources say ProductName Relay Launcher. The manifest identity stays `ai.usemagpie.magpie`. The binaries are not signed. Windows SmartScreen will warn.
+
+Under Wine, `magpie.com version` printed `magpie relay-dev`, and `magpie.com serve` answered `GET /v1/models`. The window itself needs WebView2, which Wine does not have, so the desktop UI was not opened.
+
 ## Not done yet
 
-- End-to-end check with a real X6 API key: save the key, confirm `GET /v1/models`, then launch Codex and Claude Code through the local gateway. No key was available here, and this tree was not pointed at the live relay.
-- Installers, tray name, window icon, and the About page still say magpie. Do not rename internal identifiers while doing that.
-- Account login is not implemented. The customer pastes a relay API key. The relay's login API is unknown.
+- Account login. The customer pastes a relay API key.
+- Tray tooltip, window icon, and the About page still say magpie. Do not rename internal identifiers while changing those.

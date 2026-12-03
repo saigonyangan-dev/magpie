@@ -65,6 +65,21 @@ func TestClaude1MMarked(t *testing.T) {
 	if got := get("model"); got != "v/small" {
 		t.Fatalf("a 200K model got marked: %q", got)
 	}
+	// a 1M model on the X6 relay is not marked: Claude Code 2.1.335
+	// refuses that id and does not send the turn
+	if err := provider.Save(provider.Provider{ID: "x6-relay", Name: "X6 Relay", Chat: "https://api.x6.ai/v1", Key: "k",
+		Models: []string{"wide"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := catalog.SaveLive("x6-relay", "https://api.x6.ai/v1", []catalog.Model{{ID: "wide", Context: 1000000}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []string{"x6-relay/wide", "x6-relay/wide[1m]"} {
+		set("model", v)
+		if got := get("model"); got != "x6-relay/wide" {
+			t.Fatalf("x6-relay model %q written as %q", v, got)
+		}
+	}
 	set("haiku", "v/big")
 	for _, k := range []string{"env." + tierEnv("haiku"), "env.ANTHROPIC_SMALL_FAST_MODEL"} {
 		if got := get(k); got != "v/big[1m]" {

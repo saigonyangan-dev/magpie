@@ -3194,6 +3194,13 @@ func claude1MFor(agent string) func(ref string) string {
 		window[m.ID] = m.Context
 	}
 	return func(ref string) string {
+		// Claude Code 2.1.335 rejects a custom id that carries [1m]
+		// (unrecognized_model) and never calls the gateway. The X6 relay's
+		// ids are custom. Leaving the mark off still routes; the window
+		// mark is only for names Claude Code already knows.
+		if strings.Contains(ref, "x6-relay/") {
+			return strings.TrimSuffix(ref, mark)
+		}
 		if ref == "" || strings.HasSuffix(ref, mark) {
 			return ref
 		}
