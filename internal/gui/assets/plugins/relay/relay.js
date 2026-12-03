@@ -90,7 +90,7 @@ var relay = {
       var line = t("Built on magpie (MIT), © yetone.");
       if (credit.textContent !== line) credit.textContent = line;
     }
-    try { x6Card(); x6Boot(); x6Agents(); } catch (e) {}
+    try { x6Chrome(); x6Apply(); } catch (e) {}
     document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });
     document.querySelectorAll("button").forEach(function (b) {
       var label = (b.textContent || "").replace(/\s+/g, "");
@@ -147,37 +147,98 @@ var relay = {
     if (apple) apple.setAttribute("content", name);
     painting = false;
   }
-  function x6Boot() {
-    // The list is not loaded until Providers is shown, so an empty install
-    // would otherwise stay on Agents. Read it once and open Providers when
-    // there is no account yet. An account already there leaves Agents up.
-    if (window.x6Booted || window.x6Booting) return;
-    if (typeof api !== "function" || typeof show !== "function") return;
-    window.x6Booting = true;
-    api("providers").then(function (p) {
-      window.x6Booted = true;
-      var list = p && Array.isArray(p.providers) ? p.providers : [];
-      window.x6Empty = !list.length;
-      if (window.x6Empty && view === "agents") show("providers");
-    }).catch(function () { window.x6Booting = false; });
+  // The tray popover is its own page. It must follow the session, not a
+  // providers list it read once before login finished.
+  function x6Sync() {
+    if (typeof api !== "function" || window.x6Syncing) return;
+    window.x6Syncing = true;
+    Promise.all([
+      api("x6/session").catch(function () { return null; }),
+      api("providers").catch(function () { return null; }),
+    ]).then(function (rs) {
+      var s = rs[0], p = rs[1];
+      // A failed read is unknown. Only a session and a provider list that
+      // both arrived can say logged out; either one saying yes is enough.
+      var sOk = !!(s && typeof s.loggedIn === "boolean");
+      var pOk = !!(p && Array.isArray(p.providers));
+      if (!sOk && !pOk) return;
+      var yes = (sOk && s.loggedIn) || (pOk && p.providers.length > 0);
+      var no = sOk && !s.loggedIn && pOk && p.providers.length === 0;
+      if (!yes && !no) return;
+      var logged = yes;
+      var was = window.x6Logged;
+      window.x6Logged = logged;
+      window.x6Session = s || null;
+      if (logged) window.x6Empty = false;
+      else if (list) window.x6Empty = true;
+      if (logged && was !== true) {
+        adding = false;
+        editing = null;
+        draft = null;
+        if (typeof show === "function" && typeof view !== "undefined" && view === "providers") show("agents");
+      } else if (!logged && was !== false && typeof show === "function" && typeof view !== "undefined" && view === "agents" && !window.x6KeyFallback) {
+        show("providers");
+      }
+      x6Apply();
+    }).catch(function () {}).then(function () { window.x6Syncing = false; });
   }
-  function x6Agents() {
-    if (window.x6Empty && providers && Array.isArray(providers.providers) && providers.providers.length && !window.x6WentAgents) {
-      window.x6Empty = false;
-      window.x6WentAgents = true;
-      adding = false;
-      editing = null;
-      draft = null;
-      if (typeof show === "function") show("agents");
+  function x6Chrome() {
+    document.querySelectorAll('#ptabs [data-ptab="routing"], #ptabs [data-ptab="usage"], #panelRouting').forEach(function (n) {
+      if (n && !n.hidden) n.hidden = true;
+    });
+    if (document.body.classList.contains("panel")) {
+      var prof = document.getElementById("profBtn");
+      if (prof && !prof.hidden) prof.hidden = true;
     }
+  }
+  function x6Apply() {
+    x6Chrome();
+    var card = document.getElementById("x6login");
+    if (window.x6Logged) {
+      if (card) card.hidden = true;
+      var sheet = document.getElementById("addSheet");
+      if (sheet && !sheet.hidden) sheet.hidden = true;
+      x6Guide(window.x6Session);
+      x6AccountFrom(window.x6Session);
+      return;
+    }
+    if (!window.x6KeyFallback) x6Card();
+    x6Guide(null);
+  }
+  function x6Guide(s) {
     document.querySelectorAll(".guide-step[data-step=routing], .ag-install-plugins, #view-agents .profiles, #view-agents > .profiles").forEach(function (n) { if (!n.hidden) n.hidden = true; });
+    var step = document.querySelector(".guide-step[data-step=source]");
+    if (!step) return;
+    var title = step.querySelector(".guide-title");
+    var say = step.querySelector(".guide-say");
+    var go = step.querySelector(".guide-go");
+    var tick = step.querySelector(".guide-tick");
+    if (window.x6Logged) {
+      step.classList.add("done");
+      var who = "X6 · " + (s && s.line === "global" ? t("Global") : t("China"));
+      if (s && s.org) who += " · " + s.org;
+      if (title && title.textContent !== who) title.textContent = who;
+      var sub = "";
+      if (s && s.balance) sub = (s.currency || "USD") + " " + s.balance;
+      if (s && s.points) sub += (sub ? " · " : "") + t("{n} points", { n: s.points });
+      var loginSay = t("One click opens the browser. Relay Launcher keeps the device key; you never paste it.");
+      if (!sub && say && say.textContent && say.textContent !== loginSay && say.textContent !== t("Signed in")) sub = say.textContent;
+      if (!sub) sub = t("Signed in");
+      if (say && say.textContent !== sub) say.textContent = sub;
+      var count = document.querySelector(".guide .guide-n");
+      if (count) {
+        var agentDone = !!document.querySelector(".guide-step.done:not([data-step=source])");
+        var want = t("{n} of {m} done", { n: (agentDone ? 2 : 1), m: 2 });
+        if (count.textContent !== want) count.textContent = want;
+      }
+      if (tick && tick.textContent && tick.textContent !== "✓") tick.textContent = "✓";
+      if (go) go.hidden = true;
+      return;
+    }
     var stepTitle = t("Log in with X6");
     var stepSay = t("One click opens the browser. Relay Launcher keeps the device key; you never paste it.");
-    var step = document.querySelector(".guide-step[data-step=source] .guide-title");
-    if (step && step.textContent !== stepTitle) step.textContent = stepTitle;
-    var say1 = document.querySelector(".guide-step[data-step=source]:not(.done) .guide-say");
-    if (say1 && say1.textContent !== stepSay) say1.textContent = stepSay;
-    var go = document.querySelector(".guide-step[data-step=source] .guide-go");
+    if (title && title.textContent !== stepTitle) title.textContent = stepTitle;
+    if (say && say.textContent !== stepSay) say.textContent = stepSay;
     if (go && !go.dataset.x6) {
       go.dataset.x6 = "1";
       go.textContent = stepTitle;
@@ -187,11 +248,9 @@ var relay = {
   function x6Card() {
     var host = document.getElementById("view-providers");
     if (!host || typeof el !== "function") return;
-    var logged = providers && Array.isArray(providers.providers) && providers.providers.length;
     var card = document.getElementById("x6login");
-    if (logged || window.x6KeyFallback) {
+    if (window.x6Logged || window.x6KeyFallback) {
       if (card) card.hidden = true;
-      x6Account();
       return;
     }
     if (editing && editing.preset === "x6-relay" && !window.x6KeyFallback) {
@@ -231,7 +290,7 @@ var relay = {
           return loadProvidersNow();
         }).then(function () {
           card.hidden = true;
-          if (typeof show === "function") show("agents");
+          x6Sync();
         }).catch(function (e) {
           msg.textContent = (e && e.message) || String(e);
           go.disabled = false;
@@ -252,26 +311,24 @@ var relay = {
     }
     if (card.hidden) card.hidden = false;
   }
-  var x6Shown = 0;
-  function x6Account() {
-    var now = Date.now();
-    if (now - x6Shown < 15000 && document.getElementById("x6account")) return;
-    x6Shown = now;
-    api("x6/session").then(function (s) {
+  function x6AccountFrom(s) {
       var host = document.getElementById("view-providers");
       if (!host) return;
       var bar = document.getElementById("x6account");
       if (!s || !s.loggedIn) { if (bar) bar.hidden = true; return; }
+      var bits = ["X6", s.line === "global" ? t("Global") : t("China")];
+      if (s.org) bits.push(s.org);
+      if (s.balance) bits.push((s.currency || "USD") + " " + s.balance);
+      if (s.points) bits.push(t("{n} points", { n: s.points }));
+      var label = bits.join(" · ") + (s.needsLogin ? " !" : "");
+      if (bar && bar.dataset.label === label && !bar.hidden) return;
       if (!bar) {
         bar = el("div", "row pref");
         bar.id = "x6account";
         host.prepend(bar);
       }
-      bar.hidden = false;
-      var bits = ["X6", s.line === "global" ? t("Global") : t("China")];
-      if (s.org) bits.push(s.org);
-      if (s.balance) bits.push((s.currency || "USD") + " " + s.balance);
-      if (s.points) bits.push(t("{n} points", { n: s.points }));
+      bar.dataset.label = label;
+      if (bar.hidden) bar.hidden = false;
       bar.replaceChildren();
       var who = el("div", "who");
       who.append(el("div", "name", bits.join(" · ")));
@@ -279,16 +336,16 @@ var relay = {
       var out = el("button", "text", t("Log out"));
       out.type = "button";
       out.onclick = function () {
-        api("x6/logout", {}).then(function () { return loadProvidersNow(); }).then(function () { x6Shown = 0; x6Card(); });
+        api("x6/logout", {}).then(function () { return loadProvidersNow(); }).then(function () { x6Sync(); });
       };
       bar.append(who, out);
-    }).catch(function () {});
   }
   paint(document.body);
   new MutationObserver(function () { paint(document.body); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
-  // api() arrives with app.js, after this file. Ask once it is there.
-  var x6Timer = setInterval(function () {
-    try { x6Boot(); } catch (e) {}
-    if (window.x6Booted) clearInterval(x6Timer);
-  }, 200);
+  // The popover stays open across login. Ask again while it is showing,
+  // and as soon as it is opened or focused.
+  var x6Timer = setInterval(function () { try { x6Chrome(); x6Sync(); } catch (e) {} }, 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) x6Sync(); });
+  window.addEventListener("focus", function () { x6Sync(); });
+  x6Sync();
 })();

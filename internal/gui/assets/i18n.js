@@ -6,6 +6,7 @@ const I18N = {
   zh: {
     "your relay's fixed endpoint": "中继的固定地址",
     "Log in with X6": "使用 X6 登录",
+    "Signed in": "已登录",
     "One click opens the browser. Relay Launcher keeps the device key; you never paste it.": "点一下就会打开浏览器。Relay Launcher 自己保存设备密钥，不需要粘贴。",
     "China": "国内",
     "Global": "全球",

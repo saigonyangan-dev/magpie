@@ -10,10 +10,10 @@ go run ./build/assetpack internal/gui/assets internal/gui/assets.zip
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
   -tags relayonly -ldflags="-s -w" -o internal/update/launcher-amd64.com ./internal/update/launcher
 go run github.com/tc-hib/go-winres@v0.3.3 make --in build/windows/winres-relay.json \
-  --arch amd64 --out rsrc --file-version 0.1.7.0 --product-version 0.1.7.0
+  --arch amd64 --out rsrc --file-version 0.1.8.0 --product-version 0.1.8.0
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build \
   -tags "production,relayonly,comlauncher,packedassets,grpcnotrace" \
-  -trimpath -ldflags "-s -w -X main.version=v0.1.7-relay -H windowsgui" \
+  -trimpath -ldflags "-s -w -X main.version=v0.1.8-relay -H windowsgui" \
   -o dist/relay/RelayLauncher.exe .
 rm -f rsrc_windows_*.syso
 # RelayLauncher.com runs the program named in its trailer. Named this way,

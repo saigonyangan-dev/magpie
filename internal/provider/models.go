@@ -2060,8 +2060,10 @@ func (p Provider) ExposedOf(avail []catalog.Model) []catalog.Model {
 	if p.FreeOnly {
 		return p.FreeOf(settings.Shared(), avail)
 	}
-	// another magpie's list is already the models its user exposed
-	if len(avail) <= manyModels || p.IsRemoteMagpie() {
+	// another magpie's list is already the models its user exposed.
+	// The relay launcher serves the X6 list whole (exposesEveryModel):
+	// that list is every model the key can call, not a picker sample.
+	if len(avail) <= manyModels || p.IsRemoteMagpie() || p.exposesEveryModel() {
 		return avail
 	}
 	// More than an agent's picker wants. Show the first slice of the
