@@ -689,6 +689,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 					attemptSee, held = t.event, t.release
 				}
 				ended := false // the upstream said its reply ended
+				sawEvent := false
 				var tail chatTail
 				var found searchTally // the searches it ran by itself
 				// the client is kept alive while the upstream says
@@ -705,6 +706,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 					wmu.Lock()
 					defer wmu.Unlock()
 					heard()
+					sawEvent = true
 					tail.see([]byte(data))
 					found.see(actual, []byte(data))
 					st := upstreamStop([]byte(data))
@@ -755,6 +757,15 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, p prov
 						// finish_reason after its generation was done
 						u.add(Usage{Stop: fin})
 						serr = dec(string(finishChunk(fin)), attemptSee)
+					} else if !sawEvent && !said && !spent {
+						// comments, then the connection closed, and not
+						// one data event: an empty stream, asked again
+						// in place below, not a cut the client is told
+						// at once. A second try of the same request has
+						// answered where the first sent only ": keepalive".
+						// A role chunk or a usage frame is an event, and
+						// stays the cut or the empty reply it already was.
+						serr = nil
 					} else if endsAtProbeCap(actual, req.MaxTokens, spent) {
 						// a short probe's reply that stopped at its own
 						// small limit with no end said (plugins#827):

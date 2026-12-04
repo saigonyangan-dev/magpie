@@ -4009,6 +4009,16 @@ func (h *holdWriter) errBody() []byte {
 // nothing said: a reply held whole, or an error status that is one.
 func (h *holdWriter) settle() {
 	defer h.settleLegal()
+	// A 200 whose body is only SSE comments (or nothing) said no reply.
+	// The upstream closed after ": keepalive", which a held try also
+	// sends the agent once keepHeldAfter has passed, and that 200 was
+	// released as the answer. Asked again once, as any empty reply is
+	// (emptyRetries, passing); the next try's events follow the comments
+	// already sent.
+	if h.commentOnlyEnd() {
+		h.failure, h.failMsg = http.StatusBadGateway, emptyReply
+		h.passing = false
+	}
 	if h.passing || h.failure != 0 {
 		return
 	}
@@ -4059,6 +4069,37 @@ func (h *holdWriter) settle() {
 		// answer
 		h.failure, h.failMsg = http.StatusBadGateway, didNotStream+": "+provider.APIError(h.held.Bytes(), "unexpected reply")
 	}
+}
+
+// commentOnlyEnd reports a finished 200 that carried no reply: no text,
+// reasoning or call, and no data event. A comment is not one. An empty
+// body is not one either.
+func (h *holdWriter) commentOnlyEnd() bool {
+	if h.spoke || h.thinking || h.refused || h.failure != 0 || h.looped != "" {
+		return false
+	}
+	if h.status == 0 || h.status >= 400 {
+		return false
+	}
+	b := h.held.Bytes()
+	if len(bytes.TrimSpace(b)) == 0 {
+		// A reply that already passed was flushed out of the buffer.
+		// An upstream that sent no bytes was not.
+		return !h.passing
+	}
+	return streamSaidNothing(b)
+}
+
+// streamSaidNothing reports whether b is a stream that never sent an
+// event: empty, or SSE comments and blank lines only.
+func streamSaidNothing(b []byte) bool {
+	if len(bytes.TrimSpace(b)) == 0 {
+		return true
+	}
+	if bytes.Contains(b, []byte("data:")) {
+		return false
+	}
+	return commentOnly(b)
 }
 
 // settleLegal reads a try that failed with a 451 (legalRefused) as the
