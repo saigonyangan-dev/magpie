@@ -109,9 +109,13 @@ func DesktopInferenceModels() (list []map[string]any, ok bool) {
 	shown, _ := provider.CatalogFor("claude-desktop")
 	rows := desktopModels(shown, true)
 	tagged := false
-	for i, m := range rows {
-		e := shown[i]
+	// rows can be longer than shown: a relay build lists one row per
+	// reasoning level (effortVariants). Indexing shown by the row number
+	// panics once the rows pass the catalog (startup SyncCatalog, 43
+	// models expanded past 43).
+	for _, m := range rows {
 		id, _ := m["id"].(string)
+		e := desktopEntryForRow(shown, id)
 		name, long := strings.CutSuffix(id, "[1m]")
 		// Desktop reads /v1/models no more once a profile lists models
 		// whose names aren't bare tier words (adminListObviatesDiscovery
@@ -215,22 +219,56 @@ func DesktopTierRows(shown []provider.Entry, rows []map[string]any) []map[string
 	}
 	more := desktopSharedTiers(picked)
 	var out []map[string]any
-	for i, e := range shown {
-		if i >= len(rows) {
-			break
+	for _, e := range shown {
+		row := desktopRowForEntry(rows, e)
+		if row == nil {
+			continue
 		}
 		for _, t := range more[e.ID] {
-			r := maps.Clone(rows[i])
+			r := maps.Clone(row)
 			r["id"] = desktopTierAlias(e, t)
-			r["display_name"] = fmt.Sprint(rows[i]["display_name"]) + " · " + t
+			r["display_name"] = fmt.Sprint(row["display_name"]) + " · " + t
 			r["anthropic_family_tier"], r["is_family_default"] = t, true
-			if strings.HasSuffix(fmt.Sprint(rows[i]["id"]), "[1m]") {
+			if strings.HasSuffix(fmt.Sprint(row["id"]), "[1m]") {
 				r["supports_1m"] = true
 			}
 			out = append(out, r)
 		}
 	}
 	return out
+}
+
+// desktopEntryForRow is the catalog entry a Desktop menu row was expanded
+// from. A row's id is the alias, or "<alias>:<level>" for one effort row,
+// with an optional "[1m]".
+func desktopEntryForRow(shown []provider.Entry, id string) provider.Entry {
+	bare, _ := strings.CutSuffix(id, "[1m]")
+	model, _ := askedAt(bare)
+	if real, ok := aliased(model); ok {
+		for _, e := range shown {
+			if e.ID == real {
+				return e
+			}
+		}
+	}
+	for _, e := range shown {
+		if e.ID == model || e.ID == bare || e.ID == id {
+			return e
+		}
+	}
+	return provider.Entry{}
+}
+
+// desktopRowForEntry is one menu row of e, the first when several effort
+// rows were listed.
+func desktopRowForEntry(rows []map[string]any, e provider.Entry) map[string]any {
+	for _, m := range rows {
+		id, _ := m["id"].(string)
+		if desktopEntryForRow([]provider.Entry{e}, id).ID == e.ID {
+			return m
+		}
+	}
+	return nil
 }
 
 // desktopTierOf is the tier each picked model is tagged with: a model

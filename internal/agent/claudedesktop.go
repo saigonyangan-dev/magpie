@@ -44,16 +44,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/desktopdir"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
 )
-
-// desktopProfileID is magpie's profile in Desktop's configLibrary: a
-// UUID like the ones Desktop makes, its last part "magpie" in hex.
-const desktopProfileID = "00000000-0000-4000-8000-6d6167706965"
 
 // desktopPaths are the files and folders magpie writes for Claude Desktop.
 type desktopPaths struct {
@@ -329,6 +326,9 @@ func desktopRead(ps []desktopPaths) []desktopPaths {
 // desktopCheck is what keeps one set of Desktop's folders off magpie's
 // gateway, "" for nothing.
 func desktopCheck(p desktopPaths) string {
+	if err := desktopRetireLegacy(p); err != nil {
+		return err.Error()
+	}
 	prof := p.prof
 	if id, _ := edit.GetJSON(p.meta, "appliedId"); id != desktopProfileID {
 		// one for magpie's gateway the user applied is on magpie too
@@ -583,6 +583,7 @@ func desktopSubagentEffortField(ps []desktopPaths) Field {
 
 // desktopWired: _meta.json lists magpie's profile.
 func desktopWired(p desktopPaths) bool {
+	_ = desktopRetireLegacy(p)
 	entries, _, err := desktopEntries(p.meta)
 	return err == nil && slices.ContainsFunc(entries, desktopOurs)
 }
@@ -629,7 +630,62 @@ func desktopEntryID(raw json.RawMessage) string {
 	return e.ID
 }
 
-func desktopOurs(raw json.RawMessage) bool { return desktopEntryID(raw) == desktopProfileID }
+func desktopOurs(raw json.RawMessage) bool {
+	id := desktopEntryID(raw)
+	return id == desktopProfileID || desktopLegacyProfileID != "" && id == desktopLegacyProfileID
+}
+
+// desktopRetireLegacy removes the profile id a previous build wrote
+// (desktopLegacyProfileID) and points the library at this build's id.
+// The old file is the upstream "magpie" hex id. Nothing to do when this
+// build still uses that id.
+func desktopRetireLegacy(p desktopPaths) error {
+	if desktopLegacyProfileID == "" || desktopLegacyProfileID == desktopProfileID {
+		return nil
+	}
+	old := filepath.Join(p.library, desktopLegacyProfileID+".json")
+	if b, err := os.ReadFile(old); err == nil {
+		if _, err := os.Stat(p.prof); err != nil {
+			if werr := os.WriteFile(p.prof, b, 0o600); werr != nil {
+				return werr
+			}
+		}
+		if err := os.Remove(old); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+	}
+	entries, _, err := desktopEntries(p.meta)
+	if err != nil || entries == nil {
+		return err
+	}
+	changed := false
+	var kept []json.RawMessage
+	for _, e := range entries {
+		if desktopEntryID(e) == desktopLegacyProfileID {
+			changed = true
+			continue
+		}
+		kept = append(kept, e)
+	}
+	if changed {
+		if !slices.ContainsFunc(kept, func(e json.RawMessage) bool { return desktopEntryID(e) == desktopProfileID }) {
+			entry, _ := json.Marshal(map[string]string{"id": desktopProfileID, "name": productWord()})
+			kept = append(kept, entry)
+		}
+		if kept == nil {
+			kept = []json.RawMessage{}
+		}
+		if err := edit.SetJSON(p.meta, edit.KV{Path: "entries", Value: kept}); err != nil {
+			return err
+		}
+	}
+	if id, _ := edit.GetJSON(p.meta, "appliedId"); id == desktopLegacyProfileID {
+		if err := edit.SetJSON(p.meta, edit.KV{Path: "appliedId", Value: desktopProfileID}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 // desktopObject: the file is missing, empty or a JSON object — one magpie
 // can edit without losing anything.
@@ -701,6 +757,9 @@ func desktopAdoptStash(ps []desktopPaths) {
 // config files, magpie's profile written and applied. Every other key, and
 // every other profile, stays as it is.
 func desktopOn(p desktopPaths) error {
+	if err := desktopRetireLegacy(p); err != nil {
+		return err
+	}
 	// nothing is written unless every file can be
 	for _, f := range []string{p.config, p.config3p, p.prof} {
 		if err := desktopObject(f); err != nil {
@@ -820,6 +879,38 @@ func desktopOn(p desktopPaths) error {
 		}
 	}
 	return nil
+}
+
+// DropLegacyDesktopProfiles removes the profile id an older build wrote
+// (desktopLegacyProfileID) from every Claude Desktop folder. A relay build
+// uses its own id; the old file is the upstream "magpie" hex id.
+func DropLegacyDesktopProfiles() (int, error) {
+	if desktopLegacyProfileID == "" {
+		return 0, nil
+	}
+	home, _ := os.UserHomeDir()
+	var n int
+	var errs []error
+	seen := map[string]bool{}
+	for _, set := range desktopdir.Sets(desktopdir.OS, home, appdir.Getenv) {
+		p := desktopPathsOf(set.Data, set.ThreeP)
+		if seen[p.library] {
+			continue
+		}
+		seen[p.library] = true
+		old := filepath.Join(p.library, desktopLegacyProfileID+".json")
+		_, statErr := os.Stat(old)
+		if err := desktopRetireLegacy(p); err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if statErr == nil {
+			if _, err := os.Stat(old); errors.Is(err, os.ErrNotExist) {
+				n++
+			}
+		}
+	}
+	return n, errors.Join(errs...)
 }
 
 // desktopImportOn is Desktop's own "Claude.ai data import" policy
@@ -1111,7 +1202,7 @@ func desktopOff(p desktopPaths) error {
 			return err
 		}
 	}
-	if id, _ := edit.GetJSON(p.meta, "appliedId"); id == desktopProfileID {
+	if id, _ := edit.GetJSON(p.meta, "appliedId"); id == desktopProfileID || desktopLegacyProfileID != "" && id == desktopLegacyProfileID {
 		// the profile applied before, if it is still there, else the first
 		// one left, else none
 		next := ""
@@ -1136,6 +1227,12 @@ func desktopOff(p desktopPaths) error {
 	}
 	if err := os.Remove(p.prof); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
+	}
+	if desktopLegacyProfileID != "" {
+		old := filepath.Join(p.library, desktopLegacyProfileID+".json")
+		if err := os.Remove(old); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
 	}
 
 	if err := desktopUncarryMCP(p); err != nil {

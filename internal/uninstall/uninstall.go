@@ -169,6 +169,13 @@ func Agents(ctx context.Context, r *Report) {
 		}
 		r.Agents = append(r.Agents, d)
 	}
+	if n, err := agent.DropLegacyDesktopProfiles(); n > 0 || err != nil {
+		d := Done{What: "Claude Desktop's old profile"}
+		if err != nil {
+			d.Err = err.Error()
+		}
+		r.Agents = append(r.Agents, d)
+	}
 }
 
 // dropDesktopGatewayProfiles removes Claude Desktop configLibrary profiles
