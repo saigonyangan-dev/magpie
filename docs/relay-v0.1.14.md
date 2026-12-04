@@ -1,6 +1,6 @@
 # Relay Launcher 0.1.14
 
-Signed rules revision `2026-12-04.5`. The launcher fetches them from GitHub first
+Signed rules revision `2026-12-04.6`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
 then `https://x6.ai/relay/rules.json` if that mirror is still set, then the last
 file that verified, then the copy in the binary.
