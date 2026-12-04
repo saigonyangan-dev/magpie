@@ -24,10 +24,16 @@ whitespace-only user turn is sent as a single dot, so an upstream
 that trims it does not answer 400. A streaming Chat request asks
 for `stream_options.include_usage`. When the reply still names no
 usage, the gateway adds an estimated count in that protocol's
-fields. A model whose rule sets `vision` false, or whose override
-strips images, is listed to agents as text-only. An image that
-still arrives is replaced with a short text note and the request
-goes on. A stream that is still open and has sent only comments
+fields, on a stream and on a whole reply, in the client's field
+names. A request that asks for more output than the model's listed
+maximum is lowered to that maximum before it is sent. A model whose
+rule sets `vision` false, or whose override strips images, is listed
+to agents as text-only. An image that still arrives is replaced with
+a short text note and the request goes on. `deepseek-v4-pro`, `hy3`
+and `glm-5.3` do not see (the vendor's guide and x6's list). Grok
+4.5, 4.6 and 4.7 and Qwen 3.8 do, so they are not stripped. `hy4`
+sees as well; a 502 from the relay is an upstream failure, not a
+reason to hide the image. A stream that is still open and has sent only comments
 is asked again at `holdLongest`, including while the client is
 kept alive, so the next protocol is tried before the client times
 out. The launcher fetches the signed rules in this order. First,

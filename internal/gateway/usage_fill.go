@@ -40,11 +40,12 @@ type usageFill struct {
 	sse   bool
 	inTok int
 
-	seen    bool
-	sawData bool
-	outByte int
-	pending []byte
-	done    bool
+	seen        bool
+	sawData     bool
+	passthrough bool
+	outByte     int
+	pending     []byte
+	done        bool
 }
 
 func (u *usageFill) Header() http.Header { return u.w.Header() }
@@ -61,14 +62,28 @@ func (u *usageFill) Write(p []byte) (int, error) {
 	n := len(p)
 	u.outByte += n
 	if !u.sse {
-		if !u.seen && json.Valid(bytes.TrimSpace(p)) && !usageKey(p) {
-			p = insertUsage(u.proto, p, u.inTok, estimateTokens(p))
+		// A whole reply can arrive in several reads. Hold it and add
+		// usage once, in finish, when the JSON is complete. Past 8MB
+		// the reply is already on its way and is left as it came.
+		if u.passthrough {
+			_, err := u.w.Write(p)
+			return n, err
+		}
+		if len(u.pending)+len(p) > 8<<20 {
+			if len(u.pending) > 0 {
+				_, _ = u.w.Write(u.pending)
+				u.pending = nil
+			}
+			u.passthrough = true
 			u.seen = true
-		} else if usageKey(p) {
+			_, err := u.w.Write(p)
+			return n, err
+		}
+		u.pending = append(u.pending, p...)
+		if usageKey(u.pending) {
 			u.seen = true
 		}
-		_, err := u.w.Write(p)
-		return n, err
+		return n, nil
 	}
 	u.pending = append(u.pending, p...)
 	for {
@@ -119,6 +134,18 @@ func (u *usageFill) finish() {
 		return
 	}
 	u.done = true
+	if !u.sse {
+		body := u.pending
+		u.pending = nil
+		if len(body) == 0 {
+			return
+		}
+		if !u.seen && json.Valid(bytes.TrimSpace(body)) && !usageKey(body) {
+			body = insertUsage(u.proto, body, u.inTok, estimateTokens(body))
+		}
+		_, _ = u.w.Write(body)
+		return
+	}
 	if len(u.pending) > 0 {
 		_, _ = u.w.Write(u.pending)
 		u.pending = nil

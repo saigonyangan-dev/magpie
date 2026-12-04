@@ -1,6 +1,6 @@
 # Relay Launcher 0.1.14
 
-Signed rules revision `2026-12-04.7`. The launcher fetches them from GitHub first
+Signed rules revision `2026-12-04.8`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
 then `https://x6.ai/relay/rules.json` if that mirror is still set, then the last
 file that verified, then the copy in the binary.
@@ -13,10 +13,19 @@ hidden because one protocol failed.
 
 A streaming Chat request asks the relay for a usage frame. When a reply
 still has none, the gateway adds an estimated prompt and completion count
-in the client's field names, so an agent that compacts from usage still
-moves its window. A whitespace-only user turn is sent as `.`. A model
-marked text-only (vision false, or an image strip) is listed that way,
-and an image that still arrives is replaced with a note. A stream of
+in the client's field names, streaming and not, so an agent that compacts
+from usage still moves its window. A request whose `max_tokens` (or the
+field that protocol uses) is above the model's listed maximum is lowered
+to that maximum, so the relay is not asked for more than it publishes.
+A whitespace-only user turn is sent as `.`. A model marked text-only
+(vision false, or an image strip) is listed that way, and an image that
+still arrives is replaced with a note. `deepseek-v4-pro`, `hy3` and
+`glm-5.3` are text-only: the vendor's guide says so, and x6's list gives
+them text alone. Grok 4.5, 4.6 and 4.7 and Qwen 3.8 read a real image on
+the relay (a 64×64 PNG; a 1×1 pixel is under Grok's and Qwen's minimum
+and was the earlier 400). They are not stripped. `hy4` is listed with
+image input; a 502 is the relay's "Request failed", not a vision refusal.
+A stream of
 only keepalive comments is asked again at 15s, including while the
 client is being kept alive, and the next protocol in the model's list
 is tried before the client's timeout.

@@ -7359,6 +7359,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	}
 	body = adaptPair(pairAgent(ctx), model, string(to), body)
 	body = prepareRelay(p, to, body)
+	body = clampRelayOutput(p, to, model, body)
 	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
 		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
 	}

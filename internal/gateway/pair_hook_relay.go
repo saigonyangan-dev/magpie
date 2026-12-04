@@ -47,4 +47,19 @@ func init() {
 	keepRules = func(ctx context.Context) {
 		caps.Start(ctx, settings.Dir())
 	}
+	clampRelayOutput = func(p provider.Provider, to provider.Protocol, model string, body []byte) []byte {
+		if p.ID != "x6-relay" && p.Preset != "x6-relay" {
+			return body
+		}
+		n := outputLimit(p, model)
+		if n <= 0 {
+			if f := caps.Resolve(model, caps.Input{}); f.MaxOutput > 0 {
+				n = f.MaxOutput
+			}
+		}
+		if n <= 0 {
+			return body
+		}
+		return withMaxOutput(to, body, n)
+	}
 }

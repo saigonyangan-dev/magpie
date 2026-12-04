@@ -25,7 +25,10 @@ func TestFetchRelayListFields(t *testing.T) {
 			 "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
 			{"id":"qwen/qwen3.7-max-discount","reasoning_efforts":null,
 			 "supported_parameters":["max_tokens","reasoning","temperature"],
-			 "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}}
+			 "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
+			{"id":"xai/grok-4.7-discount","context_length":500000,
+			 "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]},
+			 "top_provider":{"context_length":500000,"max_completion_tokens":128000}}
 		]}`))
 	}))
 	defer srv.Close()
@@ -55,5 +58,9 @@ func TestFetchRelayListFields(t *testing.T) {
 	qwen := by["qwen/qwen3.7-max-discount"]
 	if !qwen.EffortsKnown || len(qwen.Efforts) != 0 || !qwen.Reasoning {
 		t.Fatalf("qwen named no levels but thinks: %+v", qwen)
+	}
+	grok := by["xai/grok-4.7-discount"]
+	if grok.Output != 128000 || grok.Context != 500000 {
+		t.Fatalf("grok limits: %+v", grok)
 	}
 }

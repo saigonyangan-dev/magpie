@@ -1162,6 +1162,14 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 		if n, ok := r.Output.(float64); ok && n > 0 {
 			m.Output = int(n)
 		}
+		// OpenRouter's shape, which x6's list uses: the reply cap sits
+		// under top_provider, not on the row. A number here is what the
+		// relay will accept, so it is the one agents are told.
+		if m.Output == 0 {
+			if n, ok := r.Top.Max.(float64); ok && n > 0 {
+				m.Output = int(n)
+			}
+		}
 		m.Efforts = levelsOf(r.Levels)
 		applyListedFacts(&m, r)
 		if SyntheticAPI(url) {
@@ -1338,6 +1346,11 @@ type liveModel struct {
 		Input  []string `json:"input_modalities"`
 		Output []string `json:"output_modalities"`
 	} `json:"architecture"`
+	// OpenRouter and x6 put the reply cap here. any, so an odd value
+	// doesn't drop the row.
+	Top struct {
+		Max any `json:"max_completion_tokens"`
+	} `json:"top_provider"`
 	// a relay's own names for the levels and the fields a request may set
 	ReasoningEfforts json.RawMessage `json:"reasoning_efforts"`
 	ForceAdaptive    *bool           `json:"force_adaptive_thinking"`

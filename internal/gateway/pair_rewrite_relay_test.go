@@ -154,3 +154,33 @@ func TestArgonFromClaudeIsAskedOnResponses(t *testing.T) {
 		t.Fatalf("upstream path %q status %d", path, res.StatusCode)
 	}
 }
+
+func TestRelayLowersAMaxTokensAboveTheModel(t *testing.T) {
+	fresh(t)
+	var got string
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		got = string(b)
+		if strings.Contains(got, `"stream":true`) {
+			w.Header().Set("Content-Type", "text/event-stream")
+			io.WriteString(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"id":"c","choices":[{"message":{"role":"assistant","content":"ok"}}]}`)
+	}))
+	t.Cleanup(up.Close)
+	if err := provider.Save(provider.Provider{
+		ID: "x6-relay", Name: "X6", Preset: "x6-relay", Key: "k",
+		Chat: up.URL + "/v1", Models: []string{"deepseek/deepseek-v4-pro-discount"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	code, body := postAs(t, New(), "", `{"model":"x6-relay/deepseek/deepseek-v4-pro-discount","max_tokens":1000000,"messages":[{"role":"user","content":"hi"}]}`)
+	if code != 200 || !strings.Contains(body, "ok") {
+		t.Fatalf("%d %s", code, body)
+	}
+	if !strings.Contains(got, `"max_tokens":384000`) && !strings.Contains(got, `"max_output_tokens":384000`) {
+		t.Fatalf("max_tokens was not lowered: %s", got)
+	}
+}

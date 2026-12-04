@@ -102,17 +102,33 @@ func TestClaudeModelsAreAskedOnMessages(t *testing.T) {
 	}
 }
 
-func TestGrokImageIsDroppedOnResponsesToo(t *testing.T) {
+func TestGrokImageIsKept(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)
 	}
 	in := []byte(`{"model":"grok-4.7","input":[{"role":"user","content":[{"type":"input_text","text":"color"},{"type":"input_image","image_url":"data:image/png;base64,aaaa"}]}]}`)
 	out := Rewrite("*", "x6-relay/xai/grok-4.7-discount", "responses", in, Resolve("grok-4.7", Input{}))
-	if strings.Contains(string(out), "input_image") || strings.Contains(string(out), "aaaa") {
-		t.Fatalf("image still in the body: %s", out)
+	if !strings.Contains(string(out), "input_image") || !strings.Contains(string(out), "aaaa") || !strings.Contains(string(out), "color") {
+		t.Fatalf("grok image was dropped: %s", out)
 	}
-	if !strings.Contains(string(out), "color") || !strings.Contains(string(out), ImageNote) {
-		t.Fatalf("text or the image note was dropped: %s", out)
+	if strings.Contains(string(out), ImageNote) {
+		t.Fatalf("grok was told the image was omitted: %s", out)
+	}
+}
+
+func TestTextOnlyRelayModelsDropTheImage(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	in := []byte(`{"model":"m","messages":[{"role":"user","content":[{"type":"text","text":"color"},{"type":"image_url","image_url":{"url":"data:image/png;base64,aaaa"}}]}]}`)
+	for _, id := range []string{"deepseek-v4-pro", "hy3", "glm-5.3"} {
+		out := Rewrite("*", id, "chat", in, Resolve(id, Input{}))
+		if strings.Contains(string(out), "aaaa") || strings.Contains(string(out), "image_url") {
+			t.Fatalf("%s kept the image: %s", id, out)
+		}
+		if !strings.Contains(string(out), ImageNote) || !strings.Contains(string(out), "color") {
+			t.Fatalf("%s dropped the note or the text: %s", id, out)
+		}
 	}
 }
 

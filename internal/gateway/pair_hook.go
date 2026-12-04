@@ -64,3 +64,9 @@ func skippedPair(why string) *http.Response {
 // keepRules fetches the signed rules on a relay build. It does nothing
 // on a stock build.
 var keepRules = func(context.Context) {}
+
+// clampRelayOutput lowers a relay request that asks for more output than
+// the model's listed maximum. A stock build leaves the body as it came.
+var clampRelayOutput = func(p provider.Provider, to provider.Protocol, model string, body []byte) []byte {
+	return body
+}
