@@ -41,6 +41,7 @@
       + '<div class="rh-grow"></div>'
       + (home.session && home.session.balance ? '<span class="rh-ver">' + esc(((home.session.currency || "") + " " + home.session.balance).trim()) + '</span>' : '')
       + '<button class="rh-link" id="rhRefresh" type="button">' + say("更新模型", "Refresh models") + '</button>'
+      + '<button class="rh-link" id="rhRules" type="button" title="' + esc((home.rulesRevision || "") + " " + (home.rulesSource || "")) + '">' + say("更新规则", "Refresh rules") + '</button>'
       + '<a class="rh-link" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("充值", "Top up") + '</a>'
       + '<button class="rh-gear" id="rhGear" type="button">' + say("设置", "Settings") + '</button>'
       + (who ? '<button class="rh-avatar" id="rhWho" type="button" title="' + esc(who) + '">' + esc(who.slice(0, 1)) + '</button>'
@@ -91,6 +92,7 @@
       + (s.loggedIn ? '<button class="rh-link" id="rhOut" type="button" style="margin-top:8px">' + say("退出登录", "Log out") + '</button>' : '<button class="rh-link" id="rhLogin" type="button" style="margin-top:8px">' + say("登录", "Log in") + '</button>')
       + '</div>'
       + '<div class="rh-row"><div class="k">' + say("网关", "Gateway") + '</div><div class="v">' + esc(home.gateway || "") + '</div><div class="rh-note">' + say("各应用通过这个地址接入。端口在高级设置里改。", "Agents use this address. The port is in advanced settings.") + '</div></div>'
+      + '<div class="rh-row"><div class="k">' + say("规则", "Rules") + '</div><div class="v">' + esc(home.rulesRevision || say("内置", "Bundled")) + (home.rulesSource ? " · " + esc(home.rulesSource) : "") + '</div><button class="rh-link" id="rhRules" type="button" style="margin-top:8px">' + say("更新规则", "Refresh rules") + '</button><div class="rh-note">' + say("签名校验通过后立即生效，不用重装。", "Applied as soon as the signature checks, without reinstalling.") + '</div></div>'
       + '<div class="rh-row"><div class="k">' + say("充值", "Top up") + '</div><div class="v"><a class="rh-link" id="rhTopup" href="' + esc(home.console) + '">' + say("打开 X6 控制台", "Open the X6 console") + '</a></div></div>'
       + '<div class="rh-row"><button class="rh-go" id="rhAdv" type="button">' + say("高级设置", "Advanced settings") + '</button><div class="rh-note" style="margin-top:8px">' + say("模型列表、日志和网关端口。", "Model list, logs and the gateway port.") + '</div></div>'
       + '</div>';
@@ -113,6 +115,15 @@
       call("relay/refresh", {}).then(function (r) {
         if (r && r.banner) home.banner = r.banner;
         if (r && r.error && r.saved) err = say("仍使用上次的模型列表。", "Still using the last model list.") + " " + r.error;
+        return refreshHome();
+      }).catch(function () {});
+    };
+    var rules = document.getElementById("rhRules");
+    if (rules) rules.onclick = function () {
+      rules.disabled = true;
+      call("relay/rules", {}).then(function (r) {
+        if (r && r.kept) err = say("仍使用上一份规则。", "Still using the last rules.") + (r.error ? " " + r.error : "");
+        else if (r && r.revision) err = "";
         return refreshHome();
       }).catch(function () {});
     };

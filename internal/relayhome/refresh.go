@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/yetone/magpie/internal/caps"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
 )
@@ -62,6 +63,12 @@ func Refresh(ctx context.Context) RefreshResult {
 		_ = writeNotice(n)
 	}
 	return out
+}
+
+// RefreshRules fetches the signed rules. A file that does not verify
+// leaves the document already in use.
+func RefreshRules(ctx context.Context) caps.FetchResult {
+	return caps.Refresh(ctx, settings.Dir())
 }
 
 // Notice is the last optional banner, for the main screen.

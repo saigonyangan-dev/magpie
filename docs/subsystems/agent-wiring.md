@@ -8,6 +8,23 @@ supported agent: where its config lives, which fields matter and which
 values to offer. It also records what magpie set, so a later change made by
 something else shows up as drift.
 
+Relay Launcher keeps a second, signed rules document for the relay
+(`internal/caps`). It has three layers: model capabilities, one record
+per agent (the API it speaks, where effort is written, the config
+file), and pair overrides. `caps.PlanFor` is the config for one pair.
+`caps.Adapt`, called from the gateway's `forward`, rewrites the
+upstream body on the way out, so a document installed while the
+process is running applies to the next request. The launcher fetches
+`endpoints.json`'s primary URL (`https://x6.ai/relay/rules.json`),
+then each mirror, and uses a file only after its ed25519 signature
+matches the embedded public key. Schema other than `caps.Schema` is
+ignored. The last file that verified is cached under the settings
+directory as `relay-rules.json` and `relay-rules.json.sig`. A failed
+fetch or a bad signature leaves that cache, and the copy embedded in
+the binary when there is no cache. The window's Refresh rules button
+is `POST /api/relay/rules`. The gateway also fetches at startup and
+once an hour (`keepRules`).
+
 `magpie <agent>` shows the current settings. `magpie <agent> disconnect` puts
 a connected agent back on its previous settings and leaves an already
 disconnected agent alone. The older `magpie <agent> default` still disconnects

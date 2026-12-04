@@ -1055,6 +1055,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	// and an edit of providers.json made by hand reaches the agents' own
 	// model lists, as a save in the window does (sarosaka1023 on X)
 	bg.Go("provider.FollowEdits", provider.FollowEdits(freshCtx, filememo.OthersEvery))
+	bg.Go("keepRules", func() { keepRules(freshCtx) })
 	// and the MCP hub's servers that the Library no longer gives are ended
 	// It reads MCPHub, which a test swaps, so the gateway's end waits for
 	// it: once ListenAndServe has returned, nothing it started still looks.
@@ -3111,6 +3112,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// on from for a remote magpie's request; agent the one that sent it,
 	// which what is done with it goes by
 	who, agent := callerOf(r), agentOf(r)
+	r = r.WithContext(withPairAgent(r.Context(), agent))
 	metadata := requestSessionMetadata(r.Header, body)
 	r = r.WithContext(withCodexPluginSubagent(r.Context(), codexPluginSubagent(cmp.Or(who.agent, agent), r.Header, body)))
 	var clientResponseID string // only a reply released to the client owns this ID
@@ -7331,6 +7333,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	body = fitListedParams(model, body, params)
 	levels, known := listedEfforts(p, model)
 	body = applyListedEffort(body, params, levels, known)
+	body = adaptPair(pairAgent(ctx), model, string(to), body)
 	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
 		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
 	}

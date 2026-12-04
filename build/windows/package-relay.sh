@@ -32,8 +32,10 @@ In a terminal, RelayLauncher.com beside it runs that program. Settings stay in %
 The installer installs Microsoft Edge WebView2 if it is not already installed.
 The portable zip does not. The window needs that runtime.
 This build does not replace itself from an update feed.
+relay-rules.json is the signed rules copy shipped with this installer. The launcher uses a newer signed copy from x6.ai when that file verifies.
 Built on magpie (MIT), © yetone.
 EOF
+cp rules/relay-rules.json rules/relay-rules.json.sig dist/relay/
 node build/check-relay-visible.mjs dist/relay/RelayLauncher.exe
 # Official Evergreen Standalone x64 installer (offline). About 280 MB.
 # The bootstrapper is ~2 MB but downloads the runtime from Microsoft, which
@@ -102,7 +104,7 @@ if "MicrosoftEdgeWebView2RuntimeInstallerX64.exe" in text:
 print("slim setup bytes", slim_path.stat().st_size)
 PY
 rm -f dist/RelayLauncher-windows-amd64.zip
-( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt )
+( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt relay-rules.json relay-rules.json.sig )
 echo "dist/RelayLauncher-Setup.exe"
 echo "dist/RelayLauncher-Setup-Offline.exe"
 echo "dist/RelayLauncher-windows-amd64.zip"

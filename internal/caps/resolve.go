@@ -1,10 +1,12 @@
-// Package caps resolves what a model can do.
+// Package caps resolves what a model can do, and what one agent needs
+// that model to look like.
 //
-// The bundled table is derived from ZCode's Apache-2.0 rule data and from
-// Zhipu's published parameter guide. See third_party/zcode/NOTICE.
-// A live probe, when one has been recorded, wins. Then the official-doc
-// rules. Then the relay's /v1/models fields. Then Magpie's models.dev
-// figures and the derived ZCode rules.
+// The model table is derived from ZCode's Apache-2.0 rule data and from
+// the vendors' published guides. See third_party/zcode/NOTICE.
+// A live probe wins, then an anchored ZCode rule, then a vendor guide,
+// then the relay's /v1/models fields, then Magpie's models.dev figures.
+// A signed rules document can replace the bundled table while the
+// launcher is running. See remote.go.
 package caps
 
 import (
@@ -28,7 +30,9 @@ type Fact struct {
 	Context       int        `json:"context,omitempty"`
 	MaxOutput     int        `json:"maxOutput,omitempty"`
 	Vision        bool       `json:"vision,omitempty"`
+	VisionSet     bool       `json:"visionSet,omitempty"`
 	Tools         bool       `json:"tools,omitempty"`
+	ToolsSet      bool       `json:"toolsSet,omitempty"`
 	EffortField   string     `json:"effortField,omitempty"`
 	OutputField   string     `json:"outputField,omitempty"`
 	Sources       []string   `json:"sources,omitempty"`
@@ -74,28 +78,45 @@ var loadOnce sync.Once
 var loaded []rule
 
 func rules() []rule {
+	if live := liveRules(); len(live) > 0 {
+		return live
+	}
+	return builtinRules()
+}
+
+func builtinRules() []rule {
 	loadOnce.Do(func() {
-		var doc struct {
-			Rules []rule `json:"rules"`
-		}
-		if json.Unmarshal(bundled, &doc) != nil {
-			return
-		}
-		for i := range doc.Rules {
-			re, err := regexp.Compile("(?i)" + doc.Rules[i].Match)
-			if err != nil {
-				continue
-			}
-			// A pattern that still matches every family is the old ".*"
-			// default, not a model rule. Anchoring did not make it specific.
-			if re.MatchString("gemini-4-argon") && re.MatchString("gpt-6-sol") && re.MatchString("glm-5.4") {
-				continue
-			}
-			doc.Rules[i].re = re
-			loaded = append(loaded, doc.Rules[i])
-		}
+		loaded = compileRules(bundled)
 	})
 	return loaded
+}
+
+func compileRules(raw []byte) []rule {
+	var doc struct {
+		Rules []rule `json:"rules"`
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return nil
+	}
+	return compileRuleSlice(doc.Rules)
+}
+
+func compileRuleSlice(rules []rule) []rule {
+	var out []rule
+	for i := range rules {
+		re, err := regexp.Compile("(?i)" + rules[i].Match)
+		if err != nil {
+			continue
+		}
+		// A pattern that still matches every family is the old ".*"
+		// default, not a model rule. Anchoring did not make it specific.
+		if re.MatchString("gemini-4-argon") && re.MatchString("gpt-6-sol") && re.MatchString("glm-5.4") {
+			continue
+		}
+		rules[i].re = re
+		out = append(out, rules[i])
+	}
+	return out
 }
 
 // Normalize strips a provider prefix and a -discount suffix so a rule
@@ -134,9 +155,11 @@ func Resolve(id string, in Input) Fact {
 		}
 		if r.Vision != nil {
 			z.Vision = *r.Vision
+			z.VisionSet = true
 		}
 		if r.Tools != nil {
 			z.Tools = *r.Tools
+			z.ToolsSet = true
 		}
 	}
 	var doc Fact
@@ -154,9 +177,11 @@ func Resolve(id string, in Input) Fact {
 		}
 		if r.Vision != nil {
 			doc.Vision = *r.Vision
+			doc.VisionSet = true
 		}
 		if r.Tools != nil {
 			doc.Tools = *r.Tools
+			doc.ToolsSet = true
 		}
 	}
 	out := Fact{Sources: []string{}}
@@ -181,9 +206,11 @@ func Resolve(id string, in Input) Fact {
 		}
 		if visSet {
 			out.Vision = vision
+			out.VisionSet = true
 		}
 		if toolSet {
 			out.Tools = tools
+			out.ToolsSet = true
 		}
 		if field != "" {
 			out.EffortField = field
@@ -202,14 +229,14 @@ func Resolve(id string, in Input) Fact {
 		take("x6", in.X6Efforts, "", "", 0, 0, false, false, false, false, "", "")
 	}
 	if hasDoc {
-		take("docs", doc.Efforts, doc.DefaultEffort, doc.Thinking, doc.Context, doc.MaxOutput, doc.Vision, doc.Tools, true, true, doc.EffortField, doc.OutputField)
+		take("docs", doc.Efforts, doc.DefaultEffort, doc.Thinking, doc.Context, doc.MaxOutput, doc.Vision, doc.Tools, doc.VisionSet, doc.ToolsSet, doc.EffortField, doc.OutputField)
 	}
 	if len(z.Efforts) > 0 || z.Context > 0 {
-		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, true, true, "", "")
+		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, z.VisionSet, z.ToolsSet, "", "")
 	}
 	if in.Probe != nil {
 		p := in.Probe
-		take("probe", p.Efforts, p.DefaultEffort, p.Thinking, p.Context, p.MaxOutput, p.Vision, p.Tools, true, true, p.EffortField, p.OutputField)
+		take("probe", p.Efforts, p.DefaultEffort, p.Thinking, p.Context, p.MaxOutput, p.Vision, p.Tools, p.VisionSet, p.ToolsSet, p.EffortField, p.OutputField)
 	}
 	if out.DefaultEffort == "" && len(out.Efforts) > 0 {
 		out.DefaultEffort = out.Efforts[len(out.Efforts)-1]

@@ -136,6 +136,9 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 	mux.HandleFunc("POST /api/relay/refresh", func(rw http.ResponseWriter, r *http.Request) {
 		writeJSON(rw, relayhome.Refresh(r.Context()))
 	})
+	mux.HandleFunc("POST /api/relay/rules", func(rw http.ResponseWriter, r *http.Request) {
+		writeJSON(rw, relayhome.RefreshRules(r.Context()))
+	})
 	mux.HandleFunc("POST /api/relay/open", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
 			ID   string `json:"id"`

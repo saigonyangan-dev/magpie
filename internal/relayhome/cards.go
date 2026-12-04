@@ -2,6 +2,7 @@ package relayhome
 
 import (
 	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/caps"
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/x6harness"
 )
@@ -40,12 +41,14 @@ type Card struct {
 
 // Home is the header and the cards.
 type Home struct {
-	Version  string `json:"version"`
-	Gateway  string `json:"gateway"`
-	Console  string `json:"console"`
-	Banner   string `json:"banner,omitempty"`
-	Revision string `json:"revision,omitempty"`
-	Cards    []Card `json:"cards"`
+	Version       string `json:"version"`
+	Gateway       string `json:"gateway"`
+	Console       string `json:"console"`
+	Banner        string `json:"banner,omitempty"`
+	Revision      string `json:"revision,omitempty"`
+	RulesRevision string `json:"rulesRevision,omitempty"`
+	RulesSource   string `json:"rulesSource,omitempty"`
+	Cards         []Card `json:"cards"`
 }
 
 // Build reads each spec from the agents installed here.
@@ -56,7 +59,8 @@ func Build(version string, session x6harness.Status) Home {
 		console = line.Console
 	}
 	rev, banner := Notice()
-	h := Home{Version: version, Gateway: gateway.URL(), Console: console, Revision: rev, Banner: banner}
+	rulesRev, rulesSrc, _ := caps.Status()
+	h := Home{Version: version, Gateway: gateway.URL(), Console: console, Revision: rev, Banner: banner, RulesRevision: rulesRev, RulesSource: rulesSrc}
 	codex, codexErr := agent.Find("codex")
 	app := codexErr == nil && (agent.CodexAppInstalled() || codex.HasApp())
 	cli := codexErr == nil && codex.BinPath() != ""

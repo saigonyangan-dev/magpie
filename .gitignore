@@ -15,4 +15,6 @@
 /internal/conptypair/amd64/
 /internal/conptypair/arm64/
 /uploads/
+/rules/*.key
+/internal/caps/*.priv
 /.amp/portals/*
