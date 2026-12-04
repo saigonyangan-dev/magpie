@@ -7308,6 +7308,9 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	body = fitListedParams(model, body, params)
 	levels, known := listedEfforts(p, model)
 	body = applyListedEffort(body, params, levels, known)
+	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
+		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
+	}
 	res, err = s.forwardOnce(ctx, p, to, path, body, in)
 	if err != nil {
 		// a Remote magpie whose computer came back at another address

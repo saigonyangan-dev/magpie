@@ -8,12 +8,30 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 )
 
-// shownAlias is a readable id with no "magpie" and no "claude-" substring.
-// Claude Code 2.1.336 shortens an id that contains claude-sonnet-4-5 (and
-// the other names it knows) and then ignores a capability stored on the
-// long id. The slug is the model, plus four digits of the stable hash so
-// two entries of one model stay apart.
-func shownAlias(id string, _ bool) string { return relayAliasID(id) }
+// shownAlias is the id Claude Desktop's gateway menu uses for the effort
+// picker. Desktop 18.19841.1 (app.asar, .vite/build/index.chunk-CLOnYsav.js)
+// sets each menu row's thinking from Dw, which calls HXn, which falls
+// through to uJn: the table Xqn[JC(id)], or Yqn when Zqn matches. Zqn is
+// /^(?:claude-)?(?:fable|mythos)(?:-|$)/ and Yqn is low, medium, high,
+// xhigh, max (high recommended, thinking left on). JC only lowercases and
+// strips a Bedrock prefix and a date, so a readable x6- slug is neither a
+// table key nor a Zqn match and the menu has no effort control. A reasoning
+// model is mythos-x6-<10 digits>: Zqn matches, it does not say magpie, and
+// it does not contain a name Claude Code 2.1.336 would shorten and then
+// look up in its own "no effort" table. A model with no levels is
+// anthropic/x6-<digits>, which Desktop keeps (the word anthropic in Zb,
+// managedConfigSchemas.js) and which uJn leaves without a picker. The same
+// build copies a row's behaves_as onto behavesAs only when uJn(id) is
+// empty, so this id does not need that field. The picker is Yqn's fixed
+// set, not the vendor's reasoning_efforts; applyListedEffort fits the
+// chosen level to the model's list.
+func shownAlias(id string, effort bool) string {
+	n := aliasNumber(id)
+	if effort {
+		return "mythos-x6-" + n
+	}
+	return "anthropic/x6-" + n
+}
 
 // claudeShapedAlias is off: embedding the Claude model name is what makes
 // Claude Code use its own table instead of the vendor's levels.
@@ -26,7 +44,12 @@ func CodeAlias(ref string) string {
 	if !strings.Contains(ref, "/x6-relay/") && !strings.HasPrefix(ref, "x6-relay/") {
 		return ""
 	}
-	return relayAliasID(ref)
+	for _, e := range provider.Catalog() {
+		if e.ID == ref {
+			return DesktopID(e)
+		}
+	}
+	return ""
 }
 
 func relayAliasID(id string) string {

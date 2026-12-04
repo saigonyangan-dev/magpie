@@ -40,11 +40,11 @@ func TestRelayClaudePickerDropsMagpieAliases(t *testing.T) {
 		t.Fatalf("settings still say magpie:\n%s", raw)
 	}
 	caps, _ := edit.GetJSON(path, "env."+claudeCapsEnv)
-	if !strings.Contains(caps, "claude-sonnet-4-5=effort,max_effort") || !strings.Contains(caps, "x6-") {
+	if !strings.Contains(caps, "claude-sonnet-4-5=effort,max_effort") || !strings.Contains(caps, "mythos-x6-") {
 		t.Fatalf("caps %q", caps)
 	}
 	model, _ := edit.GetJSON(path, "model")
-	if !strings.HasPrefix(model, "x6-") || strings.Contains(model, "claude-") {
+	if !strings.HasPrefix(model, "mythos-x6-") || strings.Contains(model, "claude-") || strings.Contains(model, "magpie") {
 		t.Fatalf("model %q", model)
 	}
 }

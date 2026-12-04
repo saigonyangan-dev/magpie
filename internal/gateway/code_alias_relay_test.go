@@ -3,24 +3,27 @@
 package gateway
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/yetone/magpie/internal/provider"
 )
 
+func regexpMust(s string) *regexp.Regexp { return regexp.MustCompile(s) }
+
 func TestRelayAliasHidesMagpieAndClaude(t *testing.T) {
-	id := "relay-launcher/x6-relay/anthropic/claude-fable-5-2-discount"
-	alias := CodeAlias(id)
-	if alias == "" || strings.Contains(alias, "magpie") || strings.Contains(alias, "claude-") {
-		t.Fatalf("alias %q", alias)
+	effort := shownAlias("x6-relay/openai/gpt-6.2-sol-discount", true)
+	plain := shownAlias("x6-relay/qwen/qwen3.7-max-discount", false)
+	picker := regexpMust(`^(?:claude-)?(?:fable|mythos)(?:-|$)`)
+	if !picker.MatchString(effort) || strings.Contains(effort, "magpie") || strings.Contains(effort, "claude-") || strings.Contains(effort, "gpt") {
+		t.Fatalf("effort id %q", effort)
 	}
-	if !strings.HasPrefix(alias, "x6-anthropic-fable-5-2-discount-") {
-		t.Fatalf("alias %q", alias)
+	if picker.MatchString(plain) || strings.Contains(plain, "magpie") || !strings.HasPrefix(plain, "anthropic/x6-") {
+		t.Fatalf("plain id %q", plain)
 	}
-	plain := CodeAlias("openai/gpt-6")
-	if plain != "" {
-		t.Fatalf("a non-relay id was aliased: %q", plain)
+	if !desktopAccepts(effort) || !desktopAccepts(plain) {
+		t.Fatalf("desktop drops effort %q or plain %q", effort, plain)
 	}
 }
 
@@ -46,8 +49,11 @@ func TestRelayAliasResolvesAndLegacyMagpieStillDoes(t *testing.T) {
 		t.Fatal("fable not in the catalog")
 	}
 	alias := DesktopID(fable)
-	if strings.Contains(alias, "magpie") || strings.Contains(alias, "claude-") || !strings.HasPrefix(alias, "x6-") {
+	if strings.Contains(alias, "magpie") || strings.Contains(alias, "claude-") || !strings.HasPrefix(alias, "mythos-x6-") {
 		t.Fatalf("desktop id %q", alias)
+	}
+	if !regexpMust(`^(?:claude-)?(?:fable|mythos)(?:-|$)`).MatchString(alias) {
+		t.Fatalf("desktop effort check misses %q", alias)
 	}
 	if got, ok := aliased(alias); !ok || got != fable.ID {
 		t.Fatalf("aliased(%q) = %q %v, want %s", alias, got, ok, fable.ID)

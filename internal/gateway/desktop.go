@@ -588,6 +588,14 @@ func magpieAliasAsked(id string) bool {
 // with or without Claude Code's "[1m]"), "" when id has none of the forms.
 func aliasDigits(id string) string {
 	id = strings.TrimSuffix(id, "[1m]")
+	// mythos-x6- and anthropic/x6- are the relay build's aliases: the
+	// mythos- prefix is what Claude Desktop's gateway effort check matches
+	// (UFt), and neither name is magpie.
+	for _, p := range []string{"mythos-x6-", "anthropic/x6-"} {
+		if n, ok := strings.CutPrefix(id, p); ok && len(n) == 10 && strings.Trim(n, "0123456789") == "" {
+			return n
+		}
+	}
 	if n, ok := strings.CutPrefix(id, desktopAlias); ok {
 		return n
 	} else if n, ok := strings.CutPrefix(id, desktopEffortAlias); ok {
