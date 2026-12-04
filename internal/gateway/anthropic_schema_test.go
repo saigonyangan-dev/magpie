@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -55,5 +56,13 @@ func TestAnthropicToolSchemaRoot(t *testing.T) {
 	json.Unmarshal(buildAnthropic(r, "claude-opus-5-5"), &out)
 	if string(out.Tools[0].InputSchema) != plain {
 		t.Fatalf("a nested anyOf was changed: %s", out.Tools[0].InputSchema)
+	}
+}
+
+func TestWhitespaceUserTurnStaysAMessage(t *testing.T) {
+	r := &Request{Messages: []Message{{Role: "user", Parts: []Part{{Kind: Text, Text: "  "}}}}}
+	b := buildAnthropic(r, "claude-opus-5-5")
+	if !strings.Contains(string(b), `"messages":[{"role":"user"`) || !strings.Contains(string(b), `"text":"  "`) {
+		t.Fatalf("%s", b)
 	}
 }

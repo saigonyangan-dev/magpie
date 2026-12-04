@@ -1117,6 +1117,18 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 		if role != "assistant" {
 			role = "user"
 		}
+		// A user turn whose only text is whitespace was dropped, and a
+		// Claude model then went upstream with no messages at all. X6
+		// answers that with 400 "field messages is required". The spaces
+		// stay, so the turn is still a turn.
+		if len(results) == 0 && len(rest) == 0 && role == "user" {
+			for _, p := range m.Parts {
+				if p.Kind == Text && p.Text != "" {
+					rest = append(rest, aBlock{Type: "text", Text: p.Text})
+					break
+				}
+			}
+		}
 		push(role, append(results, rest...))
 	}
 	// a conversation a client left with its exchange broken — a call whose
