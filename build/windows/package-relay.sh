@@ -10,10 +10,10 @@ go run ./build/assetpack internal/gui/assets internal/gui/assets.zip
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
   -tags relayonly -ldflags="-s -w" -o internal/update/launcher-amd64.com ./internal/update/launcher
 go run github.com/tc-hib/go-winres@v0.3.3 make --in build/windows/winres-relay.json \
-  --arch amd64 --out rsrc --file-version 0.1.12.0 --product-version 0.1.12.0
+  --arch amd64 --out rsrc --file-version 0.1.13.0 --product-version 0.1.13.0
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build \
   -tags "production,relayonly,comlauncher,packedassets,grpcnotrace" \
-  -trimpath -ldflags "-s -w -X main.version=v0.1.12-relay -H windowsgui" \
+  -trimpath -ldflags "-s -w -X main.version=v0.1.13-relay -H windowsgui" \
   -o dist/relay/RelayLauncher.exe .
 rm -f rsrc_windows_*.syso
 # RelayLauncher.com runs the program named in its trailer. Named this way,
@@ -29,12 +29,62 @@ cat > dist/relay/README.txt << 'EOF'
 Relay Launcher
 Double-click RelayLauncher.exe, or use the Start menu shortcut from the installer.
 In a terminal, RelayLauncher.com beside it runs that program. Settings stay in %USERPROFILE%\.config\relay-launcher.
-WebView2, which current Windows 11 includes, is required for the window.
+The installer installs Microsoft Edge WebView2 if it is not already installed.
+The portable zip does not. The window needs that runtime.
 This build does not replace itself from an update feed.
 Built on magpie (MIT), © yetone.
 EOF
 node build/check-relay-visible.mjs dist/relay/RelayLauncher.exe
+# Official Evergreen Standalone x64 installer (offline). About 280 MB.
+# The bootstrapper is ~2 MB but downloads the runtime from Microsoft, which
+# fails offline and often in mainland China. The setup embeds this file.
+WV2=dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
+if [ ! -s "$WV2" ]; then
+  curl -fsSL -o "$WV2" -L "https://go.microsoft.com/fwlink/p/?LinkId=2124701"
+fi
+python3 - << 'PY'
+from pathlib import Path
+p = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
+size = p.stat().st_size
+if p.read_bytes()[:2] != b"MZ" or size < 50_000_000:
+    raise SystemExit(f"WebView2 offline installer is not usable ({size} bytes)")
+print(f"WebView2 offline installer bytes {size}")
+PY
 makensis -DROOT="$(pwd)" build/windows/relay-launcher.nsi
+python3 - << 'PY'
+import struct, zlib
+from pathlib import Path
+setup_path = Path("dist/RelayLauncher-Setup.exe")
+wv = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
+setup = setup_path.read_bytes()
+sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
+at = setup.find(sig)
+if at < 0 or at + 28 > len(setup):
+    raise SystemExit("setup has no NSIS header")
+# length_of_header sits 24 bytes after DEADBEEF; the high bit means compressed.
+hdr_len = struct.unpack_from("<I", setup, at + 24)[0]
+compressed = hdr_len & 0x80000000
+hdr_len &= 0x7FFFFFFF
+blob = setup[at + 28:at + 28 + hdr_len]
+header = zlib.decompress(blob, -15) if compressed else blob
+text = header.decode("utf-16le", "replace")
+need = [
+    r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    r"Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    "Installing WebView2 runtime…",
+    "MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+    "/silent /install",
+    "0.0.0.0",
+]
+for s in need:
+    if s not in text:
+        raise SystemExit(f"NSIS header missing {s}")
+if setup_path.stat().st_size < wv.stat().st_size + 20_000_000:
+    raise SystemExit("setup is not large enough to contain the offline installer")
+print("setup bytes", setup_path.stat().st_size)
+print("webview installer bytes", wv.stat().st_size)
+print("NSIS header contains the WebView2 installer name, registry keys, and /silent /install")
+PY
 rm -f dist/RelayLauncher-windows-amd64.zip
 ( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt )
 echo "dist/RelayLauncher-Setup.exe"
