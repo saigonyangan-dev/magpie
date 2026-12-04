@@ -177,7 +177,7 @@ func openCodePluginFor(block any) string {
 		}
 	}
 	data, _ := json.Marshal(map[string]any{
-		"baseURL": o["baseURL"], "apiKey": o["apiKey"], "api": api,
+		"id": magpieID, "baseURL": o["baseURL"], "apiKey": o["apiKey"], "api": api,
 		"v1": openCodeModelList(block), "v2": openCodeModelList(openCodeNative(block)),
 	})
 	return strings.Replace(openCodePluginSource, "__MAGPIE__", string(data), 1)
