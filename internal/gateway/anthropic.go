@@ -1117,14 +1117,14 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 		if role != "assistant" {
 			role = "user"
 		}
-		// A user turn whose only text is whitespace was dropped, and a
-		// Claude model then went upstream with no messages at all. X6
-		// answers that with 400 "field messages is required". The spaces
-		// stay, so the turn is still a turn.
+		// A user turn whose only text is whitespace was dropped. X6 then
+		// drops a whitespace-only text block and rejects the empty
+		// content array (400, "expected array to have >=1 items"). A
+		// single "." keeps the turn.
 		if len(results) == 0 && len(rest) == 0 && role == "user" {
 			for _, p := range m.Parts {
-				if p.Kind == Text && p.Text != "" {
-					rest = append(rest, aBlock{Type: "text", Text: p.Text})
+				if p.Kind == Text && strings.TrimSpace(p.Text) == "" && p.Text != "" {
+					rest = append(rest, aBlock{Type: "text", Text: "."})
 					break
 				}
 			}

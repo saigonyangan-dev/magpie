@@ -62,7 +62,7 @@ func TestAnthropicToolSchemaRoot(t *testing.T) {
 func TestWhitespaceUserTurnStaysAMessage(t *testing.T) {
 	r := &Request{Messages: []Message{{Role: "user", Parts: []Part{{Kind: Text, Text: "  "}}}}}
 	b := buildAnthropic(r, "claude-opus-5-5")
-	if !strings.Contains(string(b), `"messages":[{"role":"user"`) || !strings.Contains(string(b), `"text":"  "`) {
+	if !strings.Contains(string(b), `"messages":[{"role":"user"`) || !strings.Contains(string(b), `"text":"."`) {
 		t.Fatalf("%s", b)
 	}
 }
