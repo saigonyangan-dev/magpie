@@ -35,6 +35,11 @@ func pairAgent(ctx context.Context) string {
 // unchanged, so a stock build does not apply the relay table.
 var adaptPair = func(agent, model, proto string, body []byte) []byte { return body }
 
+// prepareRelay normalizes a relay provider's upstream body (a blank
+// turn, a request for usage). Other providers, and a stock build, are
+// left as they were.
+var prepareRelay = func(p provider.Provider, proto provider.Protocol, body []byte) []byte { return body }
+
 // skipPair is the note on a pair the signed rules say not to send.
 // Empty means the request goes out. The relay build fills it.
 var skipPair = func(agent, model string) string { return "" }

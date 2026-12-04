@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -27,6 +28,18 @@ func textOnlyBody(proto provider.Protocol, body []byte) ([]byte, bool) {
 		return body, true
 	}
 	return out, false
+}
+
+// noteEveryImage replaces every image with a short text note, including
+// one in the latest turn. ok is false when the body had no image to replace.
+func noteEveryImage(proto provider.Protocol, body []byte) ([]byte, bool) {
+	out, err := walkImages(proto, body, func(imageAt) (json.RawMessage, error) {
+		return textBlock(proto, imageOmitted), nil
+	})
+	if err != nil || bytes.Equal(out, body) {
+		return body, false
+	}
+	return out, true
 }
 
 // hasImage is whether the body has an image in any turn.

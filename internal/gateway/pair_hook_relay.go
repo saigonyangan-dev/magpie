@@ -12,6 +12,12 @@ import (
 
 func init() {
 	adaptPair = caps.Adapt
+	prepareRelay = func(p provider.Provider, proto provider.Protocol, body []byte) []byte {
+		if p.ID != "x6-relay" && p.Preset != "x6-relay" {
+			return body
+		}
+		return caps.Prepare(string(proto), body)
+	}
 	upstreamOrder = func(model string) []provider.Protocol {
 		var out []provider.Protocol
 		for _, name := range caps.Upstream(model) {

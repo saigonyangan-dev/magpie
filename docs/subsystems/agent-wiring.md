@@ -19,7 +19,18 @@ may name `upstream_protocol`, an ordered list. The gateway asks
 the relay on the first protocol it still serves, and translates
 the agent's own API onto that one. A live probe replaces the list.
 A Claude model whose probe answered on Messages is asked there
-first. `gemini-4-argon` is asked on Responses first. The launcher fetches the signed rules in this order. First,
+first. `gemini-4-argon` is asked on Responses first. A blank or
+whitespace-only user turn is sent as a single dot, so an upstream
+that trims it does not answer 400. A streaming Chat request asks
+for `stream_options.include_usage`. When the reply still names no
+usage, the gateway adds an estimated count in that protocol's
+fields. A model whose rule sets `vision` false, or whose override
+strips images, is listed to agents as text-only. An image that
+still arrives is replaced with a short text note and the request
+goes on. A stream that is still open and has sent only comments
+is asked again at `holdLongest`, including while the client is
+kept alive, so the next protocol is tried before the client times
+out. The launcher fetches the signed rules in this order. First,
 `endpoints.json`'s primary URL, which is the GitHub raw file on the
 branch that publishes them
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`

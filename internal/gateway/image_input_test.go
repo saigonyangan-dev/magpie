@@ -23,16 +23,19 @@ func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
 	noVision(t)
 	var sent int
 	var model string
+	var lastBody string
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		sent++
+		b, _ := io.ReadAll(r.Body)
+		lastBody = string(b)
 		var req struct{ Model string }
-		json.NewDecoder(r.Body).Decode(&req)
+		json.Unmarshal(b, &req)
 		model = req.Model
 		w.Header().Set("Content-Type", "application/json")
 		io.WriteString(w, `{"id":"x","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}`)
 	}))
 	defer up.Close()
-	if err := provider.Save(provider.Provider{ID: "probe", Name: "Probe", Chat: up.URL + "/v1", Key: "key", Models: []string{"text", "vision", "unknown"}}); err != nil {
+	if err := provider.Save(provider.Provider{ID: "probe", Name: "Probe", Chat: up.URL + "/v1", Responses: up.URL + "/v1", Anthropic: up.URL, Gemini: up.URL, Key: "key", Models: []string{"text", "vision", "unknown"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := catalog.SaveLive("probe", up.URL+"/v1", []catalog.Model{
@@ -49,9 +52,16 @@ func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
 		{"/v1/messages", `{"model":"probe/text","max_tokens":16,"messages":[{"role":"user","content":[{"type":"text","text":"read"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"aGVsbG8="}}]}]}`},
 		{"/v1beta/models/probe/text:generateContent", `{"contents":[{"role":"user","parts":[{"text":"read"},{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}}]}]}`},
 	}
+	noted := noteTextOnlyImages()
 	for _, tc := range cases {
 		rec := httptest.NewRecorder()
 		s.Handler().ServeHTTP(rec, httptest.NewRequest("POST", tc.path, strings.NewReader(tc.body)))
+		if noted {
+			if rec.Code != 200 || strings.Contains(lastBody, "aGVsbG8=") || !strings.Contains(lastBody, "this model accepts text only") {
+				t.Errorf("%s: noted image %d upstream %s client %s", tc.path, rec.Code, lastBody, rec.Body.String())
+			}
+			continue
+		}
 		if rec.Code != 400 || !strings.Contains(rec.Body.String(), "does not support image input") {
 			t.Errorf("%s: %d %s", tc.path, rec.Code, rec.Body.String())
 		}
@@ -61,7 +71,11 @@ func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
 			t.Errorf("%s: doesn't say why or where: %s", tc.path, b)
 		}
 	}
-	if sent != 0 {
+	if noted {
+		if sent != len(cases) {
+			t.Fatalf("noted images reached upstream %d times", sent)
+		}
+	} else if sent != 0 {
 		t.Fatalf("text-only images reached upstream %d times", sent)
 	}
 	if err := provider.SaveGroup(provider.Group{Name: "Mixed", Members: []string{"probe/text", "probe/vision"}, Routing: provider.Ordered}); err != nil {
@@ -72,7 +86,11 @@ func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
 	s.Handler().ServeHTTP(group, httptest.NewRequest("POST", cases[0].path, strings.NewReader(groupBody)))
 	// a group with a member that sees takes the image, and gives it to
 	// that member, though the text-only one comes first (#756)
-	if group.Code != 200 || sent != 1 || model != "vision" {
+	wantSent := 1
+	if noted {
+		wantSent = len(cases) + 1
+	}
+	if group.Code != 200 || sent != wantSent || model != "vision" {
 		t.Fatalf("mixed-capability group: %d %s; upstream sent %d, to %q", group.Code, group.Body.String(), sent, model)
 	}
 	code, body := postAs(t, s, "", `{"model":"probe/text","messages":[{"role":"user","content":"the text image_url is not an image"}]}`)
@@ -87,7 +105,11 @@ func TestKnownTextOnlyModelRejectsImagesBeforeUpstream(t *testing.T) {
 			t.Errorf("%s image: %d %s", model, rec.Code, rec.Body.String())
 		}
 	}
-	if sent != 4 {
+	wantAll := 4
+	if noted {
+		wantAll = len(cases) + 4
+	}
+	if sent != wantAll {
 		t.Fatalf("group, text, vision, and unknown requests sent %d times", sent)
 	}
 }

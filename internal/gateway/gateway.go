@@ -3701,6 +3701,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 				}
 			}
 		}
+		if currentImage && noteTextOnlyImages() {
+			if noted, ok := noteEveryImage(from, body); ok {
+				body, currentImage = noted, false
+			}
+		}
 		if currentImage {
 			call.Status, call.Error = 400, "model does not support image input"
 			group := ""
@@ -7353,6 +7358,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 		return skippedPair(why), nil
 	}
 	body = adaptPair(pairAgent(ctx), model, string(to), body)
+	body = prepareRelay(p, to, body)
 	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
 		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
 	}
@@ -9071,6 +9077,12 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 	wholeHold := proto == provider.Chat && !sse
 	if !wholeHold {
 		w.WriteHeader(res.StatusCode)
+	}
+	var usageOut *usageFill
+	if relayFillsUsage(p) {
+		usageOut = &usageFill{w: w, proto: proto, sse: sse, inTok: estimateTokens(body)}
+		w = usageOut
+		defer usageOut.finish()
 	}
 	f, _ := w.(http.Flusher)
 	sniff := newSniffer(proto, res.Header.Get("Content-Type"))

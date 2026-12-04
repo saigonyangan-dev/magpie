@@ -111,8 +111,8 @@ func TestGrokImageIsDroppedOnResponsesToo(t *testing.T) {
 	if strings.Contains(string(out), "input_image") || strings.Contains(string(out), "aaaa") {
 		t.Fatalf("image still in the body: %s", out)
 	}
-	if !strings.Contains(string(out), "color") {
-		t.Fatalf("text was dropped: %s", out)
+	if !strings.Contains(string(out), "color") || !strings.Contains(string(out), ImageNote) {
+		t.Fatalf("text or the image note was dropped: %s", out)
 	}
 }
 

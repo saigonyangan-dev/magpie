@@ -11,6 +11,21 @@ Claude models are asked on Messages. `gemini-4-argon` is asked on Responses.
 The gateway translates the agent's own API onto that protocol. No model is
 hidden because one protocol failed.
 
+A streaming Chat request asks the relay for a usage frame. When a reply
+still has none, the gateway adds an estimated prompt and completion count
+in the client's field names, so an agent that compacts from usage still
+moves its window. A whitespace-only user turn is sent as `.`. A model
+marked text-only (vision false, or an image strip) is listed that way,
+and an image that still arrives is replaced with a note. A stream of
+only keepalive comments is asked again at 15s, including while the
+client is being kept alive, and the next protocol in the model's list
+is tried before the client's timeout.
+
+Claude Code logs `unrecognized_model` for every `mythos-x6-` id and
+still answers. Putting a real Claude id in the alias removes the log
+and forces that model's effort table, so the alias stays. The log is
+cosmetic.
+
 Publish a new revision with the private key kept outside the repo:
 
 ```

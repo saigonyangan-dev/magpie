@@ -101,6 +101,14 @@ func offer(model, agent []string) []string {
 	return out
 }
 
+// StripsImages reports whether a signed override tells every agent to
+// leave images off this model. The catalog then lists it as text-only,
+// so an agent does not send a picture the relay will refuse.
+func StripsImages(id string) bool {
+	ov, ok := matchOverride("*", id)
+	return ok && ov.StripImages
+}
+
 // Hidden reports whether a signed override tells every agent to leave
 // this model out of the list. A skip for one agent does not hide it.
 func Hidden(id string) bool {
@@ -315,12 +323,13 @@ func dropImages(proto string, m map[string]any) {
 				}
 				t := str(part["type"])
 				if t == "image" || t == "image_url" {
+					keep = append(keep, map[string]any{"type": "text", "text": ImageNote})
 					continue
 				}
 				keep = append(keep, p)
 			}
 			if len(keep) == 0 {
-				msg["content"] = " "
+				msg["content"] = ImageNote
 			} else {
 				msg["content"] = keep
 			}
@@ -342,6 +351,7 @@ func dropImages(proto string, m map[string]any) {
 				continue
 			}
 			if str(item["type"]) == "input_image" || str(item["type"]) == "image_url" {
+				next = append(next, map[string]any{"type": "input_text", "text": ImageNote})
 				continue
 			}
 			parts, ok := item["content"].([]any)
@@ -355,12 +365,13 @@ func dropImages(proto string, m map[string]any) {
 					}
 					t := str(part["type"])
 					if t == "input_image" || t == "image" || t == "image_url" {
+						keep = append(keep, map[string]any{"type": "input_text", "text": ImageNote})
 						continue
 					}
 					keep = append(keep, p)
 				}
 				if len(keep) == 0 {
-					item["content"] = " "
+					item["content"] = ImageNote
 				} else {
 					item["content"] = keep
 				}
@@ -380,6 +391,7 @@ func dropImages(proto string, m map[string]any) {
 			for _, p := range parts {
 				part, _ := p.(map[string]any)
 				if part != nil && part["inlineData"] != nil {
+					keep = append(keep, map[string]any{"text": ImageNote})
 					continue
 				}
 				keep = append(keep, p)

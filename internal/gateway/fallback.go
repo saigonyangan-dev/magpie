@@ -3678,18 +3678,21 @@ func (h *holdWriter) scan() {
 	if h.thinking {
 		longest = max(longest, holdThinking)
 	}
-	if h.keptQuiet() {
-		// a stream of nothing but its frames — response.created, pings,
-		// an empty message begun — while its agent is kept alive with
-		// comments: let through at 15s, the 200 the agent then had made
-		// the vendor's server_is_overloaded 21s later the agent's error,
-		// with the group's next member never asked (#1418)
+	// A stream with no event — nothing, or only ": keepalive" — is not a
+	// lead the agent is waiting out. It is asked again at holdLongest,
+	// even while comments keep the client alive, so the next protocol is
+	// tried before a client's 50s timeout. A real lead (response.created,
+	// an empty message) still waits holdLead: letting that 200 through
+	// made the vendor's later server_is_overloaded the agent's error
+	// (#1418).
+	silent := !h.spoke && !h.thinking && !h.buffered && streamSaidNothing(h.held.Bytes())
+	if h.keptQuiet() && !silent {
 		longest = max(longest, holdLead)
 	}
 	// a group that asks the next member when one is slow to start holds
 	// the stream until then, for nothing of it to have reached the agent
 	waiting := h.firstWait > 0 && h.first.first == 0
-	if waiting {
+	if waiting && !silent {
 		longest = max(longest, h.firstWait+time.Second)
 	}
 	if h.held.Len() > holdMost || time.Since(h.since) > longest {
@@ -3697,7 +3700,7 @@ func (h *holdWriter) scan() {
 		// let through: the upstream is still open and has said no
 		// reply. Asked again once, rather than handed to the agent as
 		// a 200 of ": keepalive" until the client's own timeout.
-		if !h.spoke && !h.thinking && len(bytes.TrimSpace(h.held.Bytes())) > 0 && streamSaidNothing(h.held.Bytes()) {
+		if (silent && time.Since(h.since) > holdLongest) || (!h.spoke && !h.thinking && len(bytes.TrimSpace(h.held.Bytes())) > 0 && streamSaidNothing(h.held.Bytes())) {
 			h.failure, h.failMsg = http.StatusBadGateway, emptyReply
 			if h.stop != nil {
 				h.stop()

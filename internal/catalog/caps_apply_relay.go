@@ -37,7 +37,15 @@ func applyCaps(m *Model) {
 	if m.Output == 0 && f.MaxOutput > 0 {
 		m.Output = f.MaxOutput
 	}
-	if f.Vision {
+	// A rule that says the model does not see, or an override that strips
+	// pictures, wins over a list that advertised image input. Agents read
+	// this flag and then do not send an image.
+	if f.VisionSet && !f.Vision || caps.StripsImages(m.ID) {
+		no := false
+		m.ImageInput = &no
+		m.Images = false
+		m.InputModalities = textOnlyModalities(m.InputModalities)
+	} else if f.Vision {
 		yes := true
 		m.ImageInput = &yes
 		m.Images = true
@@ -47,4 +55,17 @@ func applyCaps(m *Model) {
 		// every catalog read: the probe file is the record.
 		_ = c
 	}
+}
+
+func textOnlyModalities(in []string) []string {
+	var out []string
+	for _, s := range in {
+		if s != "image" {
+			out = append(out, s)
+		}
+	}
+	if len(out) == 0 {
+		return []string{"text"}
+	}
+	return out
 }
