@@ -10,10 +10,10 @@ go run ./build/assetpack internal/gui/assets internal/gui/assets.zip
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
   -tags relayonly -ldflags="-s -w" -o internal/update/launcher-amd64.com ./internal/update/launcher
 go run github.com/tc-hib/go-winres@v0.3.3 make --in build/windows/winres-relay.json \
-  --arch amd64 --out rsrc --file-version 0.1.13.0 --product-version 0.1.13.0
+  --arch amd64 --out rsrc --file-version 0.1.14.0 --product-version 0.1.14.0
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build \
   -tags "production,relayonly,comlauncher,packedassets,grpcnotrace" \
-  -trimpath -ldflags "-s -w -X main.version=v0.1.13-relay -H windowsgui" \
+  -trimpath -ldflags "-s -w -X main.version=v0.1.14-relay -H windowsgui" \
   -o dist/relay/RelayLauncher.exe .
 rm -f rsrc_windows_*.syso
 # RelayLauncher.com runs the program named in its trailer. Named this way,
@@ -51,10 +51,12 @@ if p.read_bytes()[:2] != b"MZ" or size < 50_000_000:
 print(f"WebView2 offline installer bytes {size}")
 PY
 makensis -DROOT="$(pwd)" build/windows/relay-launcher.nsi
+makensis -DROOT="$(pwd)" -DOFFLINE build/windows/relay-launcher.nsi
 python3 - << 'PY'
 import struct, zlib
 from pathlib import Path
-setup_path = Path("dist/RelayLauncher-Setup.exe")
+setup_path = Path("dist/RelayLauncher-Setup-Offline.exe")
+slim_path = Path("dist/RelayLauncher-Setup.exe")
 wv = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
 setup = setup_path.read_bytes()
 sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
@@ -81,11 +83,26 @@ for s in need:
         raise SystemExit(f"NSIS header missing {s}")
 if setup_path.stat().st_size < wv.stat().st_size + 20_000_000:
     raise SystemExit("setup is not large enough to contain the offline installer")
-print("setup bytes", setup_path.stat().st_size)
+print("offline setup bytes", setup_path.stat().st_size)
 print("webview installer bytes", wv.stat().st_size)
 print("NSIS header contains the WebView2 installer name, registry keys, and /silent /install")
+slim = slim_path.read_bytes()
+if slim_path.stat().st_size > 80_000_000:
+    raise SystemExit("slim setup is too large to be without the offline runtime")
+sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
+at = slim.find(sig)
+hdr_len = struct.unpack_from("<I", slim, at + 24)[0] & 0x7FFFFFFF
+blob = slim[at + 28:at + 28 + hdr_len]
+header = zlib.decompress(blob, -15)
+text = header.decode("utf-16le", "replace")
+if "https://go.microsoft.com/fwlink/p/?LinkId=2124703" not in text:
+    raise SystemExit("slim setup does not download the Evergreen bootstrapper")
+if "MicrosoftEdgeWebView2RuntimeInstallerX64.exe" in text:
+    raise SystemExit("slim setup still embeds the offline installer")
+print("slim setup bytes", slim_path.stat().st_size)
 PY
 rm -f dist/RelayLauncher-windows-amd64.zip
 ( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt )
 echo "dist/RelayLauncher-Setup.exe"
+echo "dist/RelayLauncher-Setup-Offline.exe"
 echo "dist/RelayLauncher-windows-amd64.zip"

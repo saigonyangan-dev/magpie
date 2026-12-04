@@ -89,6 +89,15 @@ var relay = {
     if (credit && typeof t === "function") {
       var line = t("Built on magpie (MIT), © yetone.");
       if (credit.textContent !== line) credit.textContent = line;
+      var aboutBox = document.getElementById("about");
+      if (aboutBox && !aboutBox.querySelector("[data-zcode-credit]")) {
+        var z = document.createElement("div");
+        z.className = "sub";
+        z.dataset.zcodeCredit = "1";
+        z.dataset.keep = "1";
+        z.textContent = "Capability rules include ZCode (Apache-2.0), © Z.ai.";
+        credit.parentElement.appendChild(z);
+      }
     }
     try { x6Chrome(); x6Apply(); } catch (e) {}
     document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });

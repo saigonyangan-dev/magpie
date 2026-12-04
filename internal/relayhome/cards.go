@@ -1,0 +1,172 @@
+package relayhome
+
+import (
+	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/x6harness"
+)
+
+// Choice is one row in the model or effort menu.
+type Choice struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+// Card is one agent on the main screen.
+type Card struct {
+	ID          string   `json:"id"`
+	Agent       string   `json:"agent"`
+	Name        string   `json:"name"`
+	Icon        string   `json:"icon"`
+	Kind        string   `json:"kind"`
+	Installed   bool     `json:"installed"`
+	Version     string   `json:"version,omitempty"`
+	Download    string   `json:"download,omitempty"`
+	Wired       bool     `json:"wired"`
+	Drift       bool     `json:"drift,omitempty"`
+	DriftDetail string   `json:"driftDetail,omitempty"`
+	Model       string   `json:"model,omitempty"`
+	ModelLabel  string   `json:"modelLabel,omitempty"`
+	Models      []Choice `json:"models,omitempty"`
+	Effort      string   `json:"effort,omitempty"`
+	EffortLabel string   `json:"effortLabel,omitempty"`
+	Efforts     []Choice `json:"efforts,omitempty"`
+	Fast        *bool    `json:"fast,omitempty"`
+	// Restore is false when disconnect would not put a config back
+	// (Cherry Studio's database is only read).
+	Restore bool   `json:"restore"`
+	Link    string `json:"link,omitempty"`
+}
+
+// Home is the header and the cards.
+type Home struct {
+	Version  string `json:"version"`
+	Gateway  string `json:"gateway"`
+	Console  string `json:"console"`
+	Banner   string `json:"banner,omitempty"`
+	Revision string `json:"revision,omitempty"`
+	Cards    []Card `json:"cards"`
+}
+
+// Build reads each spec from the agents installed here.
+func Build(version string, session x6harness.Status) Home {
+	line, err := x6harness.LineByID(session.Line)
+	console := "https://console.x6.ai"
+	if err == nil && line.Console != "" {
+		console = line.Console
+	}
+	rev, banner := Notice()
+	h := Home{Version: version, Gateway: gateway.URL(), Console: console, Revision: rev, Banner: banner}
+	codex, codexErr := agent.Find("codex")
+	app := codexErr == nil && (agent.CodexAppInstalled() || codex.HasApp())
+	cli := codexErr == nil && codex.BinPath() != ""
+	for _, s := range Specs() {
+		if s.ID == "codex-app" && !app && cli {
+			continue
+		}
+		if s.ID == "codex" && !cli && app {
+			continue
+		}
+		if s.ID == "codex-app" && !app && !cli {
+			h.Cards = append(h.Cards, absent(s))
+			continue
+		}
+		if s.ID == "codex" && !cli && !app {
+			continue
+		}
+		h.Cards = append(h.Cards, cardFor(s))
+	}
+	return h
+}
+
+func absent(s Spec) Card {
+	return Card{
+		ID: s.ID, Agent: AgentID(s), Name: s.Name, Icon: s.Icon, Kind: s.Kind,
+		Download: s.Download, Restore: s.Config == "fields",
+	}
+}
+
+func cardFor(s Spec) Card {
+	c := absent(s)
+	a, err := agent.Find(AgentID(s))
+	if err != nil {
+		return c
+	}
+	switch {
+	case s.ID == "codex-app":
+		c.Installed = agent.CodexAppInstalled() || a.HasApp()
+		c.Version = a.AppVersion()
+	case s.Kind == "app" && s.Config == "link":
+		c.Installed = true
+		c.Version = a.AppVersion()
+	case s.Kind == "app":
+		c.Installed = a.HasApp() || a.AppVersion() != ""
+		c.Version = a.AppVersion()
+	default:
+		c.Installed = !a.CLIMissing() && (a.BinPath() != "" || a.InstalledVersion() != "")
+		c.Version = a.InstalledVersion()
+	}
+	if !c.Installed {
+		c.Version = ""
+		return c
+	}
+	c.Wired = a.Wired()
+	if d := a.DriftShown(); d != nil {
+		c.Drift = true
+		c.DriftDetail = d.Detail
+	}
+	if a.Added != nil {
+		added, known := a.Added()
+		if known {
+			c.Wired = added
+		}
+	}
+	if a.Import != nil && s.Config == "link" {
+		c.Link = a.Import()
+		c.Restore = false
+	}
+	vals := a.Values()
+	if f := a.Field("model"); f != nil && f.Get != nil {
+		c.Model = f.Get()
+		if f.Options != nil {
+			c.Models = choices(f.Options(vals))
+		}
+		c.ModelLabel = choiceLabel(c.Models, c.Model)
+	}
+	if f := a.Field("effort"); f != nil && f.Get != nil && c.Wired {
+		c.Effort = f.Get()
+		if f.Options != nil {
+			c.Efforts = choices(f.Options(vals))
+		}
+		c.EffortLabel = choiceLabel(c.Efforts, c.Effort)
+	}
+	if s.Fast && c.Installed {
+		on := agent.CodexFastOn(a.Path)
+		c.Fast = &on
+	}
+	return c
+}
+
+func choices(opts []agent.Option) []Choice {
+	out := make([]Choice, 0, len(opts))
+	for _, o := range opts {
+		label := o.Label
+		if label == "" {
+			label = o.Value
+		}
+		if label == "" {
+			label = "默认"
+		}
+		out = append(out, Choice{Value: o.Value, Label: label})
+	}
+	return out
+}
+
+func choiceLabel(opts []Choice, value string) string {
+	for _, o := range opts {
+		if o.Value == value {
+			return o.Label
+		}
+	}
+	return value
+}

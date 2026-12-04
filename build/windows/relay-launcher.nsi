@@ -18,7 +18,11 @@ Unicode True
 Name "Relay Launcher"
 Caption "Relay Launcher setup"
 BrandingText "Relay Launcher · built on magpie (MIT)"
-OutFile "${ROOT}/dist/RelayLauncher-Setup.exe"
+!ifdef OFFLINE
+  OutFile "${ROOT}/dist/RelayLauncher-Setup-Offline.exe"
+!else
+  OutFile "${ROOT}/dist/RelayLauncher-Setup.exe"
+!endif
 InstallDir "$LOCALAPPDATA\Relay Launcher"
 RequestExecutionLevel user
 ShowInstDetails show
@@ -32,6 +36,8 @@ ShowUninstDetails show
 ; the runtime is installed (same rule as gui.webView2PVInstalled).
 !define WV2_GUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 !define WV2_EXE "MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
+!define WV2_BOOT "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+!define WV2_BOOT_EXE "MicrosoftEdgeWebview2Setup.exe"
 
 ; $0 is a pv value. Sets $1 to yes when it counts as installed.
 Function WebView2PVGood
@@ -113,19 +119,36 @@ Function EnsureWebView2
   DetailPrint "Installing WebView2 runtime…"
   InitPluginsDir
   SetOutPath $PLUGINSDIR
-  File "${ROOT}/dist/relay/${WV2_EXE}"
+  !ifdef OFFLINE
+    File "${ROOT}/dist/relay/${WV2_EXE}"
+    StrCpy $3 "$PLUGINSDIR\${WV2_EXE}"
+  !else
+    DetailPrint "Downloading WebView2 runtime…"
+    StrCpy $3 "$PLUGINSDIR\${WV2_BOOT_EXE}"
+    nsExec::ExecToStack 'curl.exe -fsSL -L --retry 2 -o "$PLUGINSDIR\${WV2_BOOT_EXE}" "${WV2_BOOT}"'
+    Pop $2
+    Pop $4
+    ${If} $2 != 0
+      Goto wv2_dl_fail
+    ${EndIf}
+    IfFileExists "$3" wv2_dl_ok wv2_dl_fail
+    wv2_dl_fail:
+      MessageBox MB_OK|MB_ICONEXCLAMATION "Relay Launcher could not download Microsoft Edge WebView2. This setup needs a network connection to Microsoft.$\r$\n$\r$\nUse RelayLauncher-Setup-Offline.exe when the computer is offline or cannot reach Microsoft. Relay Launcher was not installed."
+      Abort
+    wv2_dl_ok:
+  !endif
   UserInfo::GetAccountType
   Pop $1
   ${If} $1 == "admin"
   ${OrIf} $1 == "Admin"
-    ExecWait '"$PLUGINSDIR\${WV2_EXE}" /silent /install' $2
+    ExecWait '"$3" /silent /install' $2
     ${If} $2 == 0
     ${OrIf} $2 == 3010
       Return
     ${EndIf}
   ${EndIf}
   DetailPrint "Installing WebView2 runtime… asking Windows for permission"
-  ExecShell "runas" "$PLUGINSDIR\${WV2_EXE}" "/silent /install"
+  ExecShell "runas" "$3" "/silent /install"
   Call WaitForWebView2
   Call WebView2Installed
   Pop $0
@@ -156,7 +179,7 @@ Section "Relay Launcher" SecProgram
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayName" "Relay Launcher"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayIcon" "$INSTDIR\RelayLauncher.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.13-relay"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "DisplayVersion" "v0.1.14-relay"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "Publisher" "x6.ai"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RelayLauncher" "NoRepair" 1

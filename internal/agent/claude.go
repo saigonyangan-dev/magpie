@@ -672,6 +672,12 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 // (#2090). Claude Code's own /model fable, asked of the gateway, still runs
 // on the main model (claudeStandInAt).
 func follow(tier, main string) string {
+	// A relay build maps Claude Code's built-in opus/sonnet/haiku/fable
+	// aliases onto a model of that family the relay listed. With none
+	// listed, the usual follow applies.
+	if m := relayFamilyModel(tier); m != "" {
+		return m
+	}
 	switch tier {
 	case "haiku":
 		if l := claudeLight(main); l != "" {

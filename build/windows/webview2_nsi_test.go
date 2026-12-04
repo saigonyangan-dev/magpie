@@ -61,6 +61,12 @@ func TestInstallerBundlesWebView2(t *testing.T) {
 	if !strings.Contains(s, "MicrosoftEdgeWebView2RuntimeInstallerX64.exe") {
 		t.Fatal("offline installer is not embedded")
 	}
+	if !strings.Contains(s, "https://go.microsoft.com/fwlink/p/?LinkId=2124703") {
+		t.Fatal("slim setup does not download the Evergreen bootstrapper")
+	}
+	if !strings.Contains(s, "RelayLauncher-Setup-Offline.exe") {
+		t.Fatal("offline setup is not named")
+	}
 	if !strings.Contains(s, "/silent /install") {
 		t.Fatal("installer is not run /silent /install")
 	}

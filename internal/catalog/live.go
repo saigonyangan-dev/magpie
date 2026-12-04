@@ -1381,6 +1381,7 @@ func applyListedFacts(m *Model, r liveModel) {
 		m.ForceAdaptive = true
 	}
 	if len(r.Supported) == 0 {
+		applyCaps(m)
 		return
 	}
 	m.Params = append([]string(nil), r.Supported...)
@@ -1392,6 +1393,7 @@ func applyListedFacts(m *Model, r liveModel) {
 	if has("reasoning") || has("thinking") || has("include_reasoning") || has("reasoning_effort") {
 		m.Reasoning = true
 	}
+	applyCaps(m)
 }
 
 // goFree says OpenCode Go's word on a model (liveModel's Go) is that its

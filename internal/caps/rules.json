@@ -1,0 +1,2705 @@
+{
+  "version": 1,
+  "revision": "2026-12-04",
+  "derivedFrom": {
+    "zcode": "zai-org/ZCode config/provider/zcode-builtin.json revision 44",
+    "license": "Apache-2.0",
+    "changes": "Unanchored .* patterns are anchored to the model id. GLM-5.4, GLM-5.3 and GLM-5.2 follow Zhipu's parameter guide."
+  },
+  "rules": [
+    {
+      "match": "^(?:.*)(?:-discount)?$",
+      "zcodeMatch": ".*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1000000,
+      "maxOutput": 128000,
+      "vision": false,
+      "tools": true
+    },
+    {
+      "match": "^(?:glm-5)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": false
+    },
+    {
+      "match": "^(?:GLM-5\\.2)(?:-discount)?$",
+      "zcodeMatch": ".*GLM-5\\.2.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 128000,
+      "vision": false
+    },
+    {
+      "match": "^(?:GLM-5-Turbo)(?:-discount)?$",
+      "zcodeMatch": ".*GLM-5-Turbo.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5\\.3)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5\\.3.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 128000,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5\\.3-flash)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5\\.3-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-5\\.1)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5\\.1.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5\\.1-highspeed)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5\\.1-highspeed.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5v-turbo)(?:-discount)?$",
+      "zcodeMatch": ".*glm-5v-turbo.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4\\.7)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.7.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.7-flash)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.7-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.7-flashx)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.7-flashx.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.6)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.6.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.5)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 98304,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.5-air)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.5-air.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 98304,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4\\.6v)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.6v.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4\\.6v-flash)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.6v-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4\\.6v-flashx)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.6v-flashx.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4\\.1v-thinking-flash)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.1v-thinking-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 65536,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4\\.1v-thinking-flashx)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4\\.1v-thinking-flashx.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 65536,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-4-flashx-250414)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4-flashx-250414.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 16384,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4-flash-250414)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4-flash-250414.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 16384,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-4v-flash)(?:-discount)?$",
+      "zcodeMatch": ".*glm-4v-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 16384,
+      "maxOutput": 1024,
+      "vision": true
+    },
+    {
+      "match": "^(?:codegeex-4)(?:-discount)?$",
+      "zcodeMatch": ".*codegeex-4.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32768,
+      "vision": false
+    },
+    {
+      "match": "^(?:charglm-4)(?:-discount)?$",
+      "zcodeMatch": ".*charglm-4.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 8192,
+      "maxOutput": 4096,
+      "vision": false
+    },
+    {
+      "match": "^(?:emohaa)(?:-discount)?$",
+      "zcodeMatch": ".*emohaa.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 8192,
+      "maxOutput": 4096,
+      "vision": false
+    },
+    {
+      "match": "^(?:gpt-5\\.6)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.6.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.3-codex)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.3-codex.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 400000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-6-astra)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-6-astra.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.4)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.4.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.4-pro)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.4-pro.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.4-mini)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.4-mini.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 400000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.4-nano)(?:-discount)?$",
+      "zcodeMatch": ".*gpt-5\\.4-nano.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 400000,
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-(?:fable|opus|sonnet)-5)(?:-discount)?$",
+      "zcodeMatch": ".*claude-(?:fable|opus|sonnet)-5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-haiku-4[.-]5)(?:-discount)?$",
+      "zcodeMatch": ".*claude-haiku-4[.-]5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-(?:fable|mythos)-5[.-]1)(?:-discount)?$",
+      "zcodeMatch": ".*claude-(?:fable|mythos)-5[.-]1.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4\\.6)(?:-discount)?$",
+      "zcodeMatch": ".*grok-4\\.6.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-build-0\\.1)(?:-discount)?$",
+      "zcodeMatch": ".*grok-build-0\\.1.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 256000,
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4\\.3)(?:-discount)?$",
+      "zcodeMatch": ".*grok-4\\.3.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k3)(?:-discount)?$",
+      "zcodeMatch": ".*kimi-k3.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:k3)(?:-discount)?$",
+      "zcodeMatch": ".*k3.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:k3-256k)(?:-discount)?$",
+      "zcodeMatch": ".*k3-256k.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 262144,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k2\\.7-code)(?:-discount)?$",
+      "zcodeMatch": ".*kimi-k2\\.7-code.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k2\\.6)(?:-discount)?$",
+      "zcodeMatch": ".*kimi-k2\\.6.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k2\\.5)(?:-discount)?$",
+      "zcodeMatch": ".*kimi-k2\\.5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true
+    },
+    {
+      "match": "^(?:moonshot-v1-8k)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-8k.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 8192,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:moonshot-v1-32k)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-32k.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 32768,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:moonshot-v1-128k)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-128k.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:moonshot-v1-8k-vision-preview)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-8k-vision-preview.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 8192,
+      "maxOutput": 32000,
+      "vision": true
+    },
+    {
+      "match": "^(?:moonshot-v1-32k-vision-preview)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-32k-vision-preview.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 32768,
+      "maxOutput": 32000,
+      "vision": true
+    },
+    {
+      "match": "^(?:moonshot-v1-128k-vision-preview)(?:-discount)?$",
+      "zcodeMatch": ".*moonshot-v1-128k-vision-preview.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 131072,
+      "maxOutput": 32000,
+      "vision": true
+    },
+    {
+      "match": "^(?:MiniMax-M3)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M3.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 32000,
+      "vision": true
+    },
+    {
+      "match": "^(?:MiniMax-M2)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.7)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.7.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.7-highspeed)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.7-highspeed.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.5)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.5-highspeed)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.5-highspeed.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.1)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.1.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:MiniMax-M2\\.1-highspeed)(?:-discount)?$",
+      "zcodeMatch": ".*MiniMax-M2\\.1-highspeed.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 204800,
+      "maxOutput": 32000,
+      "vision": false
+    },
+    {
+      "match": "^(?:deepseek-v4-flash)(?:-discount)?$",
+      "zcodeMatch": ".*deepseek-v4-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "maxOutput": 384000,
+      "vision": false
+    },
+    {
+      "match": "^(?:deepseek-v4-pro)(?:-discount)?$",
+      "zcodeMatch": ".*deepseek-v4-pro.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "maxOutput": 384000,
+      "vision": false
+    },
+    {
+      "match": "^(?:deepseek-flash)(?:-discount)?$",
+      "zcodeMatch": ".*deepseek-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "maxOutput": 384000,
+      "vision": true
+    },
+    {
+      "match": "^(?:deepseek-v4[.-]1-flash)(?:-discount)?$",
+      "zcodeMatch": ".*deepseek-v4[.-]1-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "maxOutput": 384000,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.8-(?:max|flash))(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.8-(?:max|flash).*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.5-plus)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.5-plus.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.5-flash)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.5-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3-max)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3-max.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 65536,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen-plus)(?:-discount)?$",
+      "zcodeMatch": ".*qwen-plus.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 32768,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen-flash)(?:-discount)?$",
+      "zcodeMatch": ".*qwen-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 32768,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen3-vl-plus)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3-vl-plus.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 32768,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.7-max)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.7-max.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen3\\.7-plus)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.7-plus.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.7-flash)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.7-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.6-plus)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.6-plus.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.6-flash)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.6-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.7-max-2026-06-08)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.7-max-2026-06-08.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.8-omni-flash)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.8-omni-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 65536,
+      "maxOutput": 16384,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.6-(?:pro|flash))(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2\\.6-(?:pro|flash).*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.5)(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2\\.5.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.5-pro)(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2\\.5-pro.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:mimo-v2-pro)(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2-pro.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:mimo-v2-omni)(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2-omni.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2-flash)(?:-discount)?$",
+      "zcodeMatch": ".*mimo-v2-flash.*",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 65536,
+      "vision": false
+    },
+    {
+      "match": "^(?:(?:ox-alpha|glm-x-preview-f|x-preview-f-free))(?:-discount)?$",
+      "zcodeMatch": ".*(?:ox-alpha|glm-x-preview-f|x-preview-f-free).*",
+      "layer": "modelApiRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    {
+      "match": "^(?:(?:ox-alpha|glm-x-preview-f|x-preview-f-free))(?:-discount)?$",
+      "zcodeMatch": ".*(?:ox-alpha|glm-x-preview-f|x-preview-f-free).*",
+      "layer": "modelApiRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    {
+      "match": "^(?:glm-5\\.3-flash)(?:-discount)?$",
+      "zcodeMatch": "glm-5\\.3-flash",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:glm-5\\.3)(?:-discount)?$",
+      "zcodeMatch": "glm-5\\.3",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5\\.2)(?:-discount)?$",
+      "zcodeMatch": "glm-5\\.2",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:glm-5\\.1)(?:-discount)?$",
+      "zcodeMatch": "glm-5\\.1",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "context": 202752,
+      "maxOutput": 32768,
+      "vision": false
+    },
+    {
+      "match": "^(?:kimi-k3)(?:-discount)?$",
+      "zcodeMatch": "kimi-k3",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k2\\.7-code)(?:-discount)?$",
+      "zcodeMatch": "kimi-k2\\.7-code",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "context": 262144,
+      "maxOutput": 262144,
+      "vision": true
+    },
+    {
+      "match": "^(?:kimi-k2\\.6)(?:-discount)?$",
+      "zcodeMatch": "kimi-k2\\.6",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "context": 262144,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:deepseek-v4\\.1-flash)(?:-discount)?$",
+      "zcodeMatch": "deepseek-v4\\.1-flash",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 384000,
+      "vision": true
+    },
+    {
+      "match": "^(?:deepseek-v4-pro)(?:-discount)?$",
+      "zcodeMatch": "deepseek-v4-pro",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 384000,
+      "vision": false
+    },
+    {
+      "match": "^(?:deepseek-v4-flash)(?:-discount)?$",
+      "zcodeMatch": "deepseek-v4-flash",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 384000,
+      "vision": false
+    },
+    {
+      "match": "^(?:deepseek-v4-flash-vision-exp)(?:-discount)?$",
+      "zcodeMatch": "deepseek-v4-flash-vision-exp",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 384000,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.5)(?:-discount)?$",
+      "zcodeMatch": "mimo-v2\\.5",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "context": 1000000,
+      "maxOutput": 128000,
+      "vision": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.5-pro)(?:-discount)?$",
+      "zcodeMatch": "mimo-v2\\.5-pro",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "context": 1048576,
+      "maxOutput": 128000,
+      "vision": false
+    },
+    {
+      "match": "^(?:hy4-preview)(?:-discount)?$",
+      "zcodeMatch": "hy4-preview",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "none",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 64000,
+      "vision": false
+    },
+    {
+      "match": "^(?:hy3)(?:-discount)?$",
+      "zcodeMatch": "hy3",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "none",
+        "low",
+        "high"
+      ],
+      "context": 256000,
+      "maxOutput": 128000,
+      "vision": false
+    },
+    {
+      "match": "^(?:minimax-m3)(?:-discount)?$",
+      "zcodeMatch": "minimax-m3",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:minimax-m2\\.7)(?:-discount)?$",
+      "zcodeMatch": "minimax-m2\\.7",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 204800,
+      "maxOutput": 131072,
+      "vision": false
+    },
+    {
+      "match": "^(?:minimax-m2\\.5)(?:-discount)?$",
+      "zcodeMatch": "minimax-m2\\.5",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 204800,
+      "maxOutput": 65536,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen3\\.8-max)(?:-discount)?$",
+      "zcodeMatch": "qwen3\\.8-max",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "efforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.8-flash)(?:-discount)?$",
+      "zcodeMatch": "qwen3\\.8-flash",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "efforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.7-max)(?:-discount)?$",
+      "zcodeMatch": "qwen3\\.7-max",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 1000000,
+      "maxOutput": 65536,
+      "vision": false
+    },
+    {
+      "match": "^(?:qwen3\\.7-plus)(?:-discount)?$",
+      "zcodeMatch": "qwen3\\.7-plus",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 1000000,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:qwen3\\.6-plus)(?:-discount)?$",
+      "zcodeMatch": "qwen3\\.6-plus",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "context": 1000000,
+      "maxOutput": 65536,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-5\\.6-luna)(?:-discount)?$",
+      "zcodeMatch": "gpt-5\\.6-luna",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-responses",
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "maxOutput": 128000,
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4\\.6)(?:-discount)?$",
+      "zcodeMatch": "grok-4\\.6",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "openai-responses",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "maxOutput": 500000,
+      "vision": true
+    },
+    {
+      "match": "^(?:.*)(?:-discount)?$",
+      "zcodeMatch": ".*",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:.*)(?:-discount)?$",
+      "zcodeMatch": ".*",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:.*)(?:-discount)?$",
+      "zcodeMatch": ".*",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:.*)(?:-discount)?$",
+      "zcodeMatch": ".*",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "vision": true
+    },
+    {
+      "match": "^(?:deepseek-v4-flash(?:-vision-exp)?)(?:-discount)?$",
+      "zcodeMatch": "deepseek-v4-flash(?:-vision-exp)?",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": ".*",
+      "vision": true
+    },
+    {
+      "match": "^(?:deepseek-v4[.-]1-flash(?:[.\\-:/\\[].*)?)(?:-discount)?$",
+      "zcodeMatch": ".*deepseek-v4[.-]1-flash(?:[.\\-:/\\[].*)?",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": ".*",
+      "context": 1048576
+    },
+    {
+      "match": "^(?:qwen3\\.7-flash(?:-20\\d{2}(?:-?\\d{2}){2})?(?:[:/\\[].*)?)(?:-discount)?$",
+      "zcodeMatch": ".*qwen3\\.7-flash(?:-20\\d{2}(?:-?\\d{2}){2})?(?:[:/\\[].*)?",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": ".*",
+      "maxOutput": 65536
+    },
+    {
+      "match": "^(?:qwen/qwen3\\.8-max-0902)(?:-discount)?$",
+      "zcodeMatch": "qwen/qwen3\\.8-max-0902",
+      "layer": "providerSiteRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": ".*",
+      "efforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
+    },
+    {
+      "match": "^(?:gpt-6.1-sol)(?:-discount)?$",
+      "zcodeMatch": "gpt-6.1-sol",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-6.1-terra)(?:-discount)?$",
+      "zcodeMatch": "gpt-6.1-terra",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "maxOutput": 128000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-6-luna)(?:-discount)?$",
+      "zcodeMatch": "gpt-6-luna",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
+      "zcodeMatch": "claude-haiku-5-5",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4.7)(?:-discount)?$",
+      "zcodeMatch": "grok-4.7",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "vision": true
+    },
+    {
+      "match": "^(?:openai/gpt-6.1-sol)(?:-discount)?$",
+      "zcodeMatch": "openai/gpt-6.1-sol",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:openai/gpt-6-luna)(?:-discount)?$",
+      "zcodeMatch": "openai/gpt-6-luna",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:anthropic/claude-haiku-5.5)(?:-discount)?$",
+      "zcodeMatch": "anthropic/claude-haiku-5.5",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:x-ai/grok-4.7)(?:-discount)?$",
+      "zcodeMatch": "x-ai/grok-4.7",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "maxOutput": 450000,
+      "vision": true
+    },
+    {
+      "match": "^(?:z-ai/glm-5.3-flashx)(?:-discount)?$",
+      "zcodeMatch": "z-ai/glm-5.3-flashx",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1048576,
+      "maxOutput": 131072
+    },
+    {
+      "match": "^(?:xiaomi/mimo-v2.6-pro)(?:-discount)?$",
+      "zcodeMatch": "xiaomi/mimo-v2.6-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1048576
+    },
+    {
+      "match": "^(?:xiaomi/mimo-v2.6-flash)(?:-discount)?$",
+      "zcodeMatch": "xiaomi/mimo-v2.6-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1048576
+    },
+    {
+      "match": "^(?:gpt-6.1-sol)(?:-discount)?$",
+      "zcodeMatch": "gpt-6.1-sol",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-6-luna)(?:-discount)?$",
+      "zcodeMatch": "gpt-6-luna",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4.7)(?:-discount)?$",
+      "zcodeMatch": "grok-4.7",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
+      "zcodeMatch": "claude-haiku-5-5",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:gpt-6-luna)(?:-discount)?$",
+      "zcodeMatch": "gpt-6-luna",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "vision": true
+    },
+    {
+      "match": "^(?:grok-4.7)(?:-discount)?$",
+      "zcodeMatch": "grok-4.7",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 500000,
+      "vision": true
+    },
+    {
+      "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
+      "zcodeMatch": "claude-haiku-5-5",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "vision": true
+    },
+    {
+      "match": "^(?:hy3)(?:-discount)?$",
+      "zcodeMatch": "hy3",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "high"
+      ],
+      "context": 256000
+    },
+    {
+      "match": "^(?:hy4-preview)(?:-discount)?$",
+      "zcodeMatch": "hy4-preview",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 64000
+    },
+    {
+      "match": "^(?:hy3)(?:-discount)?$",
+      "zcodeMatch": "hy3",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "high"
+      ],
+      "context": 256000
+    },
+    {
+      "match": "^(?:hy4-preview)(?:-discount)?$",
+      "zcodeMatch": "hy4-preview",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 64000
+    },
+    {
+      "match": "^(?:doubao-seed-evolving)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-evolving",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2-1-pro-260915)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2-1-pro-260915",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2-1-lite-260915)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2-1-lite-260915",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2-1-turbo-260628)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2-1-turbo-260628",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 256000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2.1-pro)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2.1-lite)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2.1-lite",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2.1-pro)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:doubao-seed-2.1-lite)(?:-discount)?$",
+      "zcodeMatch": "doubao-seed-2.1-lite",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1024000,
+      "maxOutput": 256000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:step-5-preview)(?:-discount)?$",
+      "zcodeMatch": "step-5-preview",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1000000,
+      "maxOutput": 64000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:step-3.7-flash)(?:-discount)?$",
+      "zcodeMatch": "step-3.7-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 262144,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:step-5-preview)(?:-discount)?$",
+      "zcodeMatch": "step-5-preview",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1000000,
+      "maxOutput": 64000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:step-3.7-flash)(?:-discount)?$",
+      "zcodeMatch": "step-3.7-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 262144,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:zai-org/GLM-5.3)(?:-discount)?$",
+      "zcodeMatch": "zai-org/GLM-5.3",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1048576,
+      "maxOutput": 128000,
+      "vision": false,
+      "tools": true
+    },
+    {
+      "match": "^(?:deepseek-ai/DeepSeek-V4-Flash)(?:-discount)?$",
+      "zcodeMatch": "deepseek-ai/DeepSeek-V4-Flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 393216,
+      "vision": false,
+      "tools": true
+    },
+    {
+      "match": "^(?:moonshotai/Kimi-K2.7-Code)(?:-discount)?$",
+      "zcodeMatch": "moonshotai/Kimi-K2.7-Code",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:qwen3.7-plus)(?:-discount)?$",
+      "zcodeMatch": "qwen3.7-plus",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 1000000,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:qwen3.8-max)(?:-discount)?$",
+      "zcodeMatch": "qwen3.8-max",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:qwen3.8-flash)(?:-discount)?$",
+      "zcodeMatch": "qwen3.8-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3)(?:-discount)?$",
+      "zcodeMatch": "k3",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3-256k)(?:-discount)?$",
+      "zcodeMatch": "k3-256k",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 262144,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-for-coding)(?:-discount)?$",
+      "zcodeMatch": "kimi-for-coding",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-for-coding-highspeed)(?:-discount)?$",
+      "zcodeMatch": "kimi-for-coding-highspeed",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3)(?:-discount)?$",
+      "zcodeMatch": "k3",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3-256k)(?:-discount)?$",
+      "zcodeMatch": "k3-256k",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 262144,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-for-coding)(?:-discount)?$",
+      "zcodeMatch": "kimi-for-coding",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-for-coding-highspeed)(?:-discount)?$",
+      "zcodeMatch": "kimi-for-coding-highspeed",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "context": 262144,
+      "maxOutput": 98304,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:MiniMax-M3.1-Flash-Preview)(?:-discount)?$",
+      "zcodeMatch": "MiniMax-M3.1-Flash-Preview",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 32000,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-k3.1-pro)(?:-discount)?$",
+      "zcodeMatch": "kimi-k3.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-k3.1-pro-highspeed)(?:-discount)?$",
+      "zcodeMatch": "kimi-k3.1-pro-highspeed",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3.1-pro)(?:-discount)?$",
+      "zcodeMatch": "k3.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3.1-pro-highspeed)(?:-discount)?$",
+      "zcodeMatch": "k3.1-pro-highspeed",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3.1-pro)(?:-discount)?$",
+      "zcodeMatch": "k3.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:k3.1-pro-highspeed)(?:-discount)?$",
+      "zcodeMatch": "k3.1-pro-highspeed",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:moonshotai/kimi-k3.1-pro)(?:-discount)?$",
+      "zcodeMatch": "moonshotai/kimi-k3.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 943718,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:kimi-k3.1-pro)(?:-discount)?$",
+      "zcodeMatch": "kimi-k3.1-pro",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:MiniMax-M3.1-Flash)(?:-discount)?$",
+      "zcodeMatch": "MiniMax-M3.1-Flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 524288,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:MiniMax-M3.1-Flash)(?:-discount)?$",
+      "zcodeMatch": "MiniMax-M3.1-Flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 524288,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:minimax/minimax-m3.1-flash)(?:-discount)?$",
+      "zcodeMatch": "minimax/minimax-m3.1-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1048576,
+      "maxOutput": 524288,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^(?:minimax-m3.1-flash)(?:-discount)?$",
+      "zcodeMatch": "minimax-m3.1-flash",
+      "layer": "templateModelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": null,
+      "efforts": [
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true
+    },
+    {
+      "match": "^glm-5\\.4(?:-discount)?$",
+      "layer": "docs",
+      "sources": [
+        "docs:https://docs.bigmodel.cn/cn/guide/start/migrate-to-glm-new",
+        "docs:https://docs.bigmodel.cn/cn/guide/start/concept-param"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "defaultEffort": "max",
+      "thinking": "forced",
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true,
+      "effortField": "reasoning_effort",
+      "outputField": "max_tokens",
+      "note": "thinking.type must be enabled; disabled errors. clear_thinking defaults false. temperature 1, top_p 0.95."
+    },
+    {
+      "match": "^glm-5\\.3(?:-flashx|-flash)?(?:-discount)?$",
+      "layer": "docs",
+      "sources": [
+        "docs:https://docs.bigmodel.cn/cn/guide/start/concept-param"
+      ],
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "defaultEffort": "max",
+      "thinking": "forced",
+      "context": 1000000,
+      "maxOutput": 131072,
+      "effortField": "reasoning_effort",
+      "outputField": "max_tokens"
+    },
+    {
+      "match": "^glm-5\\.2(?:-discount)?$",
+      "layer": "docs",
+      "sources": [
+        "docs:https://docs.bigmodel.cn/cn/guide/start/concept-param"
+      ],
+      "efforts": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "max",
+      "thinking": "auto",
+      "maxOutput": 131072,
+      "effortField": "reasoning_effort",
+      "outputField": "max_tokens",
+      "note": "none and minimal skip thinking; low and medium are mapped to high; xhigh is mapped to max."
+    }
+  ]
+}

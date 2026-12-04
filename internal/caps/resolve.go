@@ -1,0 +1,249 @@
+// Package caps resolves what a model can do.
+//
+// The bundled table is derived from ZCode's Apache-2.0 rule data and from
+// Zhipu's published parameter guide. See third_party/zcode/NOTICE.
+// A live probe, when one has been recorded, wins. Then the official-doc
+// rules. Then the relay's /v1/models fields. Then Magpie's models.dev
+// figures and the derived ZCode rules.
+package caps
+
+import (
+	"encoding/json"
+	"os"
+	"regexp"
+	"strings"
+	"sync"
+
+	_ "embed"
+)
+
+//go:embed rules.json
+var bundled []byte
+
+// Fact is what we will tell an agent and the gateway about one model.
+type Fact struct {
+	Efforts       []string   `json:"efforts,omitempty"`
+	DefaultEffort string     `json:"defaultEffort,omitempty"`
+	Thinking      string     `json:"thinking,omitempty"` // forced, auto, or ""
+	Context       int        `json:"context,omitempty"`
+	MaxOutput     int        `json:"maxOutput,omitempty"`
+	Vision        bool       `json:"vision,omitempty"`
+	Tools         bool       `json:"tools,omitempty"`
+	EffortField   string     `json:"effortField,omitempty"`
+	OutputField   string     `json:"outputField,omitempty"`
+	Sources       []string   `json:"sources,omitempty"`
+	Conflicts     []Conflict `json:"conflicts,omitempty"`
+}
+
+// Conflict is one field where two sources disagree.
+type Conflict struct {
+	Field   string `json:"field"`
+	Source  string `json:"source"`
+	Other   string `json:"other"`
+	Kept    string `json:"kept"`
+	Dropped string `json:"dropped"`
+}
+
+// Input is what the other sources said before the table is applied.
+type Input struct {
+	X6Efforts     []string
+	X6Known       bool
+	MagpieEfforts []string
+	MagpieContext int
+	MagpieOutput  int
+	Probe         *Fact
+}
+
+type rule struct {
+	Match         string   `json:"match"`
+	Layer         string   `json:"layer"`
+	Sources       []string `json:"sources"`
+	Efforts       []string `json:"efforts"`
+	DefaultEffort string   `json:"defaultEffort"`
+	Thinking      string   `json:"thinking"`
+	Context       int      `json:"context"`
+	MaxOutput     int      `json:"maxOutput"`
+	Vision        *bool    `json:"vision"`
+	Tools         *bool    `json:"tools"`
+	EffortField   string   `json:"effortField"`
+	OutputField   string   `json:"outputField"`
+	re            *regexp.Regexp
+}
+
+var loadOnce sync.Once
+var loaded []rule
+
+func rules() []rule {
+	loadOnce.Do(func() {
+		var doc struct {
+			Rules []rule `json:"rules"`
+		}
+		if json.Unmarshal(bundled, &doc) != nil {
+			return
+		}
+		for i := range doc.Rules {
+			re, err := regexp.Compile(doc.Rules[i].Match)
+			if err != nil {
+				continue
+			}
+			doc.Rules[i].re = re
+			loaded = append(loaded, doc.Rules[i])
+		}
+	})
+	return loaded
+}
+
+// Normalize strips a provider prefix and a -discount suffix so a rule
+// written for the vendor's id also matches the relay's id.
+func Normalize(id string) string {
+	id = strings.ToLower(strings.TrimSpace(id))
+	if i := strings.LastIndex(id, "/"); i >= 0 {
+		id = id[i+1:]
+	}
+	id = strings.TrimSuffix(id, "-discount")
+	return id
+}
+
+// Resolve merges the sources. A recorded probe wins, then a doc rule,
+// then the relay list, then Magpie, then the derived ZCode rules.
+func Resolve(id string, in Input) Fact {
+	name := Normalize(id)
+	var z Fact
+	var zSrc string
+	for _, r := range rules() {
+		if r.Layer == "docs" || r.re == nil || !r.re.MatchString(name) {
+			continue
+		}
+		if len(r.Efforts) > 0 {
+			z.Efforts = append([]string(nil), r.Efforts...)
+			zSrc = "zcode"
+		}
+		if r.Context > 0 {
+			z.Context = r.Context
+		}
+		if r.MaxOutput > 0 {
+			z.MaxOutput = r.MaxOutput
+		}
+		if r.Vision != nil {
+			z.Vision = *r.Vision
+		}
+		if r.Tools != nil {
+			z.Tools = *r.Tools
+		}
+	}
+	var doc Fact
+	var hasDoc bool
+	for _, r := range rules() {
+		if r.Layer != "docs" || r.re == nil || !r.re.MatchString(name) {
+			continue
+		}
+		hasDoc = true
+		doc = Fact{
+			Efforts: append([]string(nil), r.Efforts...), DefaultEffort: r.DefaultEffort,
+			Thinking: r.Thinking, Context: r.Context, MaxOutput: r.MaxOutput,
+			EffortField: r.EffortField, OutputField: r.OutputField,
+			Sources: append([]string(nil), r.Sources...),
+		}
+		if r.Vision != nil {
+			doc.Vision = *r.Vision
+		}
+		if r.Tools != nil {
+			doc.Tools = *r.Tools
+		}
+	}
+	out := Fact{Sources: []string{}}
+	take := func(src string, efforts []string, def, thinking string, ctx, outN int, vision, tools bool, visSet, toolSet bool, field, ofield string) {
+		if len(efforts) > 0 {
+			if len(out.Efforts) > 0 && !same(out.Efforts, efforts) {
+				out.Conflicts = append(out.Conflicts, Conflict{Field: "efforts", Source: src, Other: strings.Join(out.Sources, ","), Kept: strings.Join(efforts, ","), Dropped: strings.Join(out.Efforts, ",")})
+			}
+			out.Efforts = append([]string(nil), efforts...)
+		}
+		if def != "" {
+			out.DefaultEffort = def
+		}
+		if thinking != "" {
+			out.Thinking = thinking
+		}
+		if ctx > 0 {
+			out.Context = ctx
+		}
+		if outN > 0 {
+			out.MaxOutput = outN
+		}
+		if visSet {
+			out.Vision = vision
+		}
+		if toolSet {
+			out.Tools = tools
+		}
+		if field != "" {
+			out.EffortField = field
+		}
+		if ofield != "" {
+			out.OutputField = ofield
+		}
+		if src != "" {
+			out.Sources = append(out.Sources, src)
+		}
+	}
+	if len(z.Efforts) > 0 || z.Context > 0 {
+		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, true, true, "", "")
+	}
+	if len(in.MagpieEfforts) > 0 || in.MagpieContext > 0 || in.MagpieOutput > 0 {
+		take("magpie", in.MagpieEfforts, "", "", in.MagpieContext, in.MagpieOutput, false, false, false, false, "", "")
+	}
+	if in.X6Known || len(in.X6Efforts) > 0 {
+		take("x6", in.X6Efforts, "", "", 0, 0, false, false, false, false, "", "")
+	}
+	if hasDoc {
+		take("docs", doc.Efforts, doc.DefaultEffort, doc.Thinking, doc.Context, doc.MaxOutput, doc.Vision, doc.Tools, true, true, doc.EffortField, doc.OutputField)
+	}
+	if in.Probe != nil {
+		p := in.Probe
+		take("probe", p.Efforts, p.DefaultEffort, p.Thinking, p.Context, p.MaxOutput, p.Vision, p.Tools, true, true, p.EffortField, p.OutputField)
+	}
+	if out.DefaultEffort == "" && len(out.Efforts) > 0 {
+		out.DefaultEffort = out.Efforts[len(out.Efforts)-1]
+	}
+	if out.EffortField == "" && len(out.Efforts) > 0 {
+		out.EffortField = "reasoning_effort"
+	}
+	return out
+}
+
+func same(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// ProbeFile is where a finished probe is cached. Tests replace it.
+var ProbeFile = func() string { return "" }
+
+// LoadProbe reads a cached probe for id. A missing file is no probe.
+func LoadProbe(id string) *Fact {
+	path := ProbeFile()
+	if path == "" {
+		return nil
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var all map[string]Fact
+	if json.Unmarshal(b, &all) != nil {
+		return nil
+	}
+	f, ok := all[Normalize(id)]
+	if !ok {
+		return nil
+	}
+	return &f
+}

@@ -38,6 +38,7 @@ import (
 	"github.com/yetone/magpie/internal/pii"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/provider"
+	"github.com/yetone/magpie/internal/relayfiles"
 	"github.com/yetone/magpie/internal/shortcut"
 	"github.com/yetone/magpie/internal/update"
 )
@@ -254,6 +255,16 @@ func dropDesktopGatewayProfiles() (int, error) {
 // disconnect is the Agents page's Disconnect, and for an app whose
 // settings can't be read while it is closed, its offline disconnect.
 func disconnect(a *agent.Agent) error {
+	if a != nil && a.ID == "codex" && a.Path != "" {
+		if err := agent.RestoreCodexFast(a.Path); err != nil {
+			return err
+		}
+	}
+	if a != nil {
+		if _, err := relayfiles.Restore(a.ID); err != nil {
+			return err
+		}
+	}
 	err := a.Disconnect()
 	var off *agent.RuntimeUnavailableError
 	if errors.As(err, &off) && off.Offline == agent.OfflineDisconnect && a.Native != nil && a.Native.ExecuteOffline != nil {

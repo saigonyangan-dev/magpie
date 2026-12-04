@@ -1,0 +1,86 @@
+/* Relay Launcher's main screen. It covers the rest of the window. */
+html.relay-on { background: #f7f4ef; }
+html.relay-on body { background: #f7f4ef; }
+#relayShell {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 220px at 70% -40px, #ffe7a3 0%, rgba(255, 231, 163, 0) 70%),
+    #f7f4ef;
+  color: #1c1917;
+  font: 14px/1.45 "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  overflow: auto;
+}
+#relayShell[hidden] { display: none; }
+.rh-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 8px;
+  -webkit-app-region: drag;
+}
+.rh-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.rh-brand img { width: 28px; height: 28px; border-radius: 8px; }
+.rh-ver { color: #78716c; font-weight: 500; font-size: 13px; }
+.rh-grow { flex: 1; }
+.rh-top button, .rh-top a, .rh-card button, .rh-card a { -webkit-app-region: no-drag; }
+.rh-link, .rh-gear, .rh-back {
+  border: 0;
+  background: #fff;
+  color: #1c1917;
+  border-radius: 999px;
+  padding: 8px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.rh-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #f5c400; color: #1c1917; font-weight: 700;
+  display: grid; place-items: center; border: 0; cursor: pointer;
+}
+.rh-list { padding: 12px 28px 40px; display: flex; flex-direction: column; gap: 12px; max-width: 980px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.rh-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, .04);
+}
+.rh-ico { width: 42px; height: 42px; border-radius: 12px; background: #f5f5f4 center/28px no-repeat; }
+.rh-name { font-weight: 650; font-size: 16px; }
+.rh-sub { color: #78716c; font-size: 13px; margin-top: 2px; }
+.rh-sub a { color: #b45309; }
+.rh-now { color: #57534e; font-size: 13px; margin-top: 6px; }
+.rh-acts { display: flex; align-items: center; gap: 8px; }
+.rh-go, .rh-more {
+  border: 0; border-radius: 10px; cursor: pointer; font-weight: 650;
+}
+.rh-go { background: #f5c400; color: #1c1917; padding: 8px 16px; min-width: 96px; }
+.rh-go.open { background: #1c1917; color: #fff; }
+.rh-go.warn { background: #b45309; color: #fff; }
+.rh-more { background: #f5f5f4; color: #1c1917; padding: 8px 10px; }
+.rh-menu {
+  position: absolute; z-index: 90; background: #fff; border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.12); min-width: 220px; max-height: 320px;
+  overflow: auto; padding: 6px;
+}
+.rh-menu button, .rh-menu label {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; color: #1c1917;
+}
+.rh-menu button:hover, .rh-menu label:hover { background: #faf7f0; }
+.rh-fast { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; }
+.rh-err { color: #b91c1c; font-size: 13px; padding: 0 28px; }
+.rh-set { padding: 8px 28px 40px; max-width: 720px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.rh-set h2 { font-size: 18px; margin: 8px 0 16px; }
+.rh-row { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.rh-row .k { color: #78716c; font-size: 12px; }
+.rh-row .v { margin-top: 4px; word-break: break-all; }
+.rh-note { color: #78716c; font-size: 13px; }
