@@ -50,6 +50,63 @@ func TestPairRewriteReachesTheUpstream(t *testing.T) {
 	}
 }
 
+func TestRelayRulesSendClaudeToMessagesAndArgonToResponses(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", home+"/.config")
+	var path string
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path = r.URL.Path
+		io.Copy(io.Discard, r.Body)
+		if strings.Contains(r.URL.Path, "/messages") {
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.Write([]byte("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"m\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ok\"}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"))
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Write([]byte("data: {\"type\":\"response.completed\",\"response\":{\"id\":\"c\",\"output\":[{\"type\":\"message\",\"content\":[{\"type\":\"output_text\",\"text\":\"ok\"}]}]}}\n\ndata: [DONE]\n"))
+	}))
+	defer up.Close()
+	if err := provider.Save(provider.Provider{
+		ID: "x6-relay", Name: "X6", Key: "k",
+		Chat: up.URL + "/v1", Responses: up.URL + "/v1", Anthropic: up.URL,
+		Models: []string{"anthropic/claude-opus-5-5-discount", "google/gemini-4-argon-default"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	gw := httptest.NewServer(New().Handler())
+	defer gw.Close()
+	send := func(urlPath, body, ua string) {
+		t.Helper()
+		path = ""
+		req, err := http.NewRequest(http.MethodPost, gw.URL+urlPath, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+TokenFor("opencode"))
+		req.Header.Set("User-Agent", ua)
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		io.Copy(io.Discard, res.Body)
+		if res.StatusCode != 200 {
+			t.Fatalf("%s status %d upstream %s", urlPath, res.StatusCode, path)
+		}
+	}
+	send("/v1/chat/completions", `{"model":"x6-relay/anthropic/claude-opus-5-5-discount","messages":[{"role":"user","content":"ping"}],"stream":true}`, "opencode/1.0.0")
+	if !strings.Contains(path, "/messages") {
+		t.Fatalf("claude upstream %s", path)
+	}
+	send("/v1/messages", `{"model":"x6-relay/google/gemini-4-argon-default","max_tokens":32,"stream":true,"messages":[{"role":"user","content":"ping"}]}`, "claude-cli/2.1.0")
+	if !strings.Contains(path, "/responses") {
+		t.Fatalf("argon upstream %s", path)
+	}
+}
+
 func TestArgonFromClaudeIsAskedOnResponses(t *testing.T) {
 	prev := upstreamOrder
 	upstreamOrder = func(model string) []provider.Protocol {
