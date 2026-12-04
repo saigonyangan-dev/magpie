@@ -58,6 +58,24 @@ func TestRelayAliasResolvesAndLegacyMagpieStillDoes(t *testing.T) {
 	if got, ok := aliased(alias); !ok || got != fable.ID {
 		t.Fatalf("aliased(%q) = %q %v, want %s", alias, got, ok, fable.ID)
 	}
+	rows := desktopModels([]provider.Entry{fable}, true)
+	if len(rows) != 3 {
+		t.Fatalf("rows %d, want one per effort", len(rows))
+	}
+	for _, row := range rows {
+		id, _ := row["id"].(string)
+		model, level := askedAt(id)
+		if level == "" || strings.Contains(id, "mythos") || strings.Contains(id, "gpt") {
+			t.Fatalf("row %q level %q", id, level)
+		}
+		if got, ok := aliased(model); !ok || got != fable.ID {
+			t.Fatalf("aliased(%q) = %q %v", model, got, ok)
+		}
+		name, _ := row["display_name"].(string)
+		if !strings.Contains(name, effortTitle(level)) {
+			t.Fatalf("name %q does not say %s", name, effortTitle(level))
+		}
+	}
 	legacy := "mythos-magpie-" + aliasNumber(fable.ID)
 	if got, ok := aliased(legacy); !ok || got != fable.ID {
 		t.Fatalf("legacy %s = %q %v", legacy, got, ok)

@@ -16,6 +16,7 @@ package uninstall
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -31,6 +32,8 @@ import (
 	"github.com/yetone/magpie/internal/autostart"
 	"github.com/yetone/magpie/internal/claudecode"
 	"github.com/yetone/magpie/internal/daemon"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/library"
 	"github.com/yetone/magpie/internal/pii"
 	"github.com/yetone/magpie/internal/proc"
@@ -155,6 +158,90 @@ func Agents(ctx context.Context, r *Report) {
 			r.CodexApp = true
 		}
 	}
+	// Claude Desktop's Gateway settings are not in the top-level json.
+	// Desktop 18 reads them from Claude-3p/configLibrary/<id>.json
+	// (and the MSIX package's copy of that folder). A profile whose
+	// gateway address is this app's is removed; another gateway stays.
+	if n, err := dropDesktopGatewayProfiles(); n > 0 || err != nil {
+		d := Done{What: "Claude Desktop gateway profile"}
+		if err != nil {
+			d.Err = err.Error()
+		}
+		r.Agents = append(r.Agents, d)
+	}
+}
+
+// dropDesktopGatewayProfiles removes Claude Desktop configLibrary profiles
+// whose gateway URL is this app's. Desktop 18.19841.1 keeps that profile at
+// %LOCALAPPDATA%\Claude-3p\configLibrary\<id>.json (Li() in its app.asar),
+// and an MSIX install also has a copy under
+// %LOCALAPPDATA%\Packages\Claude_*\LocalCache\Local\Claude-3p
+// or Packages\AnthropicPBC.Claude_*\.... The api key in the file may be a
+// DPAPI blob; the base URL is plaintext. _meta.json's appliedId is cleared
+// when it named a profile this removed.
+func dropDesktopGatewayProfiles() (int, error) {
+	home, _ := os.UserHomeDir()
+	needle := "://" + gateway.DefaultAddr
+	var n int
+	var errs []error
+	seen := map[string]bool{}
+	for _, d := range desktopdir.Sets(desktopdir.OS, home, appdir.Getenv) {
+		for _, root := range d.All() {
+			dir := filepath.Join(root, "configLibrary")
+			if seen[dir] {
+				continue
+			}
+			seen[dir] = true
+			es, err := os.ReadDir(dir)
+			if err != nil {
+				continue
+			}
+			var removed []string
+			for _, e := range es {
+				if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") || e.Name() == "_meta.json" {
+					continue
+				}
+				p := filepath.Join(dir, e.Name())
+				b, err := os.ReadFile(p)
+				if err != nil {
+					errs = append(errs, err)
+					continue
+				}
+				if !strings.Contains(string(b), needle) {
+					continue
+				}
+				if err := os.Remove(p); err != nil {
+					errs = append(errs, err)
+					continue
+				}
+				removed = append(removed, strings.TrimSuffix(e.Name(), ".json"))
+				n++
+			}
+			if len(removed) == 0 {
+				continue
+			}
+			metaPath := filepath.Join(dir, "_meta.json")
+			mb, err := os.ReadFile(metaPath)
+			if err != nil {
+				continue
+			}
+			var meta map[string]any
+			if json.Unmarshal(mb, &meta) != nil {
+				continue
+			}
+			id, _ := meta["appliedId"].(string)
+			for _, rid := range removed {
+				if id == rid {
+					delete(meta, "appliedId")
+					if b, err := json.MarshalIndent(meta, "", "  "); err == nil {
+						errs = append(errs, os.WriteFile(metaPath, append(b, '\n'), 0o644))
+					}
+					break
+				}
+			}
+		}
+	}
+	return n, errors.Join(errs...)
 }
 
 // disconnect is the Agents page's Disconnect, and for an app whose

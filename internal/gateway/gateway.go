@@ -2488,6 +2488,21 @@ func unprefixed(id string) string {
 	return rest
 }
 
+// pinOutputEffort sets output_config.effort to level, keeping any other
+// output_config fields. A Desktop effort row is "<alias>:<level>" and the
+// request itself names no effort.
+func pinOutputEffort(body []byte, level string) []byte {
+	if level == "" || !json.Valid(body) {
+		return body
+	}
+	oc := map[string]any{}
+	if raw := gjson.GetBytes(body, "output_config"); raw.Exists() && raw.IsObject() {
+		_ = json.Unmarshal([]byte(raw.Raw), &oc)
+	}
+	oc["effort"] = level
+	return withFields(body, map[string]any{"output_config": oc})
+}
+
 // askedAt splits a model asked for at an effort of its own,
 // "<model>:<level>" (before a [1m] mark) — a Claude Code tier magpie set one
 // on (#536) — into the model and the level, "" for none. As a routing
@@ -3071,6 +3086,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	if askedEffort != "" {
 		body = rewriteModel(body, asked)
 		plain = rewriteModel(plain, asked)
+		// "<alias>:<level>" is a Desktop row the customer picked. The body
+		// often names no effort (the Gateway menu has no control), so the
+		// level in the id is written onto the request before it is fitted
+		// to the model's own list.
+		if from == provider.Anthropic {
+			body = pinOutputEffort(body, askedEffort)
+			plain = pinOutputEffort(plain, askedEffort)
+		}
 	}
 	// the body as the agent wrote it is rarely the one read (requestModel,
 	// spawnAgentModels and the Lite lift each write a new one), and its

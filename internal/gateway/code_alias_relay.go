@@ -8,23 +8,20 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 )
 
-// shownAlias is the id Claude Desktop's gateway menu uses for the effort
-// picker. Desktop 18.19841.1 (app.asar, .vite/build/index.chunk-CLOnYsav.js)
-// sets each menu row's thinking from Dw, which calls HXn, which falls
-// through to uJn: the table Xqn[JC(id)], or Yqn when Zqn matches. Zqn is
-// /^(?:claude-)?(?:fable|mythos)(?:-|$)/ and Yqn is low, medium, high,
-// xhigh, max (high recommended, thinking left on). JC only lowercases and
-// strips a Bedrock prefix and a date, so a readable x6- slug is neither a
-// table key nor a Zqn match and the menu has no effort control. A reasoning
-// model is mythos-x6-<10 digits>: Zqn matches, it does not say magpie, and
-// it does not contain a name Claude Code 2.1.336 would shorten and then
-// look up in its own "no effort" table. A model with no levels is
-// anthropic/x6-<digits>, which Desktop keeps (the word anthropic in Zb,
-// managedConfigSchemas.js) and which uJn leaves without a picker. The same
-// build copies a row's behaves_as onto behavesAs only when uJn(id) is
-// empty, so this id does not need that field. The picker is Yqn's fixed
-// set, not the vendor's reasoning_efforts; applyListedEffort fits the
-// chosen level to the model's list.
+// shownAlias is the id Claude Code is given for a relay model. A reasoning
+// model is mythos-x6-<10 digits>: Claude Code 2.1.336 does not shorten it,
+// and the capability string is keyed by that exact id, so its /model
+// effort selector works. A model with no levels is anthropic/x6-<digits>.
+// Neither says magpie or contains "claude-".
+//
+// Claude Desktop's Gateway menu does not use this id. Desktop 18.19841.1
+// fills modelSelectorConfig in K8n from Dw/uJn, and uJn only attaches
+// effort when the id matches /^(?:claude-)?(?:fable|mythos)(?:-|$)/ or a
+// hosted-catalog id. Stock Magpie's mythos-magpie- ids take that prefix
+// and the Gateway menu still has no effort control, so the relay build
+// lists one row per reasoning_efforts level instead (effortVariants),
+// "Model · High", id "<plain alias>:<level>". Desktop keeps that id
+// (the word anthropic) and shows the name. askedAt forces the level.
 func shownAlias(id string, effort bool) string {
 	n := aliasNumber(id)
 	if effort {

@@ -24,6 +24,29 @@ const desktopElectronUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Apple
 
 const desktopCodeUA = "claude-cli/2.1.295 (external, claude-desktop-3p, agent-sdk/0.3.295)"
 
+func TestDesktop18ModelFetchIsDesktop(t *testing.T) {
+	electron := "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Electron/39.2.1 Safari/537.36"
+	r := httptest.NewRequest(http.MethodGet, "/v1/models?limit=1000", nil)
+	r.Header.Set("User-Agent", electron)
+	r.Header.Set("anthropic-version", "2023-06-01")
+	if !isClaudeDesktop(r) {
+		t.Fatal("Desktop 18's session.fetch was not treated as Desktop")
+	}
+	r.Header.Del("anthropic-version")
+	if isClaudeDesktop(r) {
+		t.Fatal("an Electron user agent alone is not Desktop")
+	}
+	r.Header.Set("anthropic-version", "2023-06-01")
+	r.Header.Set("User-Agent", desktopCodeUA)
+	if isClaudeDesktop(r) {
+		t.Fatal("Claude Code was treated as Desktop")
+	}
+	plain := httptest.NewRequest(http.MethodGet, "/v1/models", nil)
+	if isClaudeDesktop(plain) {
+		t.Fatal("a header-less GET was treated as Desktop")
+	}
+}
+
 // desktopSubagentUpstream records only message and count requests. Its
 // lock also covers reads, since a fake's handlers run on other goroutines.
 type desktopSubagentUpstream struct {

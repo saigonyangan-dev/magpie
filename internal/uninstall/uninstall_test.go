@@ -14,6 +14,8 @@ import (
 
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/desktopdir"
+	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/library"
 )
 
@@ -293,5 +295,40 @@ func TestAfterExit(t *testing.T) {
 	}
 	if r.Failed() || !gone(t, settings) {
 		t.Fatalf("report %+v", r)
+	}
+}
+
+func TestUninstallDropsOnlyOurDesktopGateway(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	local := filepath.Join(home, "AppData", "Local")
+	t.Setenv("LOCALAPPDATA", local)
+	t.Setenv("APPDATA", filepath.Join(home, "AppData", "Roaming"))
+	was := desktopdir.OS
+	desktopdir.OS = "windows"
+	t.Cleanup(func() { desktopdir.OS = was })
+	dir := filepath.Join(local, "Claude-3p", "configLibrary")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	id := "00000000-0000-4000-8000-6d6167706965"
+	ours := "http://" + gateway.DefaultAddr
+	write(t, filepath.Join(dir, id+".json"), `{"inferenceProvider":"gateway","inferenceGatewayBaseUrl":"`+ours+`"}`)
+	write(t, filepath.Join(dir, "other.json"), `{"inferenceGatewayBaseUrl":"http://127.0.0.1:9"}`)
+	write(t, filepath.Join(dir, "_meta.json"), `{"appliedId":"`+id+`"}`)
+	n, err := dropDesktopGatewayProfiles()
+	if err != nil || n != 1 {
+		t.Fatalf("removed %d, err %v", n, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, id+".json")); !os.IsNotExist(err) {
+		t.Fatal("our profile is still there")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "other.json")); err != nil {
+		t.Fatal("another gateway was removed")
+	}
+	meta, _ := os.ReadFile(filepath.Join(dir, "_meta.json"))
+	if strings.Contains(string(meta), id) {
+		t.Fatalf("appliedId still names the removed profile: %s", meta)
 	}
 }
