@@ -1,6 +1,6 @@
 # Relay Launcher 0.1.14
 
-Signed rules revision `2026-12-04.8`. The launcher fetches them from GitHub first
+Signed rules revision `2026-12-04.9`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
 then `https://x6.ai/relay/rules.json` if that mirror is still set, then the last
 file that verified, then the copy in the binary.
@@ -23,12 +23,14 @@ still arrives is replaced with a note. `deepseek-v4-pro`, `hy3` and
 `glm-5.3` are text-only: the vendor's guide says so, and x6's list gives
 them text alone. Grok 4.5, 4.6 and 4.7 and Qwen 3.8 read a real image on
 the relay (a 64×64 PNG; a 1×1 pixel is under Grok's and Qwen's minimum
-and was the earlier 400). They are not stripped. `hy4` is listed with
-image input; a 502 is the relay's "Request failed", not a vision refusal.
-A stream of
+and was the earlier 400). They are not stripped. A stream of
 only keepalive comments is asked again at 15s, including while the
 client is being kept alive, and the next protocol in the model's list
 is tried before the client's timeout.
+
+`tencent/hy4-discount` answers text and tools, and answers an image with
+upstream `服务暂时不可用`. The signed rule marks it text-only. An image is
+replaced with a note instead of being sent.
 
 Claude Code logs `unrecognized_model` for every `mythos-x6-` id and
 still answers. Putting a real Claude id in the alias removes the log

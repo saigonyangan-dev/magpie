@@ -3067,6 +3067,7 @@
       "sources": [
         "probe:upstream-2026-12-04"
       ],
+      "vision": false,
       "upstream_protocol": [
         "chat",
         "responses"

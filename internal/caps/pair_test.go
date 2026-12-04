@@ -132,6 +132,19 @@ func TestTextOnlyRelayModelsDropTheImage(t *testing.T) {
 	}
 }
 
+func TestHy4IsTextOnly(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	fact := Resolve("tencent/hy4-discount", Input{})
+	if !fact.VisionSet || fact.Vision {
+		t.Fatalf("hy4 vision %+v", fact.Vision)
+	}
+	if PlanFor("claude", "tencent/hy4-discount", fact).Image {
+		t.Fatal("hy4 is still offered as a vision model")
+	}
+}
+
 func TestArgonStaysListedForEveryAgent(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)

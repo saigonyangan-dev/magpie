@@ -242,7 +242,10 @@ func Resolve(id string, in Input) Fact {
 	if hasDoc {
 		take("docs", doc.Efforts, doc.DefaultEffort, doc.Thinking, doc.Context, doc.MaxOutput, doc.Vision, doc.Tools, doc.VisionSet, doc.ToolsSet, doc.EffortField, doc.OutputField)
 	}
-	if len(z.Efforts) > 0 || z.Context > 0 {
+	// A probe rule may name vision or tools and no efforts. That answer
+	// still applies: hy4's image calls are refused upstream, and the
+	// rule is what tells agents the model is text-only.
+	if len(z.Efforts) > 0 || z.Context > 0 || z.VisionSet || z.ToolsSet {
 		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, z.VisionSet, z.ToolsSet, "", "")
 	}
 	if in.Probe != nil {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-04.8",
+  "revision": "2026-12-04.9",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -3062,6 +3062,7 @@
       "sources": [
         "probe:upstream-2026-12-04"
       ],
+      "vision": false,
       "upstream_protocol": [
         "chat",
         "responses"
