@@ -1117,6 +1117,18 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 		if role != "assistant" {
 			role = "user"
 		}
+		// A user turn whose only text is whitespace was dropped. X6 then
+		// drops a whitespace-only text block and rejects the empty
+		// content array (400, "expected array to have >=1 items"). A
+		// single "." keeps the turn.
+		if len(results) == 0 && len(rest) == 0 && role == "user" {
+			for _, p := range m.Parts {
+				if p.Kind == Text && strings.TrimSpace(p.Text) == "" && p.Text != "" {
+					rest = append(rest, aBlock{Type: "text", Text: "."})
+					break
+				}
+			}
+		}
 		push(role, append(results, rest...))
 	}
 	// a conversation a client left with its exchange broken — a call whose
