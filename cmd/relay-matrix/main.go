@@ -255,9 +255,11 @@ func loadDone(path string) (map[string]bool, []byte, error) {
 		if json.Unmarshal(line, &r) != nil {
 			continue
 		}
-		done[task{Agent: r.Agent, Model: r.Model, Kind: r.Kind, Effort: r.Effort}.key()] = r.OK || r.Skip
-		kept = append(kept, line...)
-		kept = append(kept, '\n')
+		if r.OK || r.Skip {
+			done[task{Agent: r.Agent, Model: r.Model, Kind: r.Kind, Effort: r.Effort}.key()] = true
+			kept = append(kept, line...)
+			kept = append(kept, '\n')
+		}
 	}
 	return done, kept, nil
 }
@@ -300,6 +302,20 @@ func runOne(client *http.Client, base, key string, t task) result {
 		res.Note = t.Note
 		return res
 	}
+	var last result
+	for attempt := 0; attempt < 3; attempt++ {
+		last = askOnce(client, base, key, t)
+		if last.OK || last.Skip || !retryableResult(last) {
+			return last
+		}
+		last.Note = fmt.Sprintf("attempt %d: %s", attempt+1, last.Note)
+		time.Sleep(time.Duration(attempt+1) * time.Second)
+	}
+	return last
+}
+
+func askOnce(client *http.Client, base, key string, t task) result {
+	res := result{Agent: t.Agent, Model: t.Model, Effort: t.Effort, Kind: t.Kind, Protocol: t.Protocol, Suspect: t.Suspect}
 	req, err := build(base, t)
 	if err != nil {
 		res.Why = err.Error()
@@ -313,8 +329,17 @@ func runOne(client *http.Client, base, key string, t task) result {
 		return res
 	}
 	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	body, rerr := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	res.Status = resp.StatusCode
+	if rerr != nil {
+		res.Why = scrub(rerr.Error(), key)
+		snip := scrub(string(body), key)
+		if len(snip) > 240 {
+			snip = snip[:240]
+		}
+		res.Note = snip
+		return res
+	}
 	ok, why := judge(resp.StatusCode, body)
 	res.OK = ok
 	res.Why = scrub(why, key)
@@ -326,6 +351,26 @@ func runOne(client *http.Client, base, key string, t task) result {
 		res.Note = snip
 	}
 	return res
+}
+
+// retryableResult is a flake the same pair is asked again for: a timeout,
+// a 429 or 5xx, or a 200 that carried only keepalive comments.
+func retryableResult(r result) bool {
+	if r.Status == 429 || r.Status >= 500 {
+		return true
+	}
+	why := strings.ToLower(r.Why)
+	if strings.Contains(why, "timeout") || strings.Contains(why, "deadline") || strings.Contains(why, "reset") || strings.Contains(why, "eof") {
+		return true
+	}
+	note := strings.ToLower(r.Note)
+	if r.Status == 200 && strings.Contains(note, "keepalive") && !strings.Contains(note, "data:") {
+		return true
+	}
+	if r.Why == "malformed stream" || r.Why == "body is not json or a stream" || r.Why == "empty body" {
+		return true
+	}
+	return false
 }
 
 func judge(status int, body []byte) (bool, string) {
