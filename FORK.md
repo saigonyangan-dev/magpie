@@ -77,8 +77,10 @@ A short cap on `openai/gpt-6.2-sol-discount` returned `ok` with `finish_reason=s
 
 `sh build/windows/package-relay.sh` cross-compiles the windowed app (`production,relayonly,comlauncher,packedassets,grpcnotrace`, `-H windowsgui`). WebView2 needs no cgo, so the build does not need Windows. It writes:
 
-- `dist/RelayLauncher-Setup.exe`, an NSIS installer. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, a desktop shortcut of the same name (checked by default, and created by a silent install) that uses the X6 icon in `RelayLauncher.exe`, and an uninstaller that removes both shortcuts. Installed apps shows DisplayName Relay Launcher, Publisher x6.ai, and this exe as DisplayIcon. The program file is `RelayLauncher.exe`. `RelayLauncher.com` beside it runs that program from a terminal.
-- `dist/RelayLauncher-windows-amd64.zip`, the same two programs and a short README.
+- `dist/RelayLauncher-Setup.exe`, the published NSIS installer. It downloads the Evergreen WebView2 bootstrapper when that runtime is missing. It installs for the current user under `%LOCALAPPDATA%\Relay Launcher`, adds a Start menu shortcut named Relay Launcher, a desktop shortcut of the same name (checked by default, and created by a silent install) that uses the X6 icon in `RelayLauncher.exe`, and an uninstaller that removes both shortcuts. Installed apps shows DisplayName Relay Launcher, Publisher x6.ai, and this exe as DisplayIcon. The program file is `RelayLauncher.exe`. `RelayLauncher.com` beside it runs that program from a terminal.
+- `dist/RelayLauncher-windows-amd64.zip`, the same two programs, the signed rules, and a short README.
+
+`RELAY_OFFLINE=1` also writes `dist/RelayLauncher-Setup-Offline.exe`, which embeds the standalone WebView2 runtime. That file is not published.
 
 A relay-only build does not check or download an update feed. About shows the version and no update offer.
 

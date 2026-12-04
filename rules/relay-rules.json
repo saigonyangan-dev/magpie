@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-04.1",
+  "revision": "2026-12-04.5",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -2695,6 +2695,480 @@
       "effortField": "reasoning_effort",
       "outputField": "max_tokens",
       "note": "none and minimal skip thinking; low and medium are mapped to high; xhigh is mapped to max."
+    },
+    {
+      "match": "^claude\\-fable\\-5\\-1(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ]
+    },
+    {
+      "match": "^claude\\-fable\\-5\\-2(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-fable\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ]
+    },
+    {
+      "match": "^claude\\-haiku\\-5\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-4\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-4\\-6(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-4\\-7(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-4\\-8(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-5\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-opus\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^claude\\-sonnet\\-5\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ]
+    },
+    {
+      "match": "^claude\\-sonnet\\-5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^deepseek\\-flash(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ]
+    },
+    {
+      "match": "^deepseek\\-v4\\-pro(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gemini\\-4\\-argon(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ],
+      "note": "Direct probes answered on all three APIs. Through the gateway only Responses returned a stream, so it is first."
+    },
+    {
+      "match": "^gemini\\-4\\-carbon(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ]
+    },
+    {
+      "match": "^gemini\\-4\\-hydrogen(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "responses"
+      ]
+    },
+    {
+      "match": "^minimax\\-m3\\.1\\-flash(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^kimi\\-k3(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^kimi\\-k3\\.1\\-pro(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gpt\\-5\\.6\\-sol(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gpt\\-5\\.6\\-terra(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\-astra(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\-sol(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "responses"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\.1\\-sol(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\.1\\-terra(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\.2\\-astra(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^gpt\\-6\\.2\\-sol(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^qwen3\\.7\\-max(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^qwen3\\.8\\-flash(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^qwen3\\.8\\-max(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^hy3(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^hy4(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^grok\\-4\\.5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^grok\\-4\\.6(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ]
+    },
+    {
+      "match": "^grok\\-4\\.7(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ]
+    },
+    {
+      "match": "^mimo\\-v2\\.5(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^mimo\\-v2\\.5\\-pro(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^mimo\\-v2\\.6\\-flash(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^mimo\\-v2\\.6\\-pro(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^glm\\-5\\.3(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ]
+    },
+    {
+      "match": "^glm\\-5\\.3\\-flash(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ]
+    },
+    {
+      "match": "^glm\\-5\\.4(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:upstream-2026-12-04"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ]
     }
   ],
   "agents": [

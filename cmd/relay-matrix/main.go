@@ -35,7 +35,17 @@ func main() {
 	jobs := flag.Int("jobs", 4, "requests in flight")
 	only := flag.String("only", "", "model id substring filter")
 	timeout := flag.Duration("timeout", 150*time.Second, "one request")
+	full := flag.Bool("full", false, "test every effort and kind, including models the direct probe saw fail")
+	reportOnly := flag.Bool("report", false, "print the discrepancy and agent tables and exit")
+	resumePath := flag.String("resume", "", "jsonl of results already recorded; those pairs are not sent again")
 	flag.Parse()
+	if *reportOnly {
+		if err := writeReport(*probePath, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *keyPath == "" {
 		fmt.Fprintln(os.Stderr, "relay-matrix needs -key")
 		os.Exit(2)
@@ -68,7 +78,7 @@ func main() {
 	}
 	var ids []string
 	for id := range probes {
-		if *only == "" || strings.Contains(id, *only) {
+		if wanted(id, *only) {
 			ids = append(ids, id)
 		}
 	}
@@ -96,14 +106,19 @@ func main() {
 	defer gw.Close()
 	client := &http.Client{Timeout: *timeout}
 
-	var tasks []task
+	done, kept, err := loadDone(*resumePath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	var gate, rest []task
 	for _, id := range ids {
 		fact := factFor(id, probes[id])
 		suspect := probeFailed(probes[id])
 		for _, ag := range caps.Agents() {
 			plan := caps.PlanFor(ag.ID, id, fact)
 			if plan.Skip || caps.Hidden(id) {
-				tasks = append(tasks, task{Agent: ag.ID, Model: id, Kind: "skip", Skip: true, Note: plan.Note})
+				gate = append(gate, task{Agent: ag.ID, Model: id, Kind: "skip", Skip: true, Note: plan.Note})
 				continue
 			}
 			efforts := plan.Efforts
@@ -122,18 +137,23 @@ func main() {
 					if *phase == "2" && kind == "text" && effort == def {
 						continue
 					}
-					if suspect && !(kind == "text" && effort == def) {
+					if suspect && !*full && !(kind == "text" && effort == def) {
 						continue
 					}
-					tasks = append(tasks, task{
+					t := task{
 						Agent: ag.ID, Model: id, Effort: effort, Kind: kind,
-						Protocol: plan.Protocol, Suspect: suspect,
-					})
+						Protocol: plan.Protocol, Suspect: suspect, Gate: kind == "text" && effort == def,
+					}
+					if t.Gate {
+						gate = append(gate, t)
+					} else {
+						rest = append(rest, t)
+					}
 				}
 			}
 		}
 	}
-	fmt.Fprintf(os.Stderr, "tasks %d models %d\n", len(tasks), len(ids))
+	fmt.Fprintf(os.Stderr, "gate %d rest %d already %d models %d\n", len(gate), len(rest), len(done), len(ids))
 
 	f, err := os.OpenFile(*outPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
 	if err != nil {
@@ -141,45 +161,105 @@ func main() {
 		os.Exit(1)
 	}
 	defer f.Close()
+	if _, err := f.Write(kept); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	var mu sync.Mutex
 	enc := json.NewEncoder(f)
-	var wg sync.WaitGroup
-	ch := make(chan task)
-	var failN, okN int
-	worker := func() {
-		defer wg.Done()
-		for t := range ch {
-			res := runOne(client, gw.URL, key, t)
-			mu.Lock()
-			if res.Skip {
-				okN++
-			} else if res.OK {
-				okN++
-			} else {
-				failN++
-			}
-			_ = enc.Encode(res)
-			fmt.Fprintf(os.Stderr, "%s %s %s %s %s\n", mark(res), res.Agent, res.Model, res.Kind, res.Effort)
-			mu.Unlock()
-		}
-	}
 	n := *jobs
 	if n < 1 {
 		n = 1
 	}
-	wg.Add(n)
-	for i := 0; i < n; i++ {
-		go worker()
+	run := func(tasks []task) {
+		var pending []task
+		for _, t := range tasks {
+			if _, seen := done[t.key()]; seen {
+				continue
+			}
+			pending = append(pending, t)
+		}
+		fmt.Fprintf(os.Stderr, "sending %d\n", len(pending))
+		var wg sync.WaitGroup
+		ch := make(chan task)
+		wg.Add(n)
+		for i := 0; i < n; i++ {
+			go func() {
+				defer wg.Done()
+				for t := range ch {
+					res := runOne(client, gw.URL, key, t)
+					mu.Lock()
+					done[t.key()] = res.OK || res.Skip
+					_ = enc.Encode(res)
+					fmt.Fprintf(os.Stderr, "%s %s %s %s %s\n", mark(res), res.Agent, res.Model, res.Kind, res.Effort)
+					mu.Unlock()
+				}
+			}()
+		}
+		for _, t := range pending {
+			ch <- t
+		}
+		close(ch)
+		wg.Wait()
 	}
-	for _, t := range tasks {
-		ch <- t
+	run(gate)
+	var follow []task
+	for _, t := range rest {
+		if ok := done[task{Agent: t.Agent, Model: t.Model, Kind: "text", Effort: gateEffort(gate, t)}.key()]; ok {
+			follow = append(follow, t)
+		}
 	}
-	close(ch)
-	wg.Wait()
-	fmt.Fprintf(os.Stderr, "ok %d fail %d\n", okN, failN)
+	fmt.Fprintf(os.Stderr, "follow %d\n", len(follow))
+	run(follow)
+	failN := 0
+	for _, ok := range done {
+		if !ok {
+			failN++
+		}
+	}
+	fmt.Fprintf(os.Stderr, "recorded %d fail %d\n", len(done), failN)
 	if failN > 0 {
 		os.Exit(1)
 	}
+}
+
+func (t task) key() string {
+	return t.Agent + "\t" + t.Model + "\t" + t.Kind + "\t" + t.Effort
+}
+
+func gateEffort(gate []task, t task) string {
+	for _, g := range gate {
+		if g.Gate && g.Agent == t.Agent && g.Model == t.Model {
+			return g.Effort
+		}
+	}
+	return t.Effort
+}
+
+func loadDone(path string) (map[string]bool, []byte, error) {
+	done := map[string]bool{}
+	if path == "" {
+		return done, nil, nil
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	var kept []byte
+	for _, line := range bytes.Split(b, []byte("\n")) {
+		line = bytes.TrimSpace(line)
+		if len(line) == 0 {
+			continue
+		}
+		var r result
+		if json.Unmarshal(line, &r) != nil {
+			continue
+		}
+		done[task{Agent: r.Agent, Model: r.Model, Kind: r.Kind, Effort: r.Effort}.key()] = r.OK || r.Skip
+		kept = append(kept, line...)
+		kept = append(kept, '\n')
+	}
+	return done, kept, nil
 }
 
 func mark(r result) string {
@@ -194,7 +274,7 @@ func mark(r result) string {
 
 type task struct {
 	Agent, Model, Effort, Kind, Protocol, Note string
-	Skip, Suspect                              bool
+	Skip, Suspect, Gate                        bool
 }
 
 type result struct {
@@ -358,6 +438,19 @@ func readProbe(path string) (map[string]map[string]any, error) {
 		return nil, fmt.Errorf("%s has no models", path)
 	}
 	return doc.Models, nil
+}
+
+func wanted(id, only string) bool {
+	if strings.TrimSpace(only) == "" {
+		return true
+	}
+	for _, part := range strings.Split(only, ",") {
+		part = strings.TrimSpace(part)
+		if part != "" && strings.Contains(id, part) {
+			return true
+		}
+	}
+	return false
 }
 
 func sortStrings(s []string) {

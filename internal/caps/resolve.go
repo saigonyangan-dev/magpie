@@ -35,6 +35,7 @@ type Fact struct {
 	ToolsSet      bool       `json:"toolsSet,omitempty"`
 	EffortField   string     `json:"effortField,omitempty"`
 	OutputField   string     `json:"outputField,omitempty"`
+	Upstream      []string   `json:"upstream_protocol,omitempty"`
 	Sources       []string   `json:"sources,omitempty"`
 	Conflicts     []Conflict `json:"conflicts,omitempty"`
 }
@@ -71,7 +72,11 @@ type rule struct {
 	Tools         *bool    `json:"tools"`
 	EffortField   string   `json:"effortField"`
 	OutputField   string   `json:"outputField"`
-	re            *regexp.Regexp
+	// Upstream is the protocols the relay is asked on, first choice
+	// first. A later matching rule replaces an earlier list. A live
+	// probe replaces the rules.
+	Upstream []string `json:"upstream_protocol,omitempty"`
+	re       *regexp.Regexp
 }
 
 var loadOnce sync.Once
@@ -119,15 +124,21 @@ func compileRuleSlice(rules []rule) []rule {
 	return out
 }
 
-// Normalize strips a provider prefix and a -discount suffix so a rule
-// written for the vendor's id also matches the relay's id.
+// Normalize strips a provider prefix and a relay suffix so a rule
+// written for the vendor's id also matches the relay's id. The relay
+// appends -discount, and -default on some Gemini ids.
 func Normalize(id string) string {
 	id = strings.ToLower(strings.TrimSpace(id))
 	if i := strings.LastIndex(id, "/"); i >= 0 {
 		id = id[i+1:]
 	}
-	id = strings.TrimSuffix(id, "-discount")
-	return id
+	for {
+		next := strings.TrimSuffix(strings.TrimSuffix(id, "-discount"), "-default")
+		if next == id {
+			return id
+		}
+		id = next
+	}
 }
 
 // Resolve merges the sources. Later layers replace earlier ones:
@@ -238,6 +249,10 @@ func Resolve(id string, in Input) Fact {
 		p := in.Probe
 		take("probe", p.Efforts, p.DefaultEffort, p.Thinking, p.Context, p.MaxOutput, p.Vision, p.Tools, p.VisionSet, p.ToolsSet, p.EffortField, p.OutputField)
 	}
+	out.Upstream = upstreamOf(name)
+	if in.Probe != nil && len(in.Probe.Upstream) > 0 {
+		out.Upstream = append([]string(nil), in.Probe.Upstream...)
+	}
 	if out.DefaultEffort == "" && len(out.Efforts) > 0 {
 		out.DefaultEffort = out.Efforts[len(out.Efforts)-1]
 	}
@@ -245,6 +260,25 @@ func Resolve(id string, in Input) Fact {
 		out.EffortField = "reasoning_effort"
 	}
 	return out
+}
+
+// upstreamOf is the last matching rule's protocol list. The relay is
+// asked on the first one it still serves.
+func upstreamOf(name string) []string {
+	var up []string
+	for _, r := range rules() {
+		if r.re == nil || !r.re.MatchString(name) || len(r.Upstream) == 0 {
+			continue
+		}
+		up = append([]string(nil), r.Upstream...)
+	}
+	return up
+}
+
+// Upstream is the protocol list in force for id: a live probe when one
+// is loaded, otherwise the signed rules.
+func Upstream(id string) []string {
+	return Resolve(id, Input{Probe: LoadProbe(id)}).Upstream
 }
 
 func same(a, b []string) bool {

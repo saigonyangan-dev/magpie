@@ -122,6 +122,22 @@ func TestProbeSnapshotCoversAll43(t *testing.T) {
 	}
 }
 
+func TestProbeUpstreamReplacesTheRule(t *testing.T) {
+	got := Resolve("gemini-4-argon", Input{Probe: &Fact{Upstream: []string{"responses"}}})
+	if strings.Join(got.Upstream, ",") != "responses" {
+		t.Fatalf("upstream %v", got.Upstream)
+	}
+}
+
+func TestNormalizeStripsRelaySuffixes(t *testing.T) {
+	if got := Normalize("x6-relay/google/gemini-4-argon-default"); got != "gemini-4-argon" {
+		t.Fatalf("%s", got)
+	}
+	if got := Normalize("xai/grok-4.6-discount"); got != "grok-4.6" {
+		t.Fatalf("%s", got)
+	}
+}
+
 func TestNearestEffort(t *testing.T) {
 	if got := Nearest("medium", []string{"low", "high", "max"}); got != "high" {
 		t.Fatalf("medium -> %s", got)

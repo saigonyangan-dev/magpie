@@ -7056,6 +7056,12 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 	if relay && from != provider.Anthropic && p.OnMessages(model) && slices.Contains(s.usable(p, model), provider.Anthropic) {
 		relay = false
 	}
+	// the model's own upstream, when the agent spoke a different one:
+	// a chat client is translated onto Responses for a model the relay
+	// only answers there
+	if relay && preferredElsewhere(model, from) {
+		relay = false
+	}
 	// a web search offered is done by the provider, or by magpie for it,
 	// which a relayed request can't. The request is translated on the
 	// client's own API all the same, not on Chat: Codex offers web_search
@@ -7240,7 +7246,17 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 // from at p, which usable puts first: Responses for an OpenAI model on
 // OpenAI's API, Messages for a Claude model where it is served.
 func firstElsewhere(p provider.Provider, model string, from provider.Protocol) bool {
+	if pref := upstreamOrder(model); len(pref) > 0 && pref[0] != from {
+		return true
+	}
 	return p.ResponsesFirst(model) && from != provider.Responses || p.MessagesFirst(model) && from != provider.Anthropic
+}
+
+// preferredElsewhere is whether the signed rules ask model on an API
+// other than the one the agent spoke.
+func preferredElsewhere(model string, from provider.Protocol) bool {
+	pref := upstreamOrder(model)
+	return len(pref) > 0 && pref[0] != from
 }
 
 // autoPicks is whether c is Copilot's Auto, which picks the model itself.
@@ -7333,6 +7349,9 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	body = fitListedParams(model, body, params)
 	levels, known := listedEfforts(p, model)
 	body = applyListedEffort(body, params, levels, known)
+	if why := skipPair(pairAgent(ctx), model); why != "" {
+		return skippedPair(why), nil
+	}
 	body = adaptPair(pairAgent(ctx), model, string(to), body)
 	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
 		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
@@ -9834,6 +9853,22 @@ func (s *Server) usable(p provider.Provider, model string) []provider.Protocol {
 		// client's request as it was sent, and are no default
 		own := apis[0]
 		sort.SliceStable(out, func(i, j int) bool { return out[i] == own && out[j] != own })
+	}
+	if pref := upstreamOrder(model); len(pref) > 0 {
+		speaks := p.Speaks()
+		var next []provider.Protocol
+		for _, proto := range pref {
+			if !s.fits(p.ID, model, proto) || !s.fits(p.ID, apiRefused, proto) {
+				continue
+			}
+			if !slices.Contains(speaks, proto) {
+				continue
+			}
+			next = append(next, proto)
+		}
+		if len(next) > 0 {
+			return next
+		}
 	}
 	return out
 }

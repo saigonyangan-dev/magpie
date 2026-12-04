@@ -37,9 +37,12 @@ Built on magpie (MIT), © yetone.
 EOF
 cp rules/relay-rules.json rules/relay-rules.json.sig dist/relay/
 node build/check-relay-visible.mjs dist/relay/RelayLauncher.exe
-# Official Evergreen Standalone x64 installer (offline). About 280 MB.
-# The bootstrapper is ~2 MB but downloads the runtime from Microsoft, which
-# fails offline and often in mainland China. The setup embeds this file.
+# The published setup is the slim installer. It downloads the Evergreen
+# bootstrapper when WebView2 is missing. RELAY_OFFLINE=1 also builds
+# Setup-Offline.exe, which embeds the standalone runtime. That file is
+# not part of the release.
+makensis -DROOT="$(pwd)" build/windows/relay-launcher.nsi
+if [ "${RELAY_OFFLINE:-}" = 1 ]; then
 WV2=dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
 if [ ! -s "$WV2" ]; then
   curl -fsSL -o "$WV2" -L "https://go.microsoft.com/fwlink/p/?LinkId=2124701"
@@ -52,20 +55,17 @@ if p.read_bytes()[:2] != b"MZ" or size < 50_000_000:
     raise SystemExit(f"WebView2 offline installer is not usable ({size} bytes)")
 print(f"WebView2 offline installer bytes {size}")
 PY
-makensis -DROOT="$(pwd)" build/windows/relay-launcher.nsi
 makensis -DROOT="$(pwd)" -DOFFLINE build/windows/relay-launcher.nsi
 python3 - << 'PY'
 import struct, zlib
 from pathlib import Path
 setup_path = Path("dist/RelayLauncher-Setup-Offline.exe")
-slim_path = Path("dist/RelayLauncher-Setup.exe")
 wv = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
 setup = setup_path.read_bytes()
 sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
 at = setup.find(sig)
 if at < 0 or at + 28 > len(setup):
     raise SystemExit("setup has no NSIS header")
-# length_of_header sits 24 bytes after DEADBEEF; the high bit means compressed.
 hdr_len = struct.unpack_from("<I", setup, at + 24)[0]
 compressed = hdr_len & 0x80000000
 hdr_len &= 0x7FFFFFFF
@@ -86,8 +86,12 @@ for s in need:
 if setup_path.stat().st_size < wv.stat().st_size + 20_000_000:
     raise SystemExit("setup is not large enough to contain the offline installer")
 print("offline setup bytes", setup_path.stat().st_size)
-print("webview installer bytes", wv.stat().st_size)
-print("NSIS header contains the WebView2 installer name, registry keys, and /silent /install")
+PY
+fi
+python3 - << 'PY'
+import struct, zlib
+from pathlib import Path
+slim_path = Path("dist/RelayLauncher-Setup.exe")
 slim = slim_path.read_bytes()
 if slim_path.stat().st_size > 80_000_000:
     raise SystemExit("slim setup is too large to be without the offline runtime")
@@ -106,5 +110,4 @@ PY
 rm -f dist/RelayLauncher-windows-amd64.zip
 ( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt relay-rules.json relay-rules.json.sig )
 echo "dist/RelayLauncher-Setup.exe"
-echo "dist/RelayLauncher-Setup-Offline.exe"
 echo "dist/RelayLauncher-windows-amd64.zip"

@@ -14,7 +14,10 @@ per agent (the API it speaks, where effort is written, the config
 file), and pair overrides. `caps.PlanFor` is the config for one pair.
 `caps.Adapt`, called from the gateway's `forward`, rewrites the
 upstream body on the way out, so a document installed while the
-process is running applies to the next request. The launcher fetches the signed rules in this order. First,
+process is running applies to the next request. Each model rule
+may name `upstream_protocol`, an ordered list. The gateway asks
+the relay on the first protocol it still serves, and translates
+the agent's own API onto that one. A live probe replaces the list. The launcher fetches the signed rules in this order. First,
 `endpoints.json`'s primary URL, which is the GitHub raw file on the
 branch that publishes them
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`
@@ -27,7 +30,10 @@ under the settings directory as `relay-rules.json` and
 `relay-rules.json.sig`. A failed fetch or a bad signature leaves
 that cache, and the copy embedded in the binary when there is no
 cache. A model whose override skips it for every agent
-(`caps.Hidden`) is left out of the model list. The window's Refresh rules button
+(`caps.Hidden`) is left out of the model list. A skip for one
+agent is not forwarded: `forward` answers 404 and does not call
+the relay. An override that strips images drops them before the
+request is sent. The window's Refresh rules button
 is `POST /api/relay/rules`. The gateway also fetches at startup and
 once an hour (`keepRules`).
 

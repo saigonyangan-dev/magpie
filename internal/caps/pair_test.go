@@ -67,6 +67,24 @@ func TestStarSkipHidesTheModelFromEveryAgent(t *testing.T) {
 	}
 }
 
+func TestArgonStaysListedForEveryAgent(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	if Hidden("google/gemini-4-argon-default") {
+		t.Fatal("gemini-4-argon was hidden")
+	}
+	if strings.Join(Upstream("google/gemini-4-argon-default"), ",") == "" {
+		t.Fatal("gemini-4-argon has no upstream protocol")
+	}
+	fact := Resolve("google/gemini-4-argon-default", Input{})
+	for _, id := range []string{"claude", "claude-desktop", "codex", "gemini", "opencode"} {
+		if PlanFor(id, "google/gemini-4-argon-default", fact).Skip {
+			t.Fatalf("%s skips gemini-4-argon", id)
+		}
+	}
+}
+
 func TestOverrideSkipsAPairWithoutDroppingTheRest(t *testing.T) {
 	pub, priv, err := ed25519.GenerateKey(nil)
 	if err != nil {
