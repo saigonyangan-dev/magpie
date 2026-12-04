@@ -407,7 +407,7 @@ var t3EffortLabels = map[string]string{"low": "Low", "medium": "Medium", "high":
 func t3Capabilities(id string, efforts []string) map[string]any {
 	var descriptors []map[string]any
 	var options []map[string]any
-	for _, l := range claudeEffortsFor(id) {
+	for _, l := range claudeEfforts {
 		if contains(efforts, l) {
 			options = append(options, map[string]any{"id": l, "label": t3EffortLabels[l]})
 		}

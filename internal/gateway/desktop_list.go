@@ -289,6 +289,9 @@ func desktopTierAlias(e provider.Entry, t string) string {
 	if strings.HasPrefix(id, desktopEffortAlias) {
 		return desktopEffortAlias + n
 	}
+	if strings.HasPrefix(id, "x6-") {
+		return id + "-" + n
+	}
 	return desktopAlias + n
 }
 

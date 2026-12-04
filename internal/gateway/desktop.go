@@ -132,7 +132,7 @@ func aliasNumber(id string) string {
 	return fmt.Sprintf("%010d", h.Sum64()%1e10)
 }
 
-func aliasFor(id string) string { return desktopAlias + aliasNumber(id) }
+func aliasFor(id string) string { return shownAlias(id, false) }
 
 // claudeModel is the Claude model an entry is, lowercased and without a
 // date or a vendor's "anthropic/" in front, or "" when it is none. A version
@@ -163,10 +163,10 @@ func claudeModel(e provider.Entry) string {
 // the group's own name.
 func claudeLooking(e provider.Entry) string {
 	if len(e.Efforts) > 0 {
-		if m := claudeModel(e); m != "" && e.Group == "" {
+		if m := claudeModel(e); m != "" && e.Group == "" && claudeShapedAlias() {
 			return "magpie-" + aliasNumber(e.ID) + desktopClaudeInfix + m
 		}
-		return desktopEffortAlias + aliasNumber(e.ID)
+		return shownAlias(e.ID, true)
 	}
 	if desktopAccepts(e.ID) && !strings.HasPrefix(e.ID, desktopAlias) {
 		// its Code tab hands it to Claude Code, which reads a dotted
@@ -521,6 +521,9 @@ func desktopNames(agent string, entries []provider.Entry) []string {
 // or without Claude Code's "[1m]"; or Claude Science's,
 // claude-magpie-<number>.
 func aliased(id string) (string, bool) {
+	if real, ok := relayAliasLookup(id); ok {
+		return real, true
+	}
 	number := aliasDigits(id)
 	if len(number) != 10 {
 		return "", false

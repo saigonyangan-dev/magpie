@@ -3,7 +3,10 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"slices"
 	"strings"
+
+	"github.com/tidwall/gjson"
 
 	"github.com/yetone/magpie/internal/provider"
 )
@@ -124,4 +127,46 @@ func rewriteRole(v any) bool {
 		}
 	}
 	return changed
+}
+
+// listedEfforts is the vendor list's reasoning levels for p's model, and
+// whether the list named them (including naming none).
+func listedEfforts(p provider.Provider, model string) (levels []string, known bool) {
+	for _, e := range provider.Served() {
+		if e.Provider != nil && e.Provider.ID == p.ID && (e.Model == model || e.ID == model) {
+			return e.Efforts, e.EffortsKnown
+		}
+	}
+	return nil, false
+}
+
+// applyListedEffort copies an effort the client asked (output_config.effort,
+// or reasoning_effort already) onto reasoning_effort when the model's list
+// names that field, fitted to the levels the list gave (reasoning_efforts).
+// A list that named no levels leaves the asked level. A list that named
+// none drops the field. A model whose list doesn't name reasoning_effort
+// is left as it was.
+func applyListedEffort(body []byte, params, levels []string, known bool) []byte {
+	if !slices.Contains(params, "reasoning_effort") || !json.Valid(body) {
+		return body
+	}
+	level := strings.ToLower(strings.TrimSpace(gjson.GetBytes(body, "output_config.effort").String()))
+	if level == "" {
+		level = strings.ToLower(strings.TrimSpace(gjson.GetBytes(body, "reasoning_effort").String()))
+	}
+	if level == "none" || level == "off" {
+		level = ""
+	}
+	if known {
+		if len(levels) == 0 || level == "" {
+			return withoutFields(body, "reasoning_effort")
+		}
+		level = fitEffort(level, levels)
+		if level == "" {
+			return withoutFields(body, "reasoning_effort")
+		}
+	} else if level == "" {
+		return body
+	}
+	return withFields(body, map[string]any{"reasoning_effort": level})
 }

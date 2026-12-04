@@ -7304,7 +7304,10 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	}
 	// the reply limit a vendor turned a larger one away over (maxoutput.go)
 	body = s.withinOutputCap(p, to, model, path, body)
-	body = fitListedParams(model, body, listedParams(p, model))
+	params := listedParams(p, model)
+	body = fitListedParams(model, body, params)
+	levels, known := listedEfforts(p, model)
+	body = applyListedEffort(body, params, levels, known)
 	res, err = s.forwardOnce(ctx, p, to, path, body, in)
 	if err != nil {
 		// a Remote magpie whose computer came back at another address
