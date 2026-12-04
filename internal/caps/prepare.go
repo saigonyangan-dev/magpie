@@ -206,6 +206,12 @@ func normalizeGemini(m map[string]any) bool {
 // empty text blocks. An assistant turn and a tool result are left,
 // including an empty one a tool call needs beside it.
 func fillBlank(msg map[string]any, blocks bool) bool {
+	// A Responses item that is not a message (a function call, its
+	// output, reasoning) has no content field. Putting one on it is
+	// an unknown parameter and the whole request is refused.
+	if kind := str(msg["type"]); kind != "" && kind != "message" {
+		return false
+	}
 	role := str(msg["role"])
 	if role == "" {
 		role = "user"

@@ -44,6 +44,23 @@ func TestStreamingChatAsksForUsage(t *testing.T) {
 	}
 }
 
+func TestToolOutputIsNotGivenAContentField(t *testing.T) {
+	in := []byte(`{"model":"m","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"go"}]},{"type":"function_call","call_id":"c1","name":"read","arguments":"{}"},{"type":"function_call_output","call_id":"c1","output":"line"}]}`)
+	out := string(Prepare("responses", in))
+	if strings.Contains(out, `"type":"function_call_output"`) && strings.Contains(out, `"content"`) {
+		// content is allowed on the user message only
+		if strings.Count(out, `"content"`) != 1 {
+			t.Fatalf("a tool item gained content: %s", out)
+		}
+	}
+	if !strings.Contains(out, `"output":"line"`) {
+		t.Fatalf("tool output was dropped: %s", out)
+	}
+	if out != string(in) {
+		t.Fatalf("tool exchange was rewritten: %s", out)
+	}
+}
+
 func TestRealTextIsLeftAlone(t *testing.T) {
 	in := []byte(`{"model":"m","messages":[{"role":"user","content":"hi"}]}`)
 	if string(Prepare("chat", in)) != string(in) {
