@@ -6,10 +6,14 @@ package main
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -157,8 +161,8 @@ func runCheck(client *http.Client, base, key, model, check string) result {
 	case "vision":
 		b := chat(id, "", "", nil)
 		b["messages"] = []any{map[string]any{"role": "user", "content": []any{
-			map[string]any{"type": "text", "text": "What color is this pixel? One word."},
-			map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + pixel}},
+			map[string]any{"type": "text", "text": "What color is this square? One word."},
+			map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + pixelPNG()}},
 		}}}
 		return ask(client, base, key, model, check, b)
 	case "tools":
@@ -199,7 +203,7 @@ func runCheck(client *http.Client, base, key, model, check string) result {
 			map[string]any{"role": "assistant", "content": "", "tool_calls": []any{map[string]any{"id": "c1", "type": "function", "function": map[string]any{"name": "look", "arguments": "{}"}}}},
 			map[string]any{"role": "tool", "tool_call_id": "c1", "content": []any{
 				map[string]any{"type": "text", "text": "pixel"},
-				map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + pixel}},
+				map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + pixelPNG()}},
 			}},
 		}
 		return ask(client, base, key, model, check, b)
@@ -347,9 +351,72 @@ func withTools(b map[string]any, two bool) map[string]any {
 	return b
 }
 
-const pixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+// pixel is a 64×64 solid red PNG. A 1×1 pixel is under the minimum
+// Grok (8px and 512px total) and Qwen (10px) publish, so it is refused
+// even by a model that sees.
+func pixelPNG() string {
+	const w, h = 64, 64
+	raw := make([]byte, h*(1+w*3))
+	for y := 0; y < h; y++ {
+		i := y * (1 + w*3)
+		raw[i] = 0
+		for x := 0; x < w; x++ {
+			j := i + 1 + x*3
+			raw[j], raw[j+1], raw[j+2] = 220, 30, 30
+		}
+	}
+	var buf bytes.Buffer
+	buf.Write([]byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'})
+	writeChunk := func(kind string, data []byte) {
+		var b bytes.Buffer
+		binary.Write(&b, binary.BigEndian, uint32(len(data)))
+		b.WriteString(kind)
+		b.Write(data)
+		sum := crc32.ChecksumIEEE(append([]byte(kind), data...))
+		binary.Write(&b, binary.BigEndian, sum)
+		buf.Write(b.Bytes())
+	}
+	ihdr := make([]byte, 13)
+	binary.BigEndian.PutUint32(ihdr[0:4], w)
+	binary.BigEndian.PutUint32(ihdr[4:8], h)
+	ihdr[8], ihdr[9] = 8, 2
+	writeChunk("IHDR", ihdr)
+	writeChunk("IDAT", mustZlib(raw))
+	writeChunk("IEND", nil)
+	return base64.StdEncoding.EncodeToString(buf.Bytes())
+}
+
+func mustZlib(raw []byte) []byte {
+	var b bytes.Buffer
+	w := zlib.NewWriter(&b)
+	_, _ = w.Write(raw)
+	_ = w.Close()
+	return b.Bytes()
+}
 
 func ask(client *http.Client, base, key, model, check string, body map[string]any) result {
+	var res result
+	for attempt := 0; attempt < 3; attempt++ {
+		res = askOnce(client, base, key, model, check, body)
+		if res.OK || !retryable(res) {
+			return res
+		}
+		time.Sleep(time.Duration(attempt+1) * time.Second)
+	}
+	return res
+}
+
+// retryable is a flake the same check is asked again for: a timeout, a
+// 429 or 5xx, or a 400 the relay worded as busy.
+func retryable(res result) bool {
+	if res.Status == 429 || res.Status >= 500 || res.Status == 0 {
+		return true
+	}
+	blob := strings.ToLower(res.Why + " " + res.Note)
+	return strings.Contains(blob, "暂时不可用") || strings.Contains(blob, "request failed") || strings.Contains(blob, "busy")
+}
+
+func askOnce(client *http.Client, base, key, model, check string, body map[string]any) result {
 	res := result{Model: model, Check: check}
 	req, err := http.NewRequest(http.MethodPost, base+"/v1/chat/completions", bytes.NewReader(mustJSON(body)))
 	if err != nil {
