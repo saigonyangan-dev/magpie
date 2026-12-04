@@ -2741,9 +2741,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "chat",
-        "anthropic"
-      ]
+        "anthropic",
+        "chat"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-opus\\-4\\-5(?:-discount|-default)?$",
@@ -2774,9 +2775,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "chat",
-        "responses"
-      ]
+        "anthropic",
+        "chat"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-opus\\-4\\-8(?:-discount|-default)?$",
@@ -2785,9 +2787,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
-      ]
+        "anthropic",
+        "responses"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-opus\\-5\\-5(?:-discount|-default)?$",
@@ -2796,9 +2799,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "chat",
-        "responses"
-      ]
+        "anthropic",
+        "chat"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-opus\\-5(?:-discount|-default)?$",
@@ -2807,9 +2811,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "chat",
-        "responses"
-      ]
+        "anthropic",
+        "chat"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-sonnet\\-5\\-5(?:-discount|-default)?$",
@@ -2818,9 +2823,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "chat"
-      ]
+        "anthropic",
+        "responses"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^claude\\-sonnet\\-5(?:-discount|-default)?$",
@@ -2829,9 +2835,10 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "chat",
-        "anthropic"
-      ]
+        "anthropic",
+        "chat"
+      ],
+      "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
       "match": "^deepseek\\-flash(?:-discount|-default)?$",

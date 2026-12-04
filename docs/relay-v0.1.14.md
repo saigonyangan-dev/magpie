@@ -1,14 +1,15 @@
 # Relay Launcher 0.1.14
 
-Signed rules revision `2026-12-04.5`. The launcher fetches them from GitHub first
+Signed rules revision `2026-12-04.7`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
 then `https://x6.ai/relay/rules.json` if that mirror is still set, then the last
 file that verified, then the copy in the binary.
 
 Each model has `upstream_protocol`: the winner and a fallback from a live probe
-of streaming text, tools, and an image at each effort the relay lists, on chat,
-Responses, and Anthropic. The gateway translates the agent's own API onto that
-protocol. No model is hidden because one protocol failed.
+of streaming text, tools, and an image, on chat, Responses, and Anthropic.
+Claude models are asked on Messages. `gemini-4-argon` is asked on Responses.
+The gateway translates the agent's own API onto that protocol. No model is
+hidden because one protocol failed.
 
 Publish a new revision with the private key kept outside the repo:
 
@@ -31,15 +32,15 @@ installer; that file is not published.
 | `anthropic/claude-fable-5-1-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
 | `anthropic/claude-fable-5-2-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | anthropic,responses |
 | `anthropic/claude-fable-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
-| `anthropic/claude-haiku-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | chat,anthropic |
+| `anthropic/claude-haiku-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
 | `anthropic/claude-opus-4-5-discount` | low 502, high 502 | 502 | 502 | low,medium,high | — | — | — | low,medium,high default high | anthropic,responses |
 | `anthropic/claude-opus-4-6-discount` | low 502, high 502 | 502 | 502 | low,medium,high,max | — | — | — | low,medium,high,max default max | anthropic,responses |
-| `anthropic/claude-opus-4-7-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | chat,responses |
-| `anthropic/claude-opus-4-8-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | responses,anthropic |
-| `anthropic/claude-opus-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | chat,responses |
-| `anthropic/claude-opus-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | chat,responses |
-| `anthropic/claude-sonnet-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | responses,chat |
-| `anthropic/claude-sonnet-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | chat,anthropic |
+| `anthropic/claude-opus-4-7-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
+| `anthropic/claude-opus-4-8-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | anthropic,responses |
+| `anthropic/claude-opus-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
+| `anthropic/claude-opus-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
+| `anthropic/claude-sonnet-5-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | — | — | — | low,medium,high,xhigh,max default max | anthropic,responses |
+| `anthropic/claude-sonnet-5-discount` | low 200, high 200 | 200 | 200 | low,medium,high,xhigh,max | low,medium,high,xhigh,max; vision true | — | — | low,medium,high,xhigh,max default max | anthropic,chat |
 | `deepseek/deepseek-flash-discount` | low 200, high 200 | 200 | 200 | low,high,max | low,high,max; vision true | — | — | low,high,max default max | anthropic,chat |
 | `deepseek/deepseek-v4-pro-discount` | low 200, high 200 | 200 | 200 | low,high,max | high,max; vision false | — | — | high,max default max (1 conflicts) | responses,anthropic |
 | `google/gemini-4-argon-default` | low 200, high 200 | err | 200 | low,medium,high | — | — | — | low,medium,high default high | responses,chat |

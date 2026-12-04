@@ -17,7 +17,9 @@ upstream body on the way out, so a document installed while the
 process is running applies to the next request. Each model rule
 may name `upstream_protocol`, an ordered list. The gateway asks
 the relay on the first protocol it still serves, and translates
-the agent's own API onto that one. A live probe replaces the list. The launcher fetches the signed rules in this order. First,
+the agent's own API onto that one. A live probe replaces the list.
+A Claude model whose probe answered on Messages is asked there
+first. `gemini-4-argon` is asked on Responses first. The launcher fetches the signed rules in this order. First,
 `endpoints.json`'s primary URL, which is the GitHub raw file on the
 branch that publishes them
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`

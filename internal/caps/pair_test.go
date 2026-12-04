@@ -2,6 +2,8 @@ package caps
 
 import (
 	"crypto/ed25519"
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -64,6 +66,39 @@ func TestStarSkipHidesTheModelFromEveryAgent(t *testing.T) {
 	}
 	if !PlanFor("codex", "hy3", Resolve("hy3", Input{})).Skip {
 		t.Fatal("star skip did not apply to codex")
+	}
+}
+
+func TestClaudeModelsAreAskedOnMessages(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile("probe.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Models map[string]json.RawMessage `json:"models"`
+	}
+	if json.Unmarshal(b, &doc) != nil || len(doc.Models) != 43 {
+		t.Fatalf("probe models %d", len(doc.Models))
+	}
+	var claude int
+	for id := range doc.Models {
+		if !strings.Contains(Normalize(id), "claude") {
+			continue
+		}
+		claude++
+		got := Upstream(id)
+		if len(got) == 0 || got[0] != "anthropic" {
+			t.Fatalf("%s upstream %v", id, got)
+		}
+	}
+	if claude == 0 {
+		t.Fatal("no claude models in the probe")
+	}
+	if got := Upstream("google/gemini-4-argon-default"); len(got) == 0 || got[0] != "responses" {
+		t.Fatalf("argon upstream %v", got)
 	}
 }
 
