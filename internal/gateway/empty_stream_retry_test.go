@@ -1,8 +1,12 @@
 package gateway
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yetone/magpie/internal/provider"
 )
@@ -37,6 +41,42 @@ func TestCommentOnlyBodyIsAskedAgain(t *testing.T) {
 	code, body := postAs(t, New(), "", `{"model":"a/m","messages":[{"role":"user","content":"hi"}]}`)
 	if code != 200 || !strings.Contains(body, "hello") || up.n != 2 {
 		t.Fatalf("%d asked %d\n%s", code, up.n, body)
+	}
+}
+
+// A stream that stays open and sends only comments is asked again once
+// the hold runs out, and the second stream's text is the reply.
+func TestCommentOnlyHeldTooLongIsAskedAgain(t *testing.T) {
+	fresh(t)
+	old, watch := holdLongest, watchEvery
+	holdLongest, watchEvery = 40*time.Millisecond, 10*time.Millisecond
+	t.Cleanup(func() { holdLongest, watchEvery = old, watch })
+	var n int
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n++
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.WriteHeader(http.StatusOK)
+		if n == 1 {
+			io.WriteString(w, ": keepalive\n")
+			if f, ok := w.(http.Flusher); ok {
+				f.Flush()
+			}
+			time.Sleep(300 * time.Millisecond)
+			return
+		}
+		io.WriteString(w, sse(
+			`data: {"choices":[{"index":0,"delta":{"content":"ok"}}]}`,
+			`data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}`,
+			`data: [DONE]`,
+		))
+	}))
+	t.Cleanup(up.Close)
+	if err := provider.Save(provider.Provider{ID: "a", Name: "A", Key: "k", Chat: up.URL + "/v1", Models: []string{"m"}}); err != nil {
+		t.Fatal(err)
+	}
+	code, body := postAs(t, New(), "", `{"model":"a/m","stream":true,"messages":[{"role":"user","content":"hi"}]}`)
+	if code != 200 || !strings.Contains(body, "ok") || n < 2 {
+		t.Fatalf("%d asked %d\n%s", code, n, body)
 	}
 }
 
