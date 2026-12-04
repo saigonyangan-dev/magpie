@@ -180,7 +180,13 @@ func openCodePluginFor(block any) string {
 		"baseURL": o["baseURL"], "apiKey": o["apiKey"], "api": api,
 		"v1": openCodeModelList(block), "v2": openCodeModelList(openCodeNative(block)),
 	})
-	return strings.Replace(openCodePluginSource, "__MAGPIE__", string(data), 1)
+	s := strings.Replace(openCodePluginSource, "__MAGPIE__", string(data), 1)
+	// ID is the provider this build writes. A relay build names it
+	// relay-launcher; the stock build names it magpie. OpenCode looks
+	// the models up under that key, and a plugin still saying "magpie"
+	// leaves the relay's provider empty, so opencode run reports
+	// UnknownError for a model it never found.
+	return strings.Replace(s, "__ID__", strconv.Quote(magpieID), 1)
 }
 
 // pluginSynced brings magpie's plugin beside the file to what the file

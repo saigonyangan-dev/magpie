@@ -6,7 +6,7 @@
 // user's: its fields win over magpie's, and one magpie doesn't list stays.
 // With magpie not answering, the list magpie had when it wrote this file.
 const M = __MAGPIE__
-const ID = "magpie"
+const ID = __ID__
 
 const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 

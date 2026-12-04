@@ -325,6 +325,49 @@ func dropImages(proto string, m map[string]any) {
 				msg["content"] = keep
 			}
 		}
+	case "responses":
+		// A Responses body carries the picture as input_image. The same
+		// models that refuse an image on chat refuse it here, and a
+		// fallback onto Responses must not send the picture the rule
+		// already dropped.
+		items, _ := m["input"].([]any)
+		if items == nil {
+			break
+		}
+		var next []any
+		for _, raw := range items {
+			item, _ := raw.(map[string]any)
+			if item == nil {
+				next = append(next, raw)
+				continue
+			}
+			if str(item["type"]) == "input_image" || str(item["type"]) == "image_url" {
+				continue
+			}
+			parts, ok := item["content"].([]any)
+			if ok {
+				var keep []any
+				for _, p := range parts {
+					part, _ := p.(map[string]any)
+					if part == nil {
+						keep = append(keep, p)
+						continue
+					}
+					t := str(part["type"])
+					if t == "input_image" || t == "image" || t == "image_url" {
+						continue
+					}
+					keep = append(keep, p)
+				}
+				if len(keep) == 0 {
+					item["content"] = " "
+				} else {
+					item["content"] = keep
+				}
+			}
+			next = append(next, item)
+		}
+		m["input"] = next
 	case "gemini":
 		contents, _ := m["contents"].([]any)
 		for _, raw := range contents {
