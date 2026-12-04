@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "agent": "*",
+    "model": "grok-4.5",
+    "stripImages": true,
+    "note": "Image input is refused on chat, Responses, and Anthropic. The model stays listed."
+  },
+  {
+    "agent": "*",
+    "model": "grok-4.6",
+    "stripImages": true,
+    "note": "Image input is refused on chat, Responses, and Anthropic. The model stays listed."
+  },
+  {
+    "agent": "*",
+    "model": "grok-4.7",
+    "stripImages": true,
+    "note": "Image input is refused on chat, Responses, and Anthropic. The model stays listed."
+  },
+  {
+    "agent": "*",
+    "model": "qwen3.8-flash",
+    "stripImages": true,
+    "note": "Image input fails on chat, Responses, and Anthropic. The model stays listed."
+  },
+  {
+    "agent": "*",
+    "model": "qwen3.8-max",
+    "stripImages": true,
+    "note": "Image input fails on chat, Responses, and Anthropic. The model stays listed."
+  }
+]
