@@ -2936,8 +2936,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {
@@ -2947,8 +2947,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {
@@ -3013,8 +3013,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {

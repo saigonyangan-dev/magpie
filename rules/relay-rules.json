@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-04.10",
+  "revision": "2026-12-04.11",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -2931,8 +2931,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {
@@ -2942,8 +2942,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {
@@ -3008,8 +3008,8 @@
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ]
     },
     {

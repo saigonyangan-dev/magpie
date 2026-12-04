@@ -102,6 +102,25 @@ func TestClaudeModelsAreAskedOnMessages(t *testing.T) {
 	}
 }
 
+func TestResponsesToolRefusalMovesGPTToMessages(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	// A live probe on 2026-12-04: Responses answered a tool call with an
+	// error object for these three, and Messages answered text, tools,
+	// and an image. Chat is the fallback that also accepted tools.
+	for _, id := range []string{
+		"openai/gpt-5.6-sol-discount",
+		"openai/gpt-5.6-terra-discount",
+		"openai/gpt-6.2-sol-discount",
+	} {
+		got := Upstream(id)
+		if len(got) < 2 || got[0] != "anthropic" || got[1] != "chat" {
+			t.Fatalf("%s upstream %v", id, got)
+		}
+	}
+}
+
 func TestGrokImageIsKept(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)

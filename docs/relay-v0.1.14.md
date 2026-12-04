@@ -1,6 +1,6 @@
 # Relay Launcher 0.1.14
 
-Signed rules revision `2026-12-04.10`. The launcher fetches them from GitHub first
+Signed rules revision `2026-12-04.11`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
 then `https://x6.ai/relay/rules.json` if that mirror is still set, then the last
 file that verified, then the copy in the binary.
@@ -8,6 +8,15 @@ file that verified, then the copy in the binary.
 Each model has `upstream_protocol`: the winner and a fallback from a live probe
 of streaming text, tools, and an image, on chat, Responses, and Anthropic.
 Claude models are asked on Messages. `gemini-4-argon` is asked on Responses.
+`gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-6.2-sol` are asked on Messages:
+Responses returned an error object for a tool call, and Messages answered
+text, tools, and an image. Chat is their fallback. A direct probe of the
+other models found every protocol that answered did so for text, tools,
+and an image, so their order is unchanged. Twelve models answered 502 on
+chat, Responses, and Messages together (Opus 4.5, Opus 4.6, MiniMax M3.1
+Flash, Qwen 3.7 Max, Qwen 3.8 Flash, Qwen 3.8 Max, Hy3, Hy4, and the four
+MiMo ids). That is x6 being down for them, not a protocol miss, and they
+stay listed on the order they already had.
 The gateway translates the agent's own API onto that protocol. No model is
 hidden because one protocol failed.
 
