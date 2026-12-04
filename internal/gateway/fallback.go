@@ -3463,12 +3463,14 @@ func (h *holdWriter) see(b []byte) {
 	h.tail = append(h.tail[:0], buf[max(len(buf)-32, 0):]...)
 }
 
-// holdLongest is the longest a stream is held waiting for its first
-// content, and holdMost the most of it.
-const (
-	holdLongest = 15 * time.Second
-	holdMost    = 1 << 20
-)
+// holdMost is the most of a stream that is held waiting for its first
+// content.
+const holdMost = 1 << 20
+
+// holdLongest is how long a stream is held waiting for its first content.
+// A test shortens it. A stream of only comments is asked again at this
+// point instead of being let through.
+var holdLongest = 15 * time.Second
 
 // holdBuffered is how long a stream is held once the ChatGPT backend has
 // said it holds the reply back for extra safety checks (response.metadata,
@@ -3691,6 +3693,17 @@ func (h *holdWriter) scan() {
 		longest = max(longest, h.firstWait+time.Second)
 	}
 	if h.held.Len() > holdMost || time.Since(h.since) > longest {
+		// Comments and nothing else, held until the stream would be
+		// let through: the upstream is still open and has said no
+		// reply. Asked again once, rather than handed to the agent as
+		// a 200 of ": keepalive" until the client's own timeout.
+		if !h.spoke && !h.thinking && len(bytes.TrimSpace(h.held.Bytes())) > 0 && streamSaidNothing(h.held.Bytes()) {
+			h.failure, h.failMsg = http.StatusBadGateway, emptyReply
+			if h.stop != nil {
+				h.stop()
+			}
+			return
+		}
 		h.flow()
 		return
 	}

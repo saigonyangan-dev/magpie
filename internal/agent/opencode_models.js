@@ -9,7 +9,7 @@ const M = __MAGPIE__
 // This build's provider id. Upstream magpie writes "magpie"; the relay
 // launcher writes "relay-launcher", and looking up the other name leaves
 // the provider with no models (OpenCode then says the model was not found).
-const ID = typeof M.id === "string" && M.id !== "" ? M.id : "magpie"
+const ID = __ID__
 
 const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 

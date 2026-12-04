@@ -102,6 +102,20 @@ func TestClaudeModelsAreAskedOnMessages(t *testing.T) {
 	}
 }
 
+func TestGrokImageIsDroppedOnResponsesToo(t *testing.T) {
+	if err := installBundled(); err != nil {
+		t.Fatal(err)
+	}
+	in := []byte(`{"model":"grok-4.7","input":[{"role":"user","content":[{"type":"input_text","text":"color"},{"type":"input_image","image_url":"data:image/png;base64,aaaa"}]}]}`)
+	out := Rewrite("*", "x6-relay/xai/grok-4.7-discount", "responses", in, Resolve("grok-4.7", Input{}))
+	if strings.Contains(string(out), "input_image") || strings.Contains(string(out), "aaaa") {
+		t.Fatalf("image still in the body: %s", out)
+	}
+	if !strings.Contains(string(out), "color") {
+		t.Fatalf("text was dropped: %s", out)
+	}
+}
+
 func TestArgonStaysListedForEveryAgent(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)

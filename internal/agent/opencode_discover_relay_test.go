@@ -12,7 +12,7 @@ func TestRelayOpenCodePluginNamesItsProvider(t *testing.T) {
 	if !strings.Contains(src, `"id":"relay-launcher"`) {
 		t.Fatal("plugin payload has no relay provider id")
 	}
-	if !strings.Contains(src, `M.id`) {
-		t.Fatal("plugin does not read the provider id from its payload")
+	if !strings.Contains(src, `const ID = "relay-launcher"`) || strings.Contains(src, "__ID__") {
+		t.Fatal("plugin does not name the relay provider")
 	}
 }

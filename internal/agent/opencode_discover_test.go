@@ -5,11 +5,23 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/yetone/magpie/internal/edit"
 )
+
+func TestOpenCodePluginNamesThisBuildsProvider(t *testing.T) {
+	src := openCodePluginFor(map[string]any{
+		"npm":     "@ai-sdk/openai-compatible",
+		"options": map[string]any{"baseURL": "http://127.0.0.1:9/v1", "apiKey": "k"},
+	})
+	want := "const ID = " + strconv.Quote(magpieID)
+	if !strings.Contains(src, want) || strings.Contains(src, "__ID__") {
+		t.Fatalf("plugin id line, want %s", want)
+	}
+}
 
 func TestOpenCodeDiscoversFrom(t *testing.T) {
 	for v, want := range map[string]bool{
@@ -75,8 +87,11 @@ func TestOpenCodeFindsMagpiesModels(t *testing.T) {
 					t.Fatalf("the plugin has no %s:\n%s", w, p)
 				}
 			}
-			if strings.Contains(p, "__MAGPIE__") {
+			if strings.Contains(p, "__MAGPIE__") || strings.Contains(p, "__ID__") {
 				t.Fatal("the plugin's list was never filled in")
+			}
+			if !strings.Contains(p, "const ID = "+strconv.Quote(magpieID)) {
+				t.Fatalf("plugin provider id is not %s", magpieID)
 			}
 			if off := oc.Check(); off != "" {
 				t.Fatalf("Check: %s", off)
