@@ -194,7 +194,7 @@ func Live(provider string) (models []Model, fetched time.Time, ok bool) {
 	if err != nil {
 		return nil, time.Time{}, false
 	}
-	ms := Chat(f.Models)
+	ms := dropHidden(Chat(f.Models))
 	if len(ms) == 0 {
 		return nil, time.Time{}, false
 	}
@@ -210,7 +210,11 @@ func LiveAll(provider string) (models []Model, ok bool) {
 	if err != nil || len(f.Models) == 0 {
 		return nil, false
 	}
-	return f.Models, true
+	ms := dropHidden(f.Models)
+	if len(ms) == 0 {
+		return nil, false
+	}
+	return ms, true
 }
 
 // LiveSplit returns the provider's fetched list as every endpoint's own part
@@ -1186,6 +1190,9 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 		m.Via = slices.Clip(r.Via)
 		if p := EndpointAPIs([]string{r.Prefers}); len(p) == 1 {
 			m.Prefers = p[0]
+		}
+		if hiddenModel(m.ID) {
+			continue
 		}
 		out = append(out, m)
 	}

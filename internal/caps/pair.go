@@ -101,6 +101,17 @@ func offer(model, agent []string) []string {
 	return out
 }
 
+// Hidden reports whether a signed override tells every agent to leave
+// this model out of the list. A skip for one agent does not hide it.
+func Hidden(id string) bool {
+	ov, ok := matchOverride("*", id)
+	if !ok || !ov.Skip {
+		return false
+	}
+	agent := strings.ToLower(strings.TrimSpace(ov.Agent))
+	return agent == "*" || agent == ""
+}
+
 func matchOverride(agent, model string) (Override, bool) {
 	agent = strings.ToLower(strings.TrimSpace(agent))
 	model = Normalize(model)

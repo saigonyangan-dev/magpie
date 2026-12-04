@@ -32,7 +32,7 @@ In a terminal, RelayLauncher.com beside it runs that program. Settings stay in %
 The installer installs Microsoft Edge WebView2 if it is not already installed.
 The portable zip does not. The window needs that runtime.
 This build does not replace itself from an update feed.
-relay-rules.json is the signed rules copy shipped with this installer. The launcher uses a newer signed copy from x6.ai when that file verifies.
+relay-rules.json is the signed rules copy shipped with this installer. The launcher uses a newer signed copy from GitHub when that file verifies, then from x6.ai when that address is still configured.
 Built on magpie (MIT), © yetone.
 EOF
 cp rules/relay-rules.json rules/relay-rules.json.sig dist/relay/

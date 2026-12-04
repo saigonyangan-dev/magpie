@@ -103,6 +103,25 @@ The first screen is **Log in with X6**. Relay Launcher opens the system browser 
 
 OpenAI-compatible calls use `{data}/v1`. Anthropic uses `{data}` with no extra `/v1`. **Use an API key instead** is still on the first screen for a key the customer already has. The balance row shows USD `available_balance` and `points_remaining` when the wallet returns them.
 
+## Signed rules
+
+The launcher applies a signed rules file: model capabilities, one record per agent, and pair overrides. `caps.Refresh` tries hosts in this order, and uses a file only after the ed25519 signature matches `internal/caps/rulespub.key`:
+
+1. GitHub, the primary URL in `internal/caps/endpoints.json`. Until this branch is merged, that is the raw file on `cursor/relay-launcher-82fa`. After merge, point it at `main` or a stable `latest`.
+2. `https://x6.ai/relay/rules.json`, only while that mirror is still set.
+3. The last file that verified, `relay-rules.json` and `relay-rules.json.sig` in the settings directory.
+4. The copy embedded in the binary, also installed beside the program as `relay-rules.json`.
+
+A bad signature or a schema other than 1 leaves the previous document in place. Pack and sign with the private key kept outside the repository:
+
+```bash
+go run ./cmd/relay-rules pack -key <private-key-file> -revision <label>
+```
+
+That rewrites `rules/relay-rules.json` and `internal/caps/bundled/relay-rules.json`, and the `.sig` beside each. Commit those four files. The same command is how a server admin publishes a new revision: sign, commit, push the branch the primary URL names. `go run -tags relayonly ./cmd/relay-matrix -key <api-key-file>` sends every model through every agent writer on the local gateway.
+
+A model skipped for every agent (`"agent": "*"`) is left out of the model list.
+
 ## Not done yet
 
 - A human X6 account is required to finish the browser approval. Everything up to the authorize redirect, and everything after the loopback callback, is covered by a mock harness.

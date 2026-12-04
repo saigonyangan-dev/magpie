@@ -37,8 +37,12 @@ var bundledDoc []byte
 var bundledSig []byte
 
 // Endpoints is where the signed rules are fetched. Primary is the
-// x6.ai file. Mirrors are tried in order when the primary does not
-// verify. The signature, not the host, decides whether a file is used.
+// GitHub file. Mirrors are tried in order when the primary does not
+// verify. A blank mirror is not configured and is not requested; the
+// optional second host (x6.ai) is one mirror, used only while that
+// URL is set. The signature, not the host, decides whether a file is
+// used. The last file that verified stays in the settings cache, and
+// the copy embedded in the binary is used when there is no cache.
 type Endpoints struct {
 	Primary string   `json:"primary"`
 	Mirrors []string `json:"mirrors"`
@@ -274,6 +278,9 @@ func refresh(ctx context.Context, dir string, key ed25519.PublicKey, eps Endpoin
 		}
 	}
 	for _, m := range eps.Mirrors {
+		if strings.TrimSpace(m) == "" {
+			continue
+		}
 		if got := try(m, "mirror"); got.OK {
 			return got
 		}

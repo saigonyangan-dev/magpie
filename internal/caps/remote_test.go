@@ -12,6 +12,59 @@ import (
 	"testing"
 )
 
+func TestGitHubIsThePrimaryRulesHost(t *testing.T) {
+	e := EndpointList()
+	const primary = "https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json"
+	if e.Primary != primary {
+		t.Fatalf("primary %s", e.Primary)
+	}
+	if len(e.Mirrors) != 1 || e.Mirrors[0] != "https://x6.ai/relay/rules.json" {
+		t.Fatalf("second host %v", e.Mirrors)
+	}
+}
+
+func TestBlankMirrorIsNotRequested(t *testing.T) {
+	pub, priv, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rulesPublic = pub
+	t.Cleanup(func() {
+		rulesPublic = nil
+		_ = installBundled()
+	})
+	good := signedDoc(t, priv, 1, "second-rev")
+	mirror := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, ".sig") {
+			w.Write(good.sigText)
+			return
+		}
+		w.Write(good.body)
+	}))
+	defer mirror.Close()
+	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "missing", http.StatusNotFound)
+	}))
+	defer primary.Close()
+	got := refresh(context.Background(), t.TempDir(), pub, Endpoints{
+		Primary: primary.URL + "/rules.json",
+		Mirrors: []string{"", "  ", mirror.URL + "/rules.json"},
+	})
+	if !got.OK || got.Source != "mirror" || got.Revision != "second-rev" {
+		t.Fatalf("%+v", got)
+	}
+	kept := refresh(context.Background(), t.TempDir(), pub, Endpoints{
+		Primary: primary.URL + "/rules.json",
+		Mirrors: []string{""},
+	})
+	if kept.OK || !kept.Kept || kept.Revision != "second-rev" {
+		t.Fatalf("%+v", kept)
+	}
+	if strings.Contains(kept.Error, "unsupported protocol") || strings.Contains(kept.Error, `Get ""`) {
+		t.Fatalf("blank mirror was requested: %s", kept.Error)
+	}
+}
+
 func TestBundledRulesVerifyAndNameEveryAgent(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)

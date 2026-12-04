@@ -45,6 +45,28 @@ func TestRewriteMapsEffortAndForcesThinking(t *testing.T) {
 	}
 }
 
+func TestStarSkipHidesTheModelFromEveryAgent(t *testing.T) {
+	pub, priv, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := []byte(`{"schema":1,"revision":"hide","rules":[{"match":"^hy3(?:-discount)?$","layer":"docs","efforts":["low","high"]}],"agents":[{"id":"claude","name":"Claude Code","protocol":"anthropic"}],"overrides":[{"agent":"*","model":"tencent/hy3-discount","skip":true,"note":"502"},{"agent":"claude","model":"glm-5.4","skip":true,"note":"one pair"}]}`)
+	sig := ed25519.Sign(priv, body)
+	t.Cleanup(func() { _ = installBundled() })
+	if err := accept(body, sig, pub, "test"); err != nil {
+		t.Fatal(err)
+	}
+	if !Hidden("x6-relay/tencent/hy3-discount") {
+		t.Fatal("star skip did not hide the model")
+	}
+	if Hidden("glm-5.4") {
+		t.Fatal("a one-agent skip hid the model")
+	}
+	if !PlanFor("codex", "hy3", Resolve("hy3", Input{})).Skip {
+		t.Fatal("star skip did not apply to codex")
+	}
+}
+
 func TestOverrideSkipsAPairWithoutDroppingTheRest(t *testing.T) {
 	pub, priv, err := ed25519.GenerateKey(nil)
 	if err != nil {
