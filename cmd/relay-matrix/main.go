@@ -1,5 +1,5 @@
 // Command relay-matrix sends one request per model, agent, effort and
-// kind through the local gateway to the X6 relay. It is the v0.1.14
+// kind through the local gateway to the X6 relay. It is the v0.1.15
 // compatibility gate. The key is a file. It is never printed.
 //
 //	go run -tags relayonly ./cmd/relay-matrix -key <file> -out results.jsonl
@@ -358,13 +358,18 @@ func askOnce(client *http.Client, base, key string, t task) result {
 }
 
 // retryableResult is a flake the same pair is asked again for: a timeout,
-// a 429 or 5xx, or a 200 that carried only keepalive comments.
+// a 429 or 5xx, a 400 the relay worded as busy, or a 200 that carried
+// only keepalive comments.
 func retryableResult(r result) bool {
 	if r.Status == 429 || r.Status >= 500 {
 		return true
 	}
 	why := strings.ToLower(r.Why)
 	if strings.Contains(why, "timeout") || strings.Contains(why, "deadline") || strings.Contains(why, "reset") || strings.Contains(why, "eof") {
+		return true
+	}
+	blob := why + " " + strings.ToLower(r.Note)
+	if strings.Contains(blob, "暂时不可用") || strings.Contains(blob, "temporarily unavailable") || strings.Contains(blob, "busy:") || strings.Contains(blob, "balance check unavailable") {
 		return true
 	}
 	note := strings.ToLower(r.Note)

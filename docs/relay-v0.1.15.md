@@ -1,4 +1,4 @@
-# Relay Launcher 0.1.14
+# Relay Launcher 0.1.15
 
 Signed rules revision `2026-12-04.11`. The launcher fetches them from GitHub first
 (`https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json`),
@@ -40,7 +40,10 @@ is tried before the client's timeout.
 `tencent/hy4-discount` is listed with image input. x6's model list and
 Tencent's guide both say it reads images. Live image calls came back
 `服务暂时不可用` or `Request failed`, which is the relay being busy, not a
-refusal of the picture. The image is sent. A busy answer is retried.
+refusal of the picture. The image is sent. That 400 is asked again on the
+same account before the agent sees it, and the matrix asks the pair again
+when the words still say busy. A 502 or 503 after those tries is x6, and
+the model stays listed.
 
 Claude Code logs `unrecognized_model` for every `mythos-x6-` id and
 still answers. Putting a real Claude id in the alias removes the log

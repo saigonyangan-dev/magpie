@@ -2739,6 +2739,12 @@ func passing(status int, header http.Header, body []byte, again int) (time.Durat
 		// connection a moment later may not be (#5182: answered 12s on);
 		// the try goes out on a new one (regionFresh)
 		return wait, again < lastRetries
+	case requestBusy(status, body):
+		// a relay's 400 "服务暂时不可用，请稍后重试": the same account a
+		// moment later answers. Not the group's patience (busy stays
+		// false): when it is still busy after these tries the agent has
+		// the error, worded so it can ask again (saysBusy).
+		return wait, again < lastRetries
 	}
 	return 0, false
 }
