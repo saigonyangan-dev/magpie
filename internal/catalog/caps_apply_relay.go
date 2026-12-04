@@ -5,9 +5,9 @@ package catalog
 import "github.com/yetone/magpie/internal/caps"
 
 // applyCaps fills a relay model from the capability table. A recorded
-// probe wins, then Zhipu's (and the other) published guides, then the
-// list the relay returned, then Magpie's models.dev figures and the
-// derived ZCode rules.
+// probe wins, then an anchored ZCode rule, then a vendor's published
+// guide, then the list the relay returned, then Magpie's models.dev
+// figures.
 func applyCaps(m *Model) {
 	if m == nil {
 		return

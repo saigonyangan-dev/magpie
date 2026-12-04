@@ -82,8 +82,13 @@ func rules() []rule {
 			return
 		}
 		for i := range doc.Rules {
-			re, err := regexp.Compile(doc.Rules[i].Match)
+			re, err := regexp.Compile("(?i)" + doc.Rules[i].Match)
 			if err != nil {
+				continue
+			}
+			// A pattern that still matches every family is the old ".*"
+			// default, not a model rule. Anchoring did not make it specific.
+			if re.MatchString("gemini-4-argon") && re.MatchString("gpt-6-sol") && re.MatchString("glm-5.4") {
 				continue
 			}
 			doc.Rules[i].re = re
@@ -104,8 +109,11 @@ func Normalize(id string) string {
 	return id
 }
 
-// Resolve merges the sources. A recorded probe wins, then a doc rule,
-// then the relay list, then Magpie, then the derived ZCode rules.
+// Resolve merges the sources. Later layers replace earlier ones:
+// Magpie's models.dev figures, then the relay's /v1/models fields, then
+// a vendor's published guide, then an anchored ZCode rule, then a live
+// probe. A ZCode pattern that only matched by a leading or trailing .*
+// was anchored, so it cannot override a more specific id such as glm-5.4.
 func Resolve(id string, in Input) Fact {
 	name := Normalize(id)
 	var z Fact
@@ -187,9 +195,6 @@ func Resolve(id string, in Input) Fact {
 			out.Sources = append(out.Sources, src)
 		}
 	}
-	if len(z.Efforts) > 0 || z.Context > 0 {
-		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, true, true, "", "")
-	}
 	if len(in.MagpieEfforts) > 0 || in.MagpieContext > 0 || in.MagpieOutput > 0 {
 		take("magpie", in.MagpieEfforts, "", "", in.MagpieContext, in.MagpieOutput, false, false, false, false, "", "")
 	}
@@ -198,6 +203,9 @@ func Resolve(id string, in Input) Fact {
 	}
 	if hasDoc {
 		take("docs", doc.Efforts, doc.DefaultEffort, doc.Thinking, doc.Context, doc.MaxOutput, doc.Vision, doc.Tools, true, true, doc.EffortField, doc.OutputField)
+	}
+	if len(z.Efforts) > 0 || z.Context > 0 {
+		take(zSrc, z.Efforts, "", "", z.Context, z.MaxOutput, z.Vision, z.Tools, true, true, "", "")
 	}
 	if in.Probe != nil {
 		p := in.Probe

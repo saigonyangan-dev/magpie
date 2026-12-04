@@ -4,7 +4,7 @@
   "derivedFrom": {
     "zcode": "zai-org/ZCode config/provider/zcode-builtin.json revision 44",
     "license": "Apache-2.0",
-    "changes": "Unanchored .* patterns are anchored to the model id. GLM-5.4, GLM-5.3 and GLM-5.2 follow Zhipu's parameter guide."
+    "changes": "Unanchored .* patterns are anchored to the model id, so the broad glm-5 rule no longer matches glm-5.4. Where an anchored ZCode rule and a vendor guide both match, ZCode wins. Guides and the relay list fill models ZCode does not name."
   },
   "rules": [
     {

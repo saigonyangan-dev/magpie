@@ -1,6 +1,8 @@
 package caps
 
 import (
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -39,10 +41,37 @@ func TestDocsOverrideX6WhenX6OmitsLevels(t *testing.T) {
 	}
 }
 
-func TestGLM52KeepsTheWiderSet(t *testing.T) {
+func TestZCodeBeatsDocsWhenBothMatch(t *testing.T) {
+	// ZCode's anchored glm-5.2 rule is high/max. Zhipu's guide lists a
+	// wider set. ZCode is the base, so its levels win and the disagreement
+	// is recorded.
 	got := Resolve("glm-5.2", Input{})
-	if strings.Join(got.Efforts, ",") != "none,minimal,low,medium,high,xhigh,max" {
-		t.Fatalf("%v", got.Efforts)
+	if strings.Join(got.Efforts, ",") != "high,max" {
+		t.Fatalf("efforts %v", got.Efforts)
+	}
+	found := false
+	for _, c := range got.Conflicts {
+		if c.Field == "efforts" && c.Source == "zcode" && strings.Contains(c.Dropped, "minimal") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("docs disagreement not recorded: %+v", got.Conflicts)
+	}
+}
+
+func TestX6FillsModelsZCodeDoesNotList(t *testing.T) {
+	levels := []string{"low", "medium", "high"}
+	for _, id := range []string{"gemini-4-argon", "grok-4.5", "gpt-6-sol"} {
+		got := Resolve("x6-relay/"+id+"-discount", Input{X6Efforts: levels, X6Known: true})
+		if strings.Join(got.Efforts, ",") != "low,medium,high" {
+			t.Fatalf("%s: %v", id, got.Efforts)
+		}
+		for _, s := range got.Sources {
+			if s == "zcode" {
+				t.Fatalf("%s matched a ZCode rule", id)
+			}
+		}
 	}
 }
 
@@ -53,6 +82,43 @@ func TestProbeWinsOverDocs(t *testing.T) {
 	}
 	if len(got.Conflicts) == 0 {
 		t.Fatal("expected a conflict record")
+	}
+}
+
+func TestProbeSnapshotCoversAll43(t *testing.T) {
+	b, err := os.ReadFile("probe.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Models map[string]struct {
+			Changed string `json:"changed"`
+			Low     struct {
+				Status          any  `json:"status"`
+				ReasoningTokens *int `json:"reasoning_tokens"`
+			} `json:"low"`
+			High struct {
+				ReasoningTokens *int `json:"reasoning_tokens"`
+			} `json:"high"`
+			Dedicated *struct {
+				LowReasoning  int `json:"low_reasoning"`
+				MaxReasoning  int `json:"max_reasoning"`
+				DisableStatus int `json:"disable_thinking_status"`
+			} `json:"dedicated"`
+		} `json:"models"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Models) != 43 {
+		t.Fatalf("probed %d, want 43", len(doc.Models))
+	}
+	g := doc.Models["zhipu/glm-5.4-discount"]
+	if g.Dedicated == nil || g.Dedicated.LowReasoning >= g.Dedicated.MaxReasoning {
+		t.Fatalf("glm-5.4 effort did not change reasoning tokens: %+v", g.Dedicated)
+	}
+	if g.Dedicated.DisableStatus != 200 {
+		t.Fatalf("disable status %d", g.Dedicated.DisableStatus)
 	}
 }
 
