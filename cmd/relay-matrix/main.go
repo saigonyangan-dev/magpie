@@ -7,10 +7,14 @@ package main
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -515,8 +519,42 @@ func scrub(s, key string) string {
 	return s
 }
 
-// onePixel is a 1×1 PNG.
-const onePixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+// pixelPNG is a 64×64 solid red PNG. A 1×1 pixel is under the minimum
+// Grok and Qwen publish, so a model that sees still answers 400.
+func pixelPNG() string {
+	const w, h = 64, 64
+	raw := make([]byte, h*(1+w*3))
+	for y := 0; y < h; y++ {
+		i := y * (1 + w*3)
+		for x := 0; x < w; x++ {
+			j := i + 1 + x*3
+			raw[j], raw[j+1], raw[j+2] = 220, 30, 30
+		}
+	}
+	var buf bytes.Buffer
+	buf.Write([]byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'})
+	write := func(kind string, data []byte) {
+		var b bytes.Buffer
+		binary.Write(&b, binary.BigEndian, uint32(len(data)))
+		b.WriteString(kind)
+		b.Write(data)
+		sum := crc32.ChecksumIEEE(append([]byte(kind), data...))
+		binary.Write(&b, binary.BigEndian, sum)
+		buf.Write(b.Bytes())
+	}
+	ihdr := make([]byte, 13)
+	binary.BigEndian.PutUint32(ihdr[0:4], w)
+	binary.BigEndian.PutUint32(ihdr[4:8], h)
+	ihdr[8], ihdr[9] = 8, 2
+	var z bytes.Buffer
+	zw := zlib.NewWriter(&z)
+	_, _ = zw.Write(raw)
+	_ = zw.Close()
+	write("IHDR", ihdr)
+	write("IDAT", z.Bytes())
+	write("IEND", nil)
+	return base64.StdEncoding.EncodeToString(buf.Bytes())
+}
 
 func build(base string, t task) (*http.Request, error) {
 	model := "x6-relay/" + t.Model
@@ -615,7 +653,7 @@ func contentAnthropic(kind string) any {
 	}
 	return []any{
 		map[string]any{"type": "text", "text": "What color is this pixel? Reply with one word."},
-		map[string]any{"type": "image", "source": map[string]any{"type": "base64", "media_type": "image/png", "data": onePixel}},
+		map[string]any{"type": "image", "source": map[string]any{"type": "base64", "media_type": "image/png", "data": pixelPNG()}},
 	}
 }
 
@@ -645,7 +683,7 @@ func contentChat(kind string) any {
 	}
 	return []any{
 		map[string]any{"type": "text", "text": "What color is this pixel? Reply with one word."},
-		map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + onePixel}},
+		map[string]any{"type": "image_url", "image_url": map[string]any{"url": "data:image/png;base64," + pixelPNG()}},
 	}
 }
 
@@ -675,7 +713,7 @@ func contentResponses(kind string) any {
 		"role": "user",
 		"content": []any{
 			map[string]any{"type": "input_text", "text": "What color is this pixel? Reply with one word."},
-			map[string]any{"type": "input_image", "image_url": "data:image/png;base64," + onePixel},
+			map[string]any{"type": "input_image", "image_url": "data:image/png;base64," + pixelPNG()},
 		},
 	}}
 }
@@ -685,7 +723,7 @@ func geminiBody(effort, kind string) map[string]any {
 	if kind == "image" {
 		parts = []any{
 			map[string]any{"text": "What color is this pixel? Reply with one word."},
-			map[string]any{"inlineData": map[string]any{"mimeType": "image/png", "data": onePixel}},
+			map[string]any{"inlineData": map[string]any{"mimeType": "image/png", "data": pixelPNG()}},
 		}
 	}
 	gc := map[string]any{"maxOutputTokens": 2048}
