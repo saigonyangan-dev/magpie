@@ -12,6 +12,15 @@ import (
 
 func regexpMust(s string) *regexp.Regexp { return regexp.MustCompile(s) }
 
+func TestRelayAskedIsTheAliasClaudeCodeIsShown(t *testing.T) {
+	if !RelayAsked("mythos-x6-0483593808") || !RelayAsked("anthropic/x6-0483593808") {
+		t.Fatal("relay alias was not recognized")
+	}
+	if RelayAsked("mythos-magpie-0483593808") || RelayAsked("claude-haiku-5-5") || RelayAsked("sonnet") {
+		t.Fatal("another id was taken for a relay alias")
+	}
+}
+
 func TestRelayAliasHidesMagpieAndClaude(t *testing.T) {
 	effort := shownAlias("x6-relay/openai/gpt-6.2-sol-discount", true)
 	plain := shownAlias("x6-relay/qwen/qwen3.7-max-discount", false)

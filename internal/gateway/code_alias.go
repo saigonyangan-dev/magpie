@@ -21,3 +21,6 @@ func CodeAlias(string) string { return "" }
 
 // relayAliasLookup resolves nothing outside a relay build.
 func relayAliasLookup(string) (string, bool) { return "", false }
+
+// RelayAsked reports nothing outside a relay build.
+func RelayAsked(string) bool { return false }

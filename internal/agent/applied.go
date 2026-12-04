@@ -444,7 +444,7 @@ func magpieValueIn(a *Agent, f Field, v string, vals map[string]string, opts fie
 	if !one || a.Spelled != nil && !a.Spelled(v) {
 		return false
 	}
-	if isMagpie(v) {
+	if isMagpie(v) || gateway.RelayAsked(v) {
 		return true
 	}
 	// spelled as magpie's provider in the agent's own config (OpenCode's

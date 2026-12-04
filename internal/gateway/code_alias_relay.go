@@ -78,6 +78,19 @@ func relayAliasID(id string) string {
 	return "x6-" + s + "-" + n
 }
 
+// RelayAsked says id is a relay alias Claude Code or Desktop is shown
+// (mythos-x6-<10 digits> or anthropic/x6-<10 digits>). The settings field
+// holds that alias, not provider/model, and it is still one of the
+// relay's models.
+func RelayAsked(id string) bool {
+	id = strings.TrimSuffix(strings.TrimSpace(id), "[1m]")
+	n := aliasDigits(id)
+	if len(n) != 10 {
+		return false
+	}
+	return strings.HasPrefix(id, "mythos-x6-") || strings.HasPrefix(id, "anthropic/x6-")
+}
+
 // relayAliasLookup is the catalog id an x6- alias stands for, including a
 // second-tier id (the slug plus that tier's number).
 func relayAliasLookup(asked string) (string, bool) {
