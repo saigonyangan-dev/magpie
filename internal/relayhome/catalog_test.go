@@ -11,6 +11,7 @@ func TestSpecsAreTheTeamoList(t *testing.T) {
 	want := []string{
 		"codex-app", "claude-desktop", "claude", "codex", "antigravity",
 		"workbuddy", "dsh", "gemini", "kimi", "opencode", "cherrystudio",
+		"grok", "zcode",
 	}
 	got := Specs()
 	if len(got) != len(want) {
@@ -38,9 +39,8 @@ func TestSpecsAreTheTeamoList(t *testing.T) {
 	}
 }
 
-// Every card is an agent the signed rules know how to write. Grok Build
-// and ZCode are real apps and are not cards: the rules have no wiring
-// for them, so Connect is not offered.
+// Every card is an agent the signed rules know how to write, Grok Build
+// and ZCode included. Connect writes the config those rules describe.
 func TestEveryCardIsASignedAgent(t *testing.T) {
 	b, err := os.ReadFile("../caps/agents.json")
 	if err != nil {
@@ -62,13 +62,8 @@ func TestEveryCardIsASignedAgent(t *testing.T) {
 		}
 	}
 	for _, id := range []string{"grok", "zcode"} {
-		if known[id] {
-			t.Errorf("%s is wired now; add its card", id)
-		}
-		for _, s := range Specs() {
-			if s.ID == id || AgentID(s) == id {
-				t.Errorf("%s is a card", id)
-			}
+		if !known[id] {
+			t.Errorf("%s is a card the signed rules do not describe", id)
 		}
 	}
 }

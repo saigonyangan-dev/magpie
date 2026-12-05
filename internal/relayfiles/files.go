@@ -40,6 +40,13 @@ func Paths(id, config string) []string {
 		return nil
 	}
 	out := []string{config}
+	if id == "zcode" {
+		d := filepath.Dir(config)
+		out = append(out,
+			filepath.Join(d, "provider_config.json"),
+			filepath.Join(d, "agents-state.json"),
+		)
+	}
 	if id == "codex" {
 		d := filepath.Dir(config)
 		out = append(out,

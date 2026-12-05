@@ -1,6 +1,9 @@
 package relayhome
 
 import (
+	"os"
+	"path/filepath"
+
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/caps"
 	"github.com/yetone/magpie/internal/gateway"
@@ -97,6 +100,14 @@ func cardFor(s Spec) Card {
 		return c
 	}
 	switch {
+	case s.ID == "grok":
+		// The CLI lives under ~/.grok/bin before it has written a config,
+		// and a config left behind after uninstall is not the program.
+		c.Installed = grokProgram() || a.Detected()
+		c.Version = a.InstalledVersion()
+	case s.ID == "zcode":
+		c.Installed = zcodeProgram() || a.HasApp() || a.Detected()
+		c.Version = a.AppVersion()
 	case s.ID == "codex-app":
 		c.Installed = agent.CodexAppInstalled() || a.HasApp()
 		c.Version = a.AppVersion()
@@ -149,6 +160,45 @@ func cardFor(s Spec) Card {
 		c.Fast = &on
 	}
 	return c
+}
+
+func fileExists(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
+}
+
+// grokProgram is xAI's grok CLI, which the installer puts under the grok
+// home. A different program named grok is not this one.
+func grokProgram() bool {
+	var homes []string
+	if h := os.Getenv("GROK_HOME"); h != "" {
+		homes = append(homes, h)
+	}
+	if h, err := os.UserHomeDir(); err == nil && h != "" {
+		homes = append(homes, filepath.Join(h, ".grok"))
+	}
+	for _, home := range homes {
+		for _, name := range []string{"grok", "grok.exe"} {
+			if fileExists(filepath.Join(home, "bin", name)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// zcodeProgram is Zhipu's ZCode app. The per-user installer puts
+// ZCode.exe under %LOCALAPPDATA%\Programs\ZCode.
+func zcodeProgram() bool {
+	if local := os.Getenv("LOCALAPPDATA"); local != "" {
+		if fileExists(filepath.Join(local, "Programs", "ZCode", "ZCode.exe")) {
+			return true
+		}
+	}
+	if fileExists("/Applications/ZCode.app/Contents/MacOS/ZCode") {
+		return true
+	}
+	return false
 }
 
 func choices(opts []agent.Option) []Choice {

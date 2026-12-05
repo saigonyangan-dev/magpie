@@ -22,8 +22,8 @@ type Spec struct {
 // Specs is the list. Each one is an agent the signed rules know how to
 // wire, and Disconnect puts its own files back. Cherry Studio is the
 // exception: its official providers link is opened, and its database is
-// only read. Grok Build and ZCode are installed apps on some machines
-// and are not in the rules, so they are not cards.
+// only read. Grok Build writes ~/.grok/config.toml. ZCode writes
+// ~/.zcode/v2/config.json and provider_config.json.
 func Specs() []Spec {
 	return []Spec{
 		{ID: "codex-app", Name: "Codex", Icon: "codex-color", Kind: "app", Same: "codex", Fast: true,
@@ -48,6 +48,10 @@ func Specs() []Spec {
 			Download: "https://opencode.ai", Config: "fields"},
 		{ID: "cherrystudio", Name: "Cherry Studio", Icon: "cherrystudio-color", Kind: "app",
 			Download: "https://www.cherry-ai.com", Config: "link"},
+		{ID: "grok", Name: "Grok Build", Icon: "grok", Kind: "cli",
+			Download: "https://x.ai/cli", Config: "fields"},
+		{ID: "zcode", Name: "ZCode", Icon: "zcode.png", Kind: "app",
+			Download: "https://zcode.z.ai", Config: "fields"},
 	}
 }
 

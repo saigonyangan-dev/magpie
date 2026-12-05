@@ -1,5 +1,5 @@
-// Relay Launcher's main screen: one card per agent. Loaded for every
-// build and does nothing unless this page is Relay Launcher.
+// Relay Launcher's main screen. Loaded for every build and does nothing
+// unless this page is Relay Launcher.
 (function () {
   var on = window.relayFixture || (window.bootPrefs && bootPrefs.product === "Relay Launcher");
   if (!on) return;
@@ -9,11 +9,68 @@
   document.head.appendChild(css);
   document.documentElement.classList.add("relay-on");
 
-  function zh() {
-    var lang = (document.documentElement.lang || (window.bootPrefs && bootPrefs.lang) || "zh");
-    return String(lang).toLowerCase().indexOf("zh") === 0;
+  var TEXT = {
+    en: {
+      refresh: "Refresh", pay: "Recharge", settings: "Settings", back: "Back",
+      login: "Log in", retry: "Try again", line: "Route", china: "China", global: "Global", auto: "Auto",
+      connected: "Connected", off: "Not connected", changed: "Config changed elsewhere",
+      missing: "Not installed", installed: "Installed", unsupported: "Not supported yet",
+      open: "Open", connect: "Connect", again: "Connect again", download: "Download",
+      balance: "Balance", account: "Account", version: "Version", rules: "Rules", language: "Language",
+      follow: "Follow Windows", logout: "Log out",
+      loginLead: "After you log in, installed apps appear here. One click connects them.",
+      loginFail: "Sign-in did not finish.",
+      loginWhy: "The browser was closed, or X6 did not return an account. The route you picked is unchanged.",
+      rulesNote: "A verified signature applies at once. No reinstall.",
+      langNote: "Chinese Windows (zh-*) uses Chinese. Every other language uses English.",
+      updating: "Updating…", rulesKept: "Still using the last rules.", modelsKept: "Still using the last model list.",
+      just: " connected"
+    },
+    zh: {
+      refresh: "更新", pay: "充值", settings: "设置", back: "返回",
+      login: "登录", retry: "再试一次", line: "线路", china: "中国", global: "全球", auto: "自动",
+      connected: "已连接", off: "未连接", changed: "配置在别处被改过",
+      missing: "未安装", installed: "已安装", unsupported: "暂不支持接入",
+      open: "打开", connect: "连接", again: "重新接入", download: "下载",
+      balance: "余额", account: "账户", version: "版本", rules: "规则", language: "语言",
+      follow: "跟随 Windows", logout: "退出登录",
+      loginLead: "登录后，已安装的应用会显示在这里。点一下即可接入。",
+      loginFail: "登录没有完成。",
+      loginWhy: "浏览器被关掉了，或 X6 没有返回账户。选中的线路还在。",
+      rulesNote: "签名校验通过后立即生效，不用重装。",
+      langNote: "中文系统（zh-*）显示中文，其他语言显示英文。",
+      updating: "正在更新…", rulesKept: "仍使用上一份规则。", modelsKept: "仍使用上次的模型列表。",
+      just: "已接入 "
+    },
+    "zh-TW": {
+      refresh: "更新", pay: "充值", settings: "設定", back: "返回",
+      login: "登入", retry: "再試一次", line: "線路", china: "中國", global: "全球", auto: "自動",
+      connected: "已連線", off: "未連線", changed: "設定在別處被改過",
+      missing: "未安裝", installed: "已安裝", unsupported: "暫不支援接入",
+      open: "打開", connect: "連線", again: "重新接入", download: "下載",
+      balance: "餘額", account: "帳戶", version: "版本", rules: "規則", language: "語言",
+      follow: "跟隨 Windows", logout: "登出",
+      loginLead: "登入後，已安裝的應用會顯示在這裡。點一下即可接入。",
+      loginFail: "登入沒有完成。",
+      loginWhy: "瀏覽器被關掉了，或 X6 沒有返回帳戶。選中的線路還在。",
+      rulesNote: "簽名驗證通過後立即生效，不用重裝。",
+      langNote: "中文系統（zh-*）顯示中文，其他語言顯示英文。",
+      updating: "正在更新…", rulesKept: "仍使用上一份規則。", modelsKept: "仍使用上次的模型清單。",
+      just: "已接入 "
+    }
+  };
+
+  function lang() {
+    var raw = (document.documentElement.lang || (window.bootPrefs && bootPrefs.lang) || "zh").toLowerCase().replace(/_/g, "-");
+    if (/^zh-(tw|hk|mo|hant)\b/.test(raw)) return "zh-TW";
+    if (raw.indexOf("zh") === 0) return "zh";
+    return "en";
   }
-  function say(a, b) { return zh() ? a : b; }
+  function say(key) { return (TEXT[lang()] || TEXT.en)[key]; }
+
+  var GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var REFRESH = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 4v5h-5"/></svg>';
+  var PLUS = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>';
 
   var shell = document.createElement("div");
   shell.id = "relayShell";
@@ -21,80 +78,136 @@
   var home = null;
   var page = "home";
   var err = "";
+  var signing = false;
+  var just = "";
+  var linePick = "cn";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function iconURL(icon) {
+    icon = icon || "";
+    if (icon.indexOf(".") >= 0) return "icons/" + icon;
+    if (icon === "zcode") return "icons/zcode.png";
+    if (icon === "grok" || icon === "xai") return "icons/grok.svg";
+    return "icons/" + icon + ".svg";
+  }
+  function orgLine(s) {
+    if (!s || !s.loggedIn) return "";
+    var place = s.line === "global" ? say("global") : say("china");
+    return place + " · " + (s.org || "X6");
+  }
+
+  function header(logged) {
+    var pay = logged
+      ? '<a class="rh-hbtn rh-pay" id="rhTopup" href="' + esc((home && home.console) || "https://console.x6.ai") + '">' + PLUS + say("pay") + '</a>'
+      : "";
+    var tools = logged
+      ? '<div class="rh-tools"><button class="rh-hbtn" id="rhRefresh" type="button">' + REFRESH + say("refresh") + '</button>' + pay
+        + '<button class="rh-hbtn" id="rhGear" type="button">' + GEAR + say("settings") + '</button></div>'
+      : "";
+    return '<header class="rh-top"><div class="rh-mark" aria-hidden="true">X6</div>'
+      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc((home && home.version) || "") + '</span></div>'
+      + tools + '</header>';
+  }
+
+  function row(c) {
+    var status, kind = "", label = "", act = "";
+    if (!c.installed) {
+      status = say("missing");
+      kind = "quiet"; label = say("download"); act = "dl";
+    } else if (c.unsupported) {
+      status = say("unsupported");
+    } else if (c.drift) {
+      status = say("changed");
+      kind = "secondary"; label = say("again"); act = "reapply";
+    } else if (!c.wired) {
+      status = say("off");
+      kind = "primary"; label = say("connect"); act = "connect";
+    } else {
+      status = say("connected");
+      kind = "secondary"; label = say("open"); act = "open";
+    }
+    var dot = c.wired && !c.drift ? "on" : (c.drift ? "warn" : "");
+    var ver = c.installed && c.version ? '<span class="rh-ver">' + esc(c.version) + '</span>' : "";
+    var btn = "";
+    if (label) {
+      if (act === "dl") btn = '<a class="rh-go quiet" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + label + '</a>';
+      else btn = '<button class="rh-go ' + kind + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '">' + label + '</button>';
+    }
+    return '<div class="rh-card' + (c.installed ? "" : " miss") + '">'
+      + '<div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div>'
+      + '<div><div class="rh-name">' + esc(c.name) + ver + '</div>'
+      + '<div class="rh-st"><i class="rh-dot ' + dot + '"></i>' + esc(status) + '</div></div>'
+      + btn + '</div>';
+  }
 
   function draw() {
-    if (!home) {
-      shell.innerHTML = '<div class="rh-top"><div class="rh-brand">Relay Launcher</div></div>';
+    shell.hidden = false;
+    if (!home) { shell.innerHTML = header(false); return; }
+    if (page === "settings") return drawSettings();
+    var s = home.session || {};
+    var logged = !!s.loggedIn;
+    var top = header(logged);
+    if (!logged) {
+      var fail = err ? '<p class="rh-live" role="alert"><b>' + say("loginFail") + '</b> ' + say("loginWhy") + '</p>' : "";
+      shell.innerHTML = top + '<div class="rh-login"><p>' + say("loginLead") + '</p>' + fail
+        + '<div class="rh-field">' + say("line") + '</div><div class="rh-seg" id="rhLine">'
+        + seg("cn", say("china")) + seg("global", say("global")) + seg("auto", say("auto"))
+        + '</div><div style="margin-top:16px"><button class="rh-go primary" id="rhLogin" type="button">'
+        + (err ? say("retry") : say("login")) + '</button></div></div>';
+      wire();
       return;
     }
-    if (page === "settings") return drawSettings();
-    var who = home.session && home.session.loggedIn ? (home.session.org || "X6") : "";
-    var top = ''
-      + '<header class="rh-top">'
-      + '<div class="rh-brand"><img src="icons/x6.png" alt=""><span>Relay Launcher</span><span class="rh-ver">' + esc(home.version || "") + '</span></div>'
-      + '<div class="rh-grow"></div>'
-      + (home.session && home.session.balance ? '<span class="rh-ver">' + esc(((home.session.currency || "") + " " + home.session.balance).trim()) + '</span>' : '')
-      + '<button class="rh-link" id="rhRefresh" type="button">' + say("更新模型", "Refresh models") + '</button>'
-      + '<button class="rh-link" id="rhRules" type="button" title="' + esc((home.rulesRevision || "") + " " + (home.rulesSource || "")) + '">' + say("更新规则", "Refresh rules") + '</button>'
-      + '<a class="rh-link" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("充值", "Top up") + '</a>'
-      + '<button class="rh-gear" id="rhGear" type="button">' + say("设置", "Settings") + '</button>'
-      + (who ? '<button class="rh-avatar" id="rhWho" type="button" title="' + esc(who) + '">' + esc(who.slice(0, 1)) + '</button>'
-        : '<button class="rh-link" id="rhLogin" type="button">' + say("登录", "Log in") + '</button>')
-      + '</header>';
-    if (err) top += '<div class="rh-err">' + esc(err) + '</div>';
-    var cards = (home.cards || []).map(function (c) {
-      var sub;
-      if (!c.installed) {
-        sub = say("未安装，请先下载", "Not installed. Download it first.") + ' · <a href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + say("下载", "Download") + '</a>';
-      } else {
-        sub = c.version ? esc(c.version) : say("已安装", "Installed");
-      }
-      var now = "";
-      if (c.wired && c.modelLabel) now = '<div class="rh-now">' + say("当前接入：", "Connected: ") + esc(c.modelLabel) + '</div>';
-      if (c.drift) now += '<div class="rh-now">' + esc(c.driftDetail || say("另一工具改过这份配置。重新接入会写回 X6。", "Another tool changed this config. Connect again to write X6 back.")) + '</div>';
-      var btn = "";
-      if (!c.installed) {
-        btn = '<a class="rh-go" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + say("下载", "Download") + '</a>';
-      } else if (c.drift) {
-        btn = '<button class="rh-go warn" type="button" data-act="reapply" data-id="' + esc(c.id) + '">' + say("重新接入", "Connect again") + '</button>';
-      } else if (!c.wired) {
-        btn = '<button class="rh-go" type="button" data-act="connect" data-id="' + esc(c.id) + '">' + say("连接 X6", "Connect X6") + '</button>';
-      } else {
-        btn = '<button class="rh-go open" type="button" data-act="open" data-id="' + esc(c.id) + '">' + (c.kind === "cli" ? say("打开终端", "Open terminal") : say("打开应用", "Open app")) + '</button>';
-        if (c.restore || (c.models && c.models.length) || (c.efforts && c.efforts.length)) {
-          btn += '<button class="rh-more" type="button" data-act="menu" data-id="' + esc(c.id) + '" aria-label="' + say("更多", "More") + '">▾</button>';
-        }
-      }
-      return '<article class="rh-card" data-card="' + esc(c.id) + '">'
-        + '<div class="rh-ico" style="background-image:url(\'icons/' + esc(c.icon) + (c.icon.indexOf(".") < 0 ? ".svg" : "") + '\')"></div>'
-        + '<div><div class="rh-name">' + esc(c.name) + '</div><div class="rh-sub">' + sub + '</div>' + now + '</div>'
-        + '<div class="rh-acts">' + btn + '</div></article>';
-    }).join("");
-    shell.innerHTML = top + '<div class="rh-list">' + cards + '</div>';
+    var cards = home.cards || [];
+    var installed = cards.filter(function (c) { return c.installed; });
+    var missing = cards.filter(function (c) { return !c.installed; });
+    var live = err ? '<div class="rh-live" role="alert">' + esc(err) + '</div>' : "";
+    var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
+    var narrow = '<div class="rh-acctline">' + esc(orgLine(s)) + (s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "") + '</div>'
+      + '<div class="rh-body rh-rows">' + live + banner + cards.map(row).join("") + '</div>';
+    var wide = '<div class="rh-wide">' + live + banner
+      + '<section class="rh-account"><div><div class="rh-org">' + esc(orgLine(s)) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
+      + '<div class="rh-bal"><div class="rh-k">' + say("balance") + '</div><div class="rh-num">' + esc(s.balance || "—") + '<span>' + esc(s.currency || "USD") + '</span></div>'
+      + '<a class="rh-go primary" id="rhPayCard" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + '</a></div></section>'
+      + '<div class="rh-sec">' + say("installed") + '</div><div class="rh-grid">' + installed.map(row).join("") + '</div>'
+      + (missing.length ? '<div class="rh-sec">' + say("missing") + '</div><div class="rh-missing">' + missing.map(function (c) {
+          return '<div class="rh-chip"><div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div><span>' + esc(c.name) + '</span>'
+            + '<a class="rh-go quiet" data-dl="' + esc(c.download) + '" href="' + esc(c.download) + '">' + say("download") + '</a></div>';
+        }).join("") + '</div>' : "")
+      + '</div>';
+    shell.innerHTML = top + narrow + wide;
     wire();
+  }
+
+  function seg(value, label) {
+    var on = linePick === value ? " on" : "";
+    return '<label class="' + on + '"><input type="radio" name="rhline" value="' + value + '"' + (on ? " checked" : "") + '>' + label + '</label>';
   }
 
   function drawSettings() {
     var s = home.session || {};
-    var account = s.loggedIn
-      ? esc([s.org, s.balance && ((s.currency || "") + " " + s.balance)].filter(Boolean).join(" · ") || "X6")
-      : say("未登录", "Not signed in");
-    shell.innerHTML = ''
-      + '<header class="rh-top"><button class="rh-back" id="rhBack" type="button">' + say("返回", "Back") + '</button><div class="rh-brand">Relay Launcher</div></header>'
-      + '<div class="rh-set"><h2>' + say("设置", "Settings") + '</h2>'
-      + '<div class="rh-row"><div class="k">' + say("账户", "Account") + '</div><div class="v">' + account + '</div>'
-      + (s.loggedIn ? '<button class="rh-link" id="rhOut" type="button" style="margin-top:8px">' + say("退出登录", "Log out") + '</button>' : '<button class="rh-link" id="rhLogin" type="button" style="margin-top:8px">' + say("登录", "Log in") + '</button>')
+    var langs = [["system", say("follow")], ["zh", "简体中文"], ["zh-TW", "繁體中文"], ["en", "English"]];
+    var cur = (window.bootPrefs && bootPrefs.lang) || "system";
+    shell.innerHTML = '<header class="rh-top"><button class="rh-back" id="rhBack" type="button">' + say("back") + '</button>'
+      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc(home.version || "") + '</span></div></header>'
+      + '<div class="rh-set"><h1>' + say("settings") + '</h1>'
+      + '<div class="rh-block"><div class="rh-k">' + say("version") + '</div><div class="rh-v">' + esc(home.version || "") + '</div></div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("rules") + '</div><div class="rh-v">' + esc(home.rulesRevision || "") + '</div><div class="rh-credit">' + say("rulesNote") + '</div></div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("line") + '</div><div class="rh-v">' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("language") + '</div><div class="rh-seg" id="rhLang">'
+      + langs.map(function (pair) {
+          var on = cur === pair[0] ? " on" : "";
+          var extra = pair[0] === "zh" ? ' lang="zh-CN"' : (pair[0] === "zh-TW" ? ' lang="zh-TW"' : "");
+          return '<label class="' + on + '"' + extra + '><input type="radio" name="rhlang" value="' + pair[0] + '"' + (on ? " checked" : "") + '>' + pair[1] + '</label>';
+        }).join("")
+      + '</div><div class="rh-credit">' + say("langNote") + '</div></div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v">' + esc(orgLine(s) || say("off")) + (s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "") + '</div>'
+      + (s.loggedIn ? '<button class="rh-go secondary" id="rhOut" type="button" style="margin-top:8px">' + say("logout") + '</button>' : '')
       + '</div>'
-      + '<div class="rh-row"><div class="k">' + say("网关", "Gateway") + '</div><div class="v">' + esc(home.gateway || "") + '</div><div class="rh-note">' + say("各应用通过这个地址接入。端口在高级设置里改。", "Agents use this address. The port is in advanced settings.") + '</div></div>'
-      + '<div class="rh-row"><div class="k">' + say("规则", "Rules") + '</div><div class="v">' + esc(home.rulesRevision || say("内置", "Bundled")) + (home.rulesSource ? " · " + esc(home.rulesSource) : "") + '</div><button class="rh-link" id="rhRules" type="button" style="margin-top:8px">' + say("更新规则", "Refresh rules") + '</button><div class="rh-note">' + say("签名校验通过后立即生效，不用重装。", "Applied as soon as the signature checks, without reinstalling.") + '</div></div>'
-      + '<div class="rh-row"><div class="k">' + say("充值", "Top up") + '</div><div class="v"><a class="rh-link" id="rhTopup" href="' + esc(home.console) + '">' + say("打开 X6 控制台", "Open the X6 console") + '</a></div></div>'
-      + '<div class="rh-row"><button class="rh-go" id="rhAdv" type="button">' + say("高级设置", "Advanced settings") + '</button><div class="rh-note" style="margin-top:8px">' + say("模型列表、日志和网关端口。", "Model list, logs and the gateway port.") + '</div></div>'
+      + '<div class="rh-block"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
       + '</div>';
     wire();
   }
@@ -104,54 +217,48 @@
   }
 
   function wire() {
-    var topup = document.getElementById("rhTopup");
-    if (topup) topup.onclick = function (e) { e.preventDefault(); openURL(topup.getAttribute("href")); };
+    ["rhTopup", "rhPayCard"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.onclick = function (e) { e.preventDefault(); openURL(el.getAttribute("href")); };
+    });
     shell.querySelectorAll("[data-dl]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); openURL(a.getAttribute("data-dl")); };
     });
     var refresh = document.getElementById("rhRefresh");
     if (refresh) refresh.onclick = function () {
       refresh.disabled = true;
+      refresh.setAttribute("aria-busy", "true");
+      err = say("updating");
       call("relay/refresh", {}).then(function (r) {
-        if (r && r.banner) home.banner = r.banner;
-        if (r && r.error && r.saved) err = say("仍使用上次的模型列表。", "Still using the last model list.") + " " + r.error;
-        return refreshHome();
-      }).catch(function () {});
-    };
-    var rules = document.getElementById("rhRules");
-    if (rules) rules.onclick = function () {
-      rules.disabled = true;
-      call("relay/rules", {}).then(function (r) {
-        if (r && r.kept) err = say("仍使用上一份规则。", "Still using the last rules.") + (r.error ? " " + r.error : "");
-        else if (r && r.revision) err = "";
+        if (r && r.error && r.saved) err = say("modelsKept");
+        else err = "";
+        return call("relay/rules", {});
+      }).then(function (r) {
+        if (r && r.kept) err = say("rulesKept");
         return refreshHome();
       }).catch(function () {});
     };
     var gear = document.getElementById("rhGear");
     if (gear) gear.onclick = function () { page = "settings"; draw(); };
     var back = document.getElementById("rhBack");
-    if (back) back.onclick = function () { page = "home"; shell.hidden = false; draw(); };
+    if (back) back.onclick = function () { page = "home"; err = ""; draw(); };
     var login = document.getElementById("rhLogin");
-    if (login) login.onclick = function () { if (typeof show === "function") { shell.hidden = true; show("providers"); } };
+    if (login) login.onclick = function () { startLogin(); };
+    shell.querySelectorAll('#rhLine input').forEach(function (input) {
+      input.onchange = function () { linePick = input.value; draw(); };
+    });
+    shell.querySelectorAll('#rhLang input').forEach(function (input) {
+      input.onchange = function () {
+        if (window.bootPrefs) bootPrefs.lang = input.value;
+        if (typeof savePrefs === "function") savePrefs({ lang: input.value });
+        if (typeof setLocale === "function") setLocale(input.value);
+        draw();
+      };
+    });
     var out = document.getElementById("rhOut");
     if (out) out.onclick = function () { call("x6/logout", {}).then(refreshHome); };
-    var adv = document.getElementById("rhAdv");
-    if (adv) adv.onclick = function () {
-      shell.hidden = true;
-      if (typeof show === "function") show("settings");
-      if (!document.getElementById("rhFloat")) {
-        var b = document.createElement("button");
-        b.id = "rhFloat";
-        b.className = "rh-back";
-        b.type = "button";
-        b.textContent = say("返回", "Back");
-        b.style.cssText = "position:fixed;z-index:90;top:12px;left:12px";
-        b.onclick = function () { b.remove(); shell.hidden = false; page = "home"; draw(); };
-        document.body.appendChild(b);
-      }
-    };
     shell.querySelectorAll("[data-act]").forEach(function (b) {
-      b.onclick = function (e) { onAct(b.getAttribute("data-act"), b.getAttribute("data-id"), e.currentTarget); };
+      b.onclick = function () { onAct(b.getAttribute("data-act"), b.getAttribute("data-id")); };
     });
   }
 
@@ -162,9 +269,25 @@
   }
 
   function call(path, body) {
-    err = "";
     if (window.relayFixture) return Promise.resolve(home);
     return api(path, body).catch(function (e) { err = (e && e.message) || String(e); draw(); throw e; });
+  }
+
+  function startLogin() {
+    if (signing) return;
+    signing = true;
+    err = "";
+    draw();
+    if (window.relayFixture) { signing = false; return; }
+    api("x6/login", { line: linePick, locale: document.documentElement.lang || "" }).then(function () {
+      signing = false;
+      just = "";
+      return refreshHome();
+    }).catch(function (e) {
+      signing = false;
+      err = (e && e.message) || say("loginFail");
+      draw();
+    });
   }
 
   function refreshHome() {
@@ -179,65 +302,19 @@
     }).catch(function (e) { err = (e && e.message) || String(e); draw(); });
   }
 
-  function onAct(act, id, el) {
+  function onAct(act, id) {
     var c = cardBy(id);
     if (!c) return;
     if (act === "connect") {
       if (c.link) { openURL(c.link); return; }
-      call("relay/connect", { id: id }).then(function (h) { if (h && h.cards) { home = h; home.session = (home.session); } return refreshHome(); });
+      call("relay/connect", { id: id }).then(function () {
+        just = (lang() === "en" ? c.name + say("just") : say("just") + c.name);
+        return refreshHome();
+      });
       return;
     }
     if (act === "reapply") { call("relay/reapply", { id: id }).then(refreshHome); return; }
     if (act === "open") { call("relay/open", { id: id, link: c.kind === "app" && c.link && !c.wired ? c.link : "" }); return; }
-    if (act === "menu") openMenu(c, el);
-  }
-
-  function openMenu(c, anchor) {
-    var old = document.getElementById("rhMenu");
-    if (old) old.remove();
-    var menu = document.createElement("div");
-    menu.id = "rhMenu";
-    menu.className = "rh-menu";
-    var html = "";
-    if (c.models && c.models.length) {
-      html += '<div class="rh-note" style="padding:6px 10px">' + say("切换模型", "Switch model") + '</div>';
-      c.models.slice(0, 40).forEach(function (m) {
-        html += '<button type="button" data-pick="model" data-value="' + esc(m.value) + '">' + esc(m.label) + '</button>';
-      });
-    }
-    if (c.efforts && c.efforts.length) {
-      html += '<div class="rh-note" style="padding:6px 10px">' + say("思考强度", "Thinking effort") + '</div>';
-      c.efforts.forEach(function (m) {
-        html += '<button type="button" data-pick="effort" data-value="' + esc(m.value) + '">' + esc(m.label) + '</button>';
-      });
-    }
-    if (c.fast != null) {
-      html += '<label class="rh-fast">' + say("快速模式", "Fast mode") + '<input type="checkbox" data-fast="1"' + (c.fast ? " checked" : "") + '></label>';
-    }
-    if (c.restore) html += '<button type="button" data-pick="off">' + say("断开连接", "Disconnect") + '</button>';
-    menu.innerHTML = html;
-    document.body.appendChild(menu);
-    var r = anchor.getBoundingClientRect();
-    menu.style.top = (r.bottom + 6) + "px";
-    menu.style.left = Math.max(8, r.right - 240) + "px";
-    menu.querySelectorAll("[data-pick]").forEach(function (b) {
-      b.onclick = function () {
-        var pick = b.getAttribute("data-pick");
-        menu.remove();
-        if (pick === "off") call("relay/disconnect", { id: c.id }).then(refreshHome);
-        else call("relay/pick", { id: c.id, field: pick, value: b.getAttribute("data-value") }).then(refreshHome);
-      };
-    });
-    var fast = menu.querySelector("[data-fast]");
-    if (fast) fast.onchange = function () {
-      menu.remove();
-      call("relay/fast", { on: fast.checked }).then(refreshHome);
-    };
-    setTimeout(function () {
-      document.addEventListener("mousedown", function close(e) {
-        if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener("mousedown", close); }
-      });
-    }, 0);
   }
 
   if (window.relayFixture) {
