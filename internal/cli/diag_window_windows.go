@@ -5,6 +5,7 @@ package cli
 import (
 	"fmt"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -49,30 +50,31 @@ func diagWindow(action string) error {
 }
 
 const (
-	gwlStyle      = ^uintptr(15) // GWL_STYLE, -16
-	wsCaption     = 0x00C00000
-	wsSysmenu     = 0x00080000
-	wsThickframe  = 0x00040000
-	wsMinimizebox = 0x00020000
-	wsMaximizebox = 0x00010000
-	wsVisible     = 0x10000000
-	wsMinimize    = 0x20000000
-	wsMaximize    = 0x01000000
-	wsPopup       = 0x80000000
-	wsBorder      = 0x00800000
-	wmNchittest   = 0x0084
-	wmClose       = 0x0010
-	swHide        = 0
-	swShow        = 5
-	swMinimize    = 6
-	swRestore     = 9
-	htNowhere     = 0
-	htClient      = 1
-	htCaption     = 2
-	htMinbutton   = 8
-	htMaxbutton   = 9
-	htClose       = 20
-	htTransparent = -1
+	gwlStyle        = ^uintptr(15) // GWL_STYLE, -16
+	wsCaption       = 0x00C00000
+	wsSysmenu       = 0x00080000
+	wsThickframe    = 0x00040000
+	wsMinimizebox   = 0x00020000
+	wsMaximizebox   = 0x00010000
+	wsVisible       = 0x10000000
+	wsMinimize      = 0x20000000
+	wsMaximize      = 0x01000000
+	wsPopup         = 0x80000000
+	wsBorder        = 0x00800000
+	wmNchittest     = 0x0084
+	wmNcLButtonDown = 0x00A1
+	wmClose         = 0x0010
+	swHide          = 0
+	swShow          = 5
+	swMinimize      = 6
+	swRestore       = 9
+	htNowhere       = 0
+	htClient        = 1
+	htCaption       = 2
+	htMinbutton     = 8
+	htMaxbutton     = 9
+	htClose         = 20
+	htTransparent   = -1
 )
 
 var (
@@ -100,12 +102,25 @@ func dragWindow(hwnd uintptr) {
 	x, y := before.Left+px(40), before.Top+px(24)
 	procSetForeground.Call(hwnd)
 	procSetCursor.Call(uintptr(x), uintptr(y))
-	sendMouse(0x0002, 0, 0) // left button down
-	sendMouse(0x0001, 80, 0)
-	sendMouse(0x0004, 0, 0) // left button up
+	// The page's drag starts after the click, so a burst of SendInput
+	// finishes before it. Hold the button down, then block in the caption
+	// drag while another thread moves and releases.
+	sendMouse(0x0002, 0, 0)
+	done := make(chan struct{})
+	go func() {
+		time.Sleep(80 * time.Millisecond)
+		for i := 0; i < 8; i++ {
+			sendMouse(0x0001, 20, 0)
+			time.Sleep(20 * time.Millisecond)
+		}
+		sendMouse(0x0004, 0, 0)
+		close(done)
+	}()
+	sendMessage(hwnd, wmNcLButtonDown, htCaption, 0)
+	<-done
 	var after winRect
 	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&after)))
-	fmt.Printf("drag dpi=%d from=%d,%d now=%d,%d moved=%t\n", dpi, before.Left, before.Top, after.Left, after.Top, after.Left != before.Left || after.Top != before.Top)
+	fmt.Printf("drag dpi=%d point=%d,%d from=%d,%d now=%d,%d moved=%t\n", dpi, x, y, before.Left, before.Top, after.Left, after.Top, after.Left != before.Left || after.Top != before.Top)
 }
 
 func sendMouse(flags uint32, dx, dy int32) {

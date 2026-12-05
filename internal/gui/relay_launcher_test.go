@@ -55,6 +55,15 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(home), `data-cap="min"`) || !strings.Contains(string(home), `data-cap="close"`) {
 		t.Fatal("minimise and close are missing")
 	}
+	if !strings.Contains(string(home), `src="icons/x6-app.png"`) || strings.Contains(string(home), `class="rh-mark" aria-hidden="true">X6`) {
+		t.Fatal("the header still draws the X6 text badge")
+	}
+	if !strings.Contains(string(home), `postMessage("wails:drag")`) {
+		t.Fatal("a header press does not start a caption drag")
+	}
+	if !strings.Contains(string(css), ".rh-hlabel") {
+		t.Fatal("header button labels cannot be hidden when the bar is narrow")
+	}
 	app, err := os.ReadFile("app.go")
 	if err != nil {
 		t.Fatal(err)

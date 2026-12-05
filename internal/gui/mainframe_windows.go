@@ -44,6 +44,10 @@ func mainWindowMsg(hwnd uintptr, msg uint32, _, lParam uintptr) (uintptr, bool) 
 	case w32.WM_CLOSE:
 		w32.ShowWindow(hwnd, w32.SW_HIDE)
 		return 0, true
+	case w32.WM_NCLBUTTONDBLCLK:
+		// A double-click on the caption would maximise. This window stays
+		// the size the user left it.
+		return 0, true
 	case w32.WM_NCHITTEST:
 		x := int(int16(lParam & 0xffff))
 		y := int(int16((lParam >> 16) & 0xffff))

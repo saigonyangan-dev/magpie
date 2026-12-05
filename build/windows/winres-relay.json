@@ -29,7 +29,7 @@
   "RT_VERSION": {
     "#1": {
       "0000": {
-        "fixed": { "file_version": "0.1.17.2", "product_version": "0.1.17.2" },
+        "fixed": { "file_version": "0.1.17.3", "product_version": "0.1.17.3" },
         "info": {
           "0409": {
             "CompanyName": "x6.ai",

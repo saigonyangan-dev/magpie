@@ -22,6 +22,9 @@ type Saved struct {
 	APIKey       string `json:"api_key,omitempty"`
 	KeyPrefix    string `json:"key_prefix,omitempty"`
 	OrgName      string `json:"org_name,omitempty"`
+	Balance      string `json:"balance,omitempty"`
+	Currency     string `json:"currency,omitempty"`
+	Points       string `json:"points,omitempty"`
 }
 
 // Load reads the session file. A missing file is an empty session, not an
@@ -73,6 +76,7 @@ func ClearSecrets(dir string) (Saved, error) {
 		return Saved{}, err
 	}
 	s.RefreshToken, s.APIKey, s.KeyPrefix, s.OrgName = "", "", "", ""
+	s.Balance, s.Currency, s.Points = "", "", ""
 	if err := Write(dir, s); err != nil {
 		return Saved{}, err
 	}

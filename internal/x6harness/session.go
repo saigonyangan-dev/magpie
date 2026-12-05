@@ -78,6 +78,14 @@ func (a *App) Status() Status {
 		if st.Org == "" {
 			st.Org = a.wallet.Name
 		}
+	} else {
+		// The wallet lives only in memory. After a restart the last
+		// balance on disk is what the account line shows, until a refresh
+		// replaces it. A revoked session keeps that number and sets
+		// NeedsLogin instead of blanking it.
+		st.Balance = s.Balance
+		st.Currency = s.Currency
+		st.Points = s.Points
 	}
 	return st
 }
@@ -163,11 +171,7 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 	n, listErr := ApplyKey(line, s.APIKey)
 	w, werr := a.client().Wallet(ctx, line, tokens.AccessToken, s.DeviceID)
 	if werr == nil {
-		s.OrgName = w.Name
-		_ = Write(a.dir(), s)
-		a.mu.Lock()
-		a.wallet = w
-		a.mu.Unlock()
+		s = a.keepWallet(s, w)
 	}
 	a.startPoll()
 	st := a.Status()
@@ -251,8 +255,23 @@ func (a *App) accessNow(ctx context.Context, line Line, s Saved) string {
 	a.mu.Lock()
 	a.access = tok.AccessToken
 	a.until = time.Now().Add(time.Duration(tok.ExpiresIn) * time.Second)
+	a.needs = false
 	a.mu.Unlock()
 	return tok.AccessToken
+}
+
+// keepWallet remembers the balance beside the org name. The page reads it
+// after the process restarts, before the next wallet call lands.
+func (a *App) keepWallet(s Saved, w Wallet) Saved {
+	s.OrgName = w.Name
+	s.Balance = w.AvailableBalance
+	s.Currency = w.Currency
+	s.Points = w.PointsRemaining
+	_ = Write(a.dir(), s)
+	a.mu.Lock()
+	a.wallet = w
+	a.mu.Unlock()
+	return s
 }
 
 // Stop ends the balance poll. Tests call it.
@@ -316,12 +335,12 @@ func (a *App) pollOnce() error {
 	if err != nil || s.RefreshToken == "" {
 		return err
 	}
-	line, err := LineByID(s.Line)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	line, err := a.pick(ctx, s.Line)
 	if err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
 	access := a.accessNow(ctx, line, s)
 	if access == "" {
 		return nil
@@ -331,11 +350,7 @@ func (a *App) pollOnce() error {
 		return err
 	}
 	s, _ = Load(a.dir())
-	s.OrgName = w.Name
-	_ = Write(a.dir(), s)
-	a.mu.Lock()
-	a.wallet = w
-	a.mu.Unlock()
+	a.keepWallet(s, w)
 	return nil
 }
 

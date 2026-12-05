@@ -135,22 +135,22 @@ var relay = {
       }
     }
     var icon = document.querySelector('link[rel="icon"]');
-    if (icon) icon.setAttribute("href", "icons/x6.png");
+    if (icon) icon.setAttribute("href", "icons/x6-app.png");
     var brand = document.querySelector(".brand .logo");
     if (brand && !brand.querySelector("img")) {
-      brand.innerHTML = '<img src="icons/x6.png" alt="" width="18" height="18" style="width:18px;height:18px;border-radius:4px"><span class="tail" hidden></span>';
+      brand.innerHTML = '<img src="icons/x6-app.png" alt="" width="18" height="18" style="width:18px;height:18px;object-fit:contain"><span class="tail" hidden></span>';
     }
     var marks = document.querySelectorAll(".ic[data-icon='x6']");
     for (var m = 0; m < marks.length; m++) {
       if (marks[m].querySelector("img")) continue;
       marks[m].textContent = "";
       var img = document.createElement("img");
-      img.src = "icons/x6.png";
+      img.src = "icons/x6-app.png";
       img.alt = "";
       img.draggable = false;
       img.width = 16;
       img.height = 16;
-      img.style.cssText = "width:16px;height:16px;border-radius:3px";
+      img.style.cssText = "width:16px;height:16px;object-fit:contain";
       marks[m].append(img);
     }
     var restart = document.querySelectorAll("#about button");

@@ -25,7 +25,8 @@
       langNote: "Chinese Windows (zh-*) uses Chinese. Every other language uses English.",
       updating: "Updating…", rulesKept: "Still using the last rules.", modelsKept: "Still using the last model list.",
       just: " connected",
-      minimize: "Minimize", close: "Close"
+      minimize: "Minimize", close: "Close",
+      relogin: "Sign in again to refresh the balance."
     },
     zh: {
       refresh: "更新", pay: "充值", settings: "设置", back: "返回",
@@ -42,7 +43,8 @@
       langNote: "中文系统（zh-*）显示中文，其他语言显示英文。",
       updating: "正在更新…", rulesKept: "仍使用上一份规则。", modelsKept: "仍使用上次的模型列表。",
       just: "已接入 ",
-      minimize: "最小化", close: "关闭"
+      minimize: "最小化", close: "关闭",
+      relogin: "请重新登录以刷新余额。"
     },
     "zh-TW": {
       refresh: "更新", pay: "充值", settings: "設定", back: "返回",
@@ -59,7 +61,8 @@
       langNote: "中文系統（zh-*）顯示中文，其他語言顯示英文。",
       updating: "正在更新…", rulesKept: "仍使用上一份規則。", modelsKept: "仍使用上次的模型清單。",
       just: "已接入 ",
-      minimize: "最小化", close: "關閉"
+      minimize: "最小化", close: "關閉",
+      relogin: "請重新登入以刷新餘額。"
     }
   };
 
@@ -105,13 +108,13 @@
 
   function header(logged) {
     var pay = logged
-      ? '<a class="rh-hbtn rh-pay" id="rhTopup" href="' + esc((home && home.console) || "https://console.x6.ai") + '">' + PLUS + say("pay") + '</a>'
+      ? '<a class="rh-hbtn rh-pay" id="rhTopup" href="' + esc((home && home.console) || "https://console.x6.ai") + '">' + PLUS + '<span class="rh-hlabel">' + say("pay") + '</span></a>'
       : "";
     var tools = logged
-      ? '<div class="rh-tools"><button class="rh-hbtn" id="rhRefresh" type="button">' + REFRESH + say("refresh") + '</button>' + pay
-        + '<button class="rh-hbtn" id="rhGear" type="button">' + GEAR + say("settings") + '</button></div>'
+      ? '<div class="rh-tools"><button class="rh-hbtn" id="rhRefresh" type="button" title="' + esc(say("refresh")) + '">' + REFRESH + '<span class="rh-hlabel">' + say("refresh") + '</span></button>' + pay
+        + '<button class="rh-hbtn" id="rhGear" type="button" title="' + esc(say("settings")) + '">' + GEAR + '<span class="rh-hlabel">' + say("settings") + '</span></button></div>'
       : "";
-    return '<header class="rh-top"><div class="rh-mark" aria-hidden="true">X6</div>'
+    return '<header class="rh-top"><img class="rh-mark" src="icons/x6-app.png" alt="" width="28" height="28">'
       + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc((home && home.version) || "") + '</span></div>'
       + tools + caps() + '</header>';
   }
@@ -197,10 +200,12 @@
     var installed = cards.filter(function (c) { return c.installed; });
     var missing = cards.filter(function (c) { return !c.installed; });
     var live = polite(err) ? '<div class="rh-live" role="alert">' + esc(polite(err)) + '</div>' : "";
+    var again = s.needsLogin ? '<div class="rh-live" role="alert">' + esc(say("relogin")) + ' <button class="rh-go secondary" id="rhRelogin" type="button">' + say("login") + '</button></div>' : "";
     var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
-    var narrow = '<div class="rh-acctline">' + esc(orgLine(s)) + (s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "") + '</div>'
-      + '<div class="rh-body rh-rows">' + live + banner + cards.map(row).join("") + '</div>';
-    var wide = '<div class="rh-wide">' + live + banner
+    var bal = s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "";
+    var narrow = '<div class="rh-acctline">' + esc(orgLine(s)) + bal + '</div>'
+      + '<div class="rh-body rh-rows">' + live + again + banner + cards.map(row).join("") + '</div>';
+    var wide = '<div class="rh-wide">' + live + again + banner
       + '<section class="rh-account"><div><div class="rh-org">' + esc(orgLine(s)) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
       + '<div class="rh-bal"><div class="rh-k">' + say("balance") + '</div><div class="rh-num">' + esc(s.balance || "—") + '<span>' + esc(s.currency || "USD") + '</span></div>'
       + '<a class="rh-go primary" id="rhPayCard" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + '</a></div></section>'
@@ -277,6 +282,8 @@
     if (back) back.onclick = function () { page = "home"; err = ""; draw(); };
     var login = document.getElementById("rhLogin");
     if (login) login.onclick = function () { startLogin(); };
+    var relog = document.getElementById("rhRelogin");
+    if (relog) relog.onclick = function () { startLogin(); };
     shell.querySelectorAll('#rhLine input').forEach(function (input) {
       input.onchange = function () { linePick = input.value; draw(); };
     });
@@ -356,6 +363,16 @@
     if (act === "reapply") { call("relay/reapply", { id: id }).then(refreshHome); return; }
     if (act === "open") { call("relay/open", { id: id, link: c.kind === "app" && c.link && !c.wired ? c.link : "" }); return; }
   }
+
+  // The WebView2 child window receives the click, so the parent's
+  // HTCAPTION never runs. While the button is down, ask the window to
+  // start a caption drag. A double-click does not maximise.
+  document.addEventListener("mousedown", function (e) {
+    if (!document.body.classList.contains("window")) return;
+    if (e.button !== 0 || e.detail > 1 || !e.target.closest || !e.target.closest("#relayShell .rh-top")) return;
+    if (e.target.closest("button, a, input, label, .rh-tools, .rh-win")) return;
+    if (window.chrome && chrome.webview && chrome.webview.postMessage) chrome.webview.postMessage("wails:drag");
+  }, true);
 
   if (window.relayFixture) {
     home = window.relayFixture;

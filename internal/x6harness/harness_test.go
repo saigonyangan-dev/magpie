@@ -195,7 +195,7 @@ func TestLoginSavesSecretOnce(t *testing.T) {
 		t.Fatalf("%+v", st)
 	}
 	saved, err := Load(dir)
-	if err != nil || saved.APIKey != "sk-test-secret" || saved.RefreshToken != "refresh-1" || saved.DeviceID == "" {
+	if err != nil || saved.APIKey != "sk-test-secret" || saved.RefreshToken != "refresh-1" || saved.DeviceID == "" || saved.Balance != "12.34" || saved.Currency != "USD" {
 		t.Fatalf("%+v %v", saved, err)
 	}
 	info, err := os.Stat(dir + "/" + File)
@@ -230,6 +230,63 @@ func TestLoginSavesSecretOnce(t *testing.T) {
 	saved, _ = Load(dir)
 	if saved.APIKey != "" || saved.RefreshToken != "" || saved.DeviceID != first {
 		t.Fatalf("after logout %+v", saved)
+	}
+}
+
+func TestSavedBalanceSurvivesRestart(t *testing.T) {
+	dir := t.TempDir()
+	err := Write(dir, Saved{
+		DeviceID: "d", Line: "cn", APIKey: "sk", OrgName: "默认组织",
+		Balance: "38.960438", Currency: "USD", Points: "9",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := (&App{Dir: dir}).Status()
+	if !st.LoggedIn || st.Org != "默认组织" || st.Balance != "38.960438" || st.Currency != "USD" || st.Points != "9" {
+		t.Fatalf("%+v", st)
+	}
+	cleared, err := ClearSecrets(dir)
+	if err != nil || cleared.Balance != "" || cleared.Currency != "" || cleared.OrgName != "" || cleared.DeviceID != "d" {
+		t.Fatalf("%+v %v", cleared, err)
+	}
+}
+
+func TestRevokedRefreshKeepsBalance(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /harness/v1/auth/refresh", func(w http.ResponseWriter, r *http.Request) {
+		writeErr(w, 401, "harness.session_revoked", "revoked")
+	})
+	hits := 0
+	mux.HandleFunc("GET /harness/v1/wallet", func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		writeOK(w, Wallet{AvailableBalance: "0", Currency: "USD"})
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	dir := t.TempDir()
+	if err := Write(dir, Saved{
+		DeviceID: "dddddddddddddddddddddddddddddddd", Line: "cn", APIKey: "sk",
+		RefreshToken: "rt", OrgName: "默认组织", Balance: "38.960438", Currency: "USD",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	app := &App{Dir: dir, Client: &Client{HTTP: srv.Client()}, Resolve: func(id string) (Line, error) {
+		return Line{ID: "cn", Harness: srv.URL}, nil
+	}}
+	if err := app.pollOnce(); err != nil {
+		t.Fatal(err)
+	}
+	if hits != 0 {
+		t.Fatalf("wallet was called %d times", hits)
+	}
+	st := app.Status()
+	if !st.NeedsLogin || st.Balance != "38.960438" || st.Currency != "USD" || st.Org != "默认组织" {
+		t.Fatalf("%+v", st)
+	}
+	saved, err := Load(dir)
+	if err != nil || saved.Balance != "38.960438" {
+		t.Fatalf("%+v %v", saved, err)
 	}
 }
 
