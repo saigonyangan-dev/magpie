@@ -1,5 +1,8 @@
 /magpie
 /magpie.exe
+/relay-launcher.exe
+/.gocache/
+/.gomodcache/
 /magpie.app/
 /dist/
 /magpie-dev
@@ -11,4 +14,7 @@
 /.overlay/
 /internal/conptypair/amd64/
 /internal/conptypair/arm64/
+/uploads/
+/rules/*.key
+/internal/caps/*.priv
 /.amp/portals/*

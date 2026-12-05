@@ -126,7 +126,7 @@ func avibe(home string) *Agent {
 				return avibeWire(c, dir, src, there)
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "a model source on Avibe's Models page, for Vibey and the agents it runs"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "a model source on Avibe's Models page, for Vibey and the agents it runs"}}
 			},
 		}},
 	}

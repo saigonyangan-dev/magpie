@@ -28,6 +28,17 @@ func webView2Missing(info map[string]any) bool {
 	return ok && fmt.Sprint(v) == ""
 }
 
+// webView2PVInstalled is whether a WebView2 EdgeUpdate "pv" value means the
+// runtime is there. The Relay Launcher installer uses the same rule: a
+// non-empty pv other than 0.0.0.0, from
+// HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5},
+// HKLM\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5},
+// or HKCU\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}.
+func webView2PVInstalled(pv string) bool {
+	pv = strings.TrimSpace(pv)
+	return pv != "" && pv != "0.0.0.0"
+}
+
 // webView2Notice is the box's title and text in lang (trayLang's), English
 // where it has none. It names the page and winget's package (#1806: ufec
 // asked for the winget way too), and asks whether to open the page; Yes

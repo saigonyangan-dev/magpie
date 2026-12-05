@@ -27,8 +27,8 @@ import (
 	"github.com/yetone/magpie/internal/proc"
 )
 
-// Name is the service's name: magpie.service, com.yetone.magpie.serve.
-const Name = "magpie"
+// Name is the service's name (name.go): magpie.service for upstream,
+// relay-launcher for a relay build.
 
 // Status is what the system says of the service.
 type Status struct {

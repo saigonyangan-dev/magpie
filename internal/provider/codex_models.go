@@ -1049,7 +1049,7 @@ func codexListedIf(shown []Entry, members func(id string) []Member, listed func(
 		if !listed(e) {
 			continue
 		}
-		m := catalog.Model{ID: e.ID, Name: labels[i], Efforts: CodexEfforts(e), Images: e.Images || seen, Context: e.Context, AgentsV2: e.AgentsV2, Codex: e.Codex, Apart: apart[i]}
+		m := catalog.Model{ID: e.ID, Name: labels[i], Efforts: CodexEfforts(e), Images: AgentImages(e, seen), Context: e.Context, AgentsV2: e.AgentsV2, Codex: e.Codex, Apart: apart[i]}
 		m.Compact = CompactFor(s, e, find)
 		CodexTiersWith(&m, e, members, ultra)
 		CodexSeals(&m, e, members)
@@ -1076,6 +1076,9 @@ var codexUnknownLevels = []string{"low", "medium", "high"}
 // models.dev lists without them, one the user said takes no reasoning
 // ask, and a routing group, whose levels are its members'.
 func CodexEfforts(e Entry) []string {
+	if e.EffortsKnown {
+		return slices.Clone(e.Efforts)
+	}
 	if len(e.Efforts) > 0 || !e.levelsUnknown() {
 		return e.Efforts
 	}

@@ -29,13 +29,23 @@ import (
 
 // Model is one entry the picker can offer.
 type Model struct {
-	ID          string // e.g. "claude-sonnet-5"
-	Name        string // display name
-	Provider    string // models.dev provider id
-	Released    string // YYYY-MM-DD, used for ordering
-	Efforts     []string
-	Temperature *bool  // false when the model refuses temperature/top_p
-	Price       *Price // USD per million tokens, when models.dev lists it
+	ID       string // e.g. "claude-sonnet-5"
+	Name     string // display name
+	Provider string // models.dev provider id
+	Released string // YYYY-MM-DD, used for ordering
+	Efforts  []string
+	// EffortsKnown is set when the vendor's list named the levels, including
+	// naming none. A catalog fill does not replace them, and Codex is not
+	// offered a made-up low, medium and high.
+	EffortsKnown bool `json:",omitempty"`
+	// Params are the request fields the vendor's list says the model takes
+	// (supported_parameters). Empty means the list did not say.
+	Params []string `json:",omitempty"`
+	// ForceAdaptive is the vendor's list saying the model thinks adaptively
+	// only (force_adaptive_thinking).
+	ForceAdaptive bool   `json:",omitempty"`
+	Temperature   *bool  // false when the model refuses temperature/top_p
+	Price         *Price // USD per million tokens, when models.dev lists it
 	// Keys, for a vendor whose keys each see models of their own, are the
 	// keys (by fingerprint) whose list has this one; empty is every key.
 	Keys []string `json:",omitempty"`
@@ -2933,8 +2943,8 @@ func parseCodex(b []byte) ([]Model, error) {
 // which Codex's slugs never look like). Read back as Codex's own, they were
 // listed under OpenAI, and kept there after Codex was routed elsewhere.
 func MagpieAdded(etag, slug, description string) bool {
-	return strings.HasSuffix(description, " via magpie") ||
-		strings.Contains(etag, "+magpie-") && strings.Contains(slug, "/")
+	return strings.HasSuffix(description, " "+ownVia()) ||
+		strings.Contains(etag, ownTag()) && strings.Contains(slug, "/")
 }
 
 // EffortRank orders the reasoning levels agents and vendors name, weakest

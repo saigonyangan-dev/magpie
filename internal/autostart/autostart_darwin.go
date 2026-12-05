@@ -12,7 +12,7 @@ import (
 	"github.com/yetone/magpie/internal/lazyre"
 )
 
-const label = "com.yetone.magpie"
+// label is the login item's id (brand.go).
 
 func record() string {
 	home, _ := os.UserHomeDir()

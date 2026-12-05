@@ -52,7 +52,7 @@ func TestCodexCatalogRelaysKnownModelsLevels(t *testing.T) {
 			} `json:"supported_reasoning_levels"`
 		} `json:"models"`
 	}
-	raw := readFile(filepath.Join(home, ".codex", "magpie-models.json"))
+	raw := readFile(filepath.Join(home, ".codex", codexModelsFile()))
 	if err := json.Unmarshal([]byte(raw), &got); err != nil {
 		t.Fatalf("%v: %s", err, raw)
 	}

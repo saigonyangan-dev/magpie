@@ -80,7 +80,7 @@ func pencil(home string) *Agent {
 				return edit.SetJSON(path, edit.KV{Path: key, Value: block()})
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in Pencil's model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in Pencil's model picker"}}
 			},
 		}},
 	}
@@ -124,7 +124,7 @@ func pencilProviderJSON(gw string) map[string]any {
 		e["compat"] = map[string]any{}
 		ms = append(ms, e)
 	}
-	return map[string]any{"name": "magpie", "baseUrl": gw + "/v1", "api": "openai-completions",
+	return map[string]any{"name": productWord(), "baseUrl": gw + "/v1", "api": "openai-completions",
 		"apiKey": agentKeyAt("pencil", gw), "models": ms}
 }
 

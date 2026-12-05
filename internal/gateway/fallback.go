@@ -2739,6 +2739,12 @@ func passing(status int, header http.Header, body []byte, again int) (time.Durat
 		// connection a moment later may not be (#5182: answered 12s on);
 		// the try goes out on a new one (regionFresh)
 		return wait, again < lastRetries
+	case requestBusy(status, body):
+		// a relay's 400 "服务暂时不可用，请稍后重试": the same account a
+		// moment later answers. Not the group's patience (busy stays
+		// false): when it is still busy after these tries the agent has
+		// the error, worded so it can ask again (saysBusy).
+		return wait, again < lastRetries
 	}
 	return 0, false
 }
@@ -3463,12 +3469,14 @@ func (h *holdWriter) see(b []byte) {
 	h.tail = append(h.tail[:0], buf[max(len(buf)-32, 0):]...)
 }
 
-// holdLongest is the longest a stream is held waiting for its first
-// content, and holdMost the most of it.
-const (
-	holdLongest = 15 * time.Second
-	holdMost    = 1 << 20
-)
+// holdMost is the most of a stream that is held waiting for its first
+// content.
+const holdMost = 1 << 20
+
+// holdLongest is how long a stream is held waiting for its first content.
+// A test shortens it. A stream of only comments is asked again at this
+// point instead of being let through.
+var holdLongest = 15 * time.Second
 
 // holdBuffered is how long a stream is held once the ChatGPT backend has
 // said it holds the reply back for extra safety checks (response.metadata,
@@ -3676,21 +3684,35 @@ func (h *holdWriter) scan() {
 	if h.thinking {
 		longest = max(longest, holdThinking)
 	}
-	if h.keptQuiet() {
-		// a stream of nothing but its frames — response.created, pings,
-		// an empty message begun — while its agent is kept alive with
-		// comments: let through at 15s, the 200 the agent then had made
-		// the vendor's server_is_overloaded 21s later the agent's error,
-		// with the group's next member never asked (#1418)
+	// A stream with no event — nothing, or only ": keepalive" — is not a
+	// lead the agent is waiting out. It is asked again at holdLongest,
+	// even while comments keep the client alive, so the next protocol is
+	// tried before a client's 50s timeout. A real lead (response.created,
+	// an empty message) still waits holdLead: letting that 200 through
+	// made the vendor's later server_is_overloaded the agent's error
+	// (#1418).
+	silent := !h.spoke && !h.thinking && !h.buffered && streamSaidNothing(h.held.Bytes())
+	if h.keptQuiet() && !silent {
 		longest = max(longest, holdLead)
 	}
 	// a group that asks the next member when one is slow to start holds
 	// the stream until then, for nothing of it to have reached the agent
 	waiting := h.firstWait > 0 && h.first.first == 0
-	if waiting {
+	if waiting && !silent {
 		longest = max(longest, h.firstWait+time.Second)
 	}
 	if h.held.Len() > holdMost || time.Since(h.since) > longest {
+		// Comments and nothing else, held until the stream would be
+		// let through: the upstream is still open and has said no
+		// reply. Asked again once, rather than handed to the agent as
+		// a 200 of ": keepalive" until the client's own timeout.
+		if (silent && time.Since(h.since) > holdLongest) || (!h.spoke && !h.thinking && len(bytes.TrimSpace(h.held.Bytes())) > 0 && streamSaidNothing(h.held.Bytes())) {
+			h.failure, h.failMsg = http.StatusBadGateway, emptyReply
+			if h.stop != nil {
+				h.stop()
+			}
+			return
+		}
 		h.flow()
 		return
 	}
@@ -4009,6 +4031,16 @@ func (h *holdWriter) errBody() []byte {
 // nothing said: a reply held whole, or an error status that is one.
 func (h *holdWriter) settle() {
 	defer h.settleLegal()
+	// A 200 whose body is only SSE comments (or nothing) said no reply.
+	// The upstream closed after ": keepalive", which a held try also
+	// sends the agent once keepHeldAfter has passed, and that 200 was
+	// released as the answer. Asked again once, as any empty reply is
+	// (emptyRetries, passing); the next try's events follow the comments
+	// already sent.
+	if h.commentOnlyEnd() {
+		h.failure, h.failMsg = http.StatusBadGateway, emptyReply
+		h.passing = false
+	}
 	if h.passing || h.failure != 0 {
 		return
 	}
@@ -4059,6 +4091,37 @@ func (h *holdWriter) settle() {
 		// answer
 		h.failure, h.failMsg = http.StatusBadGateway, didNotStream+": "+provider.APIError(h.held.Bytes(), "unexpected reply")
 	}
+}
+
+// commentOnlyEnd reports a finished 200 that carried no reply: no text,
+// reasoning or call, and no data event. A comment is not one. An empty
+// body is not one either.
+func (h *holdWriter) commentOnlyEnd() bool {
+	if h.spoke || h.thinking || h.refused || h.failure != 0 || h.looped != "" {
+		return false
+	}
+	if h.status == 0 || h.status >= 400 {
+		return false
+	}
+	b := h.held.Bytes()
+	if len(bytes.TrimSpace(b)) == 0 {
+		// A reply that already passed was flushed out of the buffer.
+		// An upstream that sent no bytes was not.
+		return !h.passing
+	}
+	return streamSaidNothing(b)
+}
+
+// streamSaidNothing reports whether b is a stream that never sent an
+// event: empty, or SSE comments and blank lines only.
+func streamSaidNothing(b []byte) bool {
+	if len(bytes.TrimSpace(b)) == 0 {
+		return true
+	}
+	if bytes.Contains(b, []byte("data:")) {
+		return false
+	}
+	return commentOnly(b)
 }
 
 // settleLegal reads a try that failed with a 451 (legalRefused) as the

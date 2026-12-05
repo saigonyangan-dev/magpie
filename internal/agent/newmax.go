@@ -126,7 +126,7 @@ func newMax(home string) *Agent {
 				return write(v != "")
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in NewMax's model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in NewMax's model picker"}}
 			},
 		}},
 	}
@@ -170,7 +170,7 @@ type newMaxEntry struct {
 // once, at most 20, with the context windows magpie knows.
 func newMaxEntryFor(gw string) newMaxEntry {
 	key := agentKeyAt("newmax", gw)
-	e := newMaxEntry{ID: newMaxID, Name: "magpie", BaseURL: gw, APIKey: key, APIKeys: []string{key},
+	e := newMaxEntry{ID: newMaxID, Name: productWord(), BaseURL: gw, APIKey: key, APIKeys: []string{key},
 		APIKeyField: "ANTHROPIC_AUTH_TOKEN", APIFormat: "anthropic", Models: []string{}, Enabled: true, CanDelete: true}
 	seen := map[string]bool{}
 	for _, m := range sharedModels("newmax") {

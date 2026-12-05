@@ -247,7 +247,7 @@ func orca(home, cfg string) *Agent {
 				return nil
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: orcaNote}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: orcaNote}}
 			},
 		}},
 	}

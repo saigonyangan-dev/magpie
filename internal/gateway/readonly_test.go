@@ -34,6 +34,7 @@ var readOnlyRefused = []string{
 	// the chat page's models, its chat, files and speech
 	"GET " + ChatPagePath + "/models",
 	"POST " + ChatPagePath + "/anthropic/v1/messages",
+	"POST /v1/files", "DELETE /v1/files/{id}",
 	"POST " + ChatPagePath + "/anthropic/v1/files",
 	"DELETE " + ChatPagePath + "/anthropic/v1/files/{id}",
 	"POST " + ChatPagePath + "/v1/tools/asr",

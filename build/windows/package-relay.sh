@@ -1,0 +1,134 @@
+#!/bin/sh
+# Windows customer build of Relay Launcher: GUI exe (WebView2, no cgo, so
+# it cross-compiles), an NSIS installer, and a portable zip.
+# Run from anywhere:  sh build/windows/package-relay.sh
+set -eu
+cd "$(dirname "$0")/../.."
+
+mkdir -p dist/relay
+go run ./build/assetpack internal/gui/assets internal/gui/assets.zip
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -tags relayonly -ldflags="-s -w" -o internal/update/launcher-amd64.com ./internal/update/launcher
+go run github.com/tc-hib/go-winres@v0.3.3 make --in build/windows/winres-relay.json \
+  --arch amd64 --out rsrc --file-version 0.1.17.17 --product-version 0.1.17.17
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build \
+  -tags "production,relayonly,comlauncher,packedassets,grpcnotrace" \
+  -trimpath -ldflags "-s -w -X main.version=v0.1.17-relay -H windowsgui" \
+  -o dist/relay/RelayLauncher.exe .
+rm -f rsrc_windows_*.syso
+# RelayLauncher.com runs the program named in its trailer. Named this way,
+# a terminal's RelayLauncher resolves to the console helper, which starts
+# RelayLauncher.exe.
+python3 - << 'PY'
+from pathlib import Path
+launcher = Path("internal/update/launcher-amd64.com").read_bytes()
+magic = b"\x00relay-launcher-com-target"
+Path("dist/relay/RelayLauncher.com").write_bytes(launcher + b"\x00RelayLauncher.exe" + magic)
+PY
+cat > dist/relay/README.txt << 'EOF'
+Relay Launcher
+
+English
+Double-click RelayLauncher.exe, or use the Start menu shortcut from the installer.
+In a terminal, RelayLauncher.com beside it runs that program. Settings stay in %USERPROFILE%\.config\relay-launcher.
+The installer installs Microsoft Edge WebView2 if it is not already installed.
+The portable zip does not. The window needs that runtime.
+This build does not replace itself from an update feed.
+relay-rules.json is the signed rules copy shipped with this installer. The launcher uses a newer signed copy from GitHub when that file verifies, then from x6.ai when that address is still configured.
+The window follows the Windows display language: any Chinese (zh-*) is Chinese, and every other language is English. Settings can switch that.
+Built on magpie (MIT), © yetone.
+
+简体中文
+双击 RelayLauncher.exe，或使用安装程序创建的开始菜单快捷方式。
+在终端中，旁边的 RelayLauncher.com 会启动这个程序。设置保存在 %USERPROFILE%\.config\relay-launcher。
+安装程序会在缺少时安装 Microsoft Edge WebView2。便携 zip 不会安装。窗口需要这个运行时。
+此版本不会从更新源自行替换。
+relay-rules.json 是随安装程序附带的已签名规则。启动器会在校验通过后使用 GitHub 上更新的签名副本，再使用仍配置着的 x6.ai 地址。
+窗口跟随 Windows 显示语言：任何中文（zh-*）显示中文，其他语言显示英文。可以在设置里切换。
+基于 magpie（MIT），© yetone。
+
+繁體中文
+按兩下 RelayLauncher.exe，或使用安裝程式建立的開始功能表捷徑。
+在終端機中，旁邊的 RelayLauncher.com 會啟動這個程式。設定保存在 %USERPROFILE%\.config\relay-launcher。
+安裝程式會在缺少時安裝 Microsoft Edge WebView2。可攜式 zip 不會安裝。視窗需要這個執行階段。
+此版本不會從更新來源自行替換。
+relay-rules.json 是隨安裝程式附帶的已簽名規則。啟動器會在驗證通過後使用 GitHub 上更新的簽名複本，再使用仍設定著的 x6.ai 位址。
+視窗跟隨 Windows 顯示語言：任何中文（zh-*）顯示中文，其他語言顯示英文。可以在設定裡切換。
+基於 magpie（MIT），© yetone。
+EOF
+cp rules/relay-rules.json rules/relay-rules.json.sig dist/relay/
+node build/check-relay-visible.mjs dist/relay/RelayLauncher.exe
+# The published setup is the slim installer. It downloads the Evergreen
+# bootstrapper when WebView2 is missing. RELAY_OFFLINE=1 also builds
+# Setup-Offline.exe, which embeds the standalone runtime. That file is
+# not part of the release.
+makensis -DROOT="$(pwd)" build/windows/relay-launcher.nsi
+if [ "${RELAY_OFFLINE:-}" = 1 ]; then
+WV2=dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe
+if [ ! -s "$WV2" ]; then
+  curl -fsSL -o "$WV2" -L "https://go.microsoft.com/fwlink/p/?LinkId=2124701"
+fi
+python3 - << 'PY'
+from pathlib import Path
+p = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
+size = p.stat().st_size
+if p.read_bytes()[:2] != b"MZ" or size < 50_000_000:
+    raise SystemExit(f"WebView2 offline installer is not usable ({size} bytes)")
+print(f"WebView2 offline installer bytes {size}")
+PY
+makensis -DROOT="$(pwd)" -DOFFLINE build/windows/relay-launcher.nsi
+python3 - << 'PY'
+import struct, zlib
+from pathlib import Path
+setup_path = Path("dist/RelayLauncher-Setup-Offline.exe")
+wv = Path("dist/relay/MicrosoftEdgeWebView2RuntimeInstallerX64.exe")
+setup = setup_path.read_bytes()
+sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
+at = setup.find(sig)
+if at < 0 or at + 28 > len(setup):
+    raise SystemExit("setup has no NSIS header")
+hdr_len = struct.unpack_from("<I", setup, at + 24)[0]
+compressed = hdr_len & 0x80000000
+hdr_len &= 0x7FFFFFFF
+blob = setup[at + 28:at + 28 + hdr_len]
+header = zlib.decompress(blob, -15) if compressed else blob
+text = header.decode("utf-16le", "replace")
+need = [
+    r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    r"Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+    "Installing WebView2 runtime…",
+    "MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
+    "/silent /install",
+    "0.0.0.0",
+]
+for s in need:
+    if s not in text:
+        raise SystemExit(f"NSIS header missing {s}")
+if setup_path.stat().st_size < wv.stat().st_size + 20_000_000:
+    raise SystemExit("setup is not large enough to contain the offline installer")
+print("offline setup bytes", setup_path.stat().st_size)
+PY
+fi
+python3 - << 'PY'
+import struct, zlib
+from pathlib import Path
+slim_path = Path("dist/RelayLauncher-Setup.exe")
+slim = slim_path.read_bytes()
+if slim_path.stat().st_size > 80_000_000:
+    raise SystemExit("slim setup is too large to be without the offline runtime")
+sig = struct.pack("<I", 0xDEADBEEF) + b"NullsoftInst"
+at = slim.find(sig)
+hdr_len = struct.unpack_from("<I", slim, at + 24)[0] & 0x7FFFFFFF
+blob = slim[at + 28:at + 28 + hdr_len]
+header = zlib.decompress(blob, -15)
+text = header.decode("utf-16le", "replace")
+if "https://go.microsoft.com/fwlink/p/?LinkId=2124703" not in text:
+    raise SystemExit("slim setup does not download the Evergreen bootstrapper")
+if "MicrosoftEdgeWebView2RuntimeInstallerX64.exe" in text:
+    raise SystemExit("slim setup still embeds the offline installer")
+print("slim setup bytes", slim_path.stat().st_size)
+PY
+rm -f dist/RelayLauncher-windows-amd64.zip
+( cd dist/relay && zip -q ../RelayLauncher-windows-amd64.zip RelayLauncher.exe RelayLauncher.com README.txt relay-rules.json relay-rules.json.sig )
+echo "dist/RelayLauncher-Setup.exe"
+echo "dist/RelayLauncher-windows-amd64.zip"

@@ -85,7 +85,7 @@ func raycast(home string) *Agent {
 			},
 			Set: func(v string) error { return write(v != "") },
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in Raycast AI's model picker (Raycast Pro)"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in Raycast AI's model picker (Raycast Pro)"}}
 			},
 		}},
 	}
@@ -136,7 +136,7 @@ func raycastProviderYAML(gw string) raycastProvider {
 			ReasoningEffort: raycastSupported{len(m.Efforts) > 0},
 		}})
 	}
-	return raycastProvider{ID: magpieID, Name: "magpie", BaseURL: gw + "/v1",
+	return raycastProvider{ID: magpieID, Name: productWord(), BaseURL: gw + "/v1",
 		APIKeys: map[string]string{magpieID: agentKeyAt("raycast", gw)}, Models: ms}
 }
 

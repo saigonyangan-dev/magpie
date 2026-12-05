@@ -556,6 +556,10 @@ then the vendor's order. Other compares no versions, since its numbers
 belong to different makers: day, then the vendor's order. Only the order
 drawn changes: with
 none picked the vendor's first 24 are still the ones served.
+A Relay Launcher build serves the X6 relay's whole list instead
+(`exposesEveryModel` in [`exposes_all_relay.go`](../../internal/provider/exposes_all_relay.go)):
+that list is every model the key can call, and the first 24 was the
+launcher's own cap. A pick the user saved is still only those models.
 
 Every other list a model is picked from puts each provider's models the
 newest first the same way: by day, two of a day by name, and the undated

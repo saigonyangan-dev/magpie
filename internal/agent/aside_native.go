@@ -425,7 +425,7 @@ func asideImages(drawers func(provider.Provider) []catalog.Model) []Option {
 		}
 		for _, m := range drawers(p) {
 			ref := p.ID + "/" + m.ID
-			out = append(out, Option{Value: "magpie/" + ref, Ref: ref, Label: m.Name, Group: p.Name, Icon: p.Icon, Note: "image generation · via magpie"})
+			out = append(out, Option{Value: "magpie/" + ref, Ref: ref, Label: m.Name, Group: p.Name, Icon: p.Icon, Note: "image generation · " + viaPhrase()})
 		}
 	}
 	return out

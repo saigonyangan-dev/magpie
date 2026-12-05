@@ -636,7 +636,7 @@ func (c *kunClient) connect(s kunState, m string) (kunState, error) {
 	models := kunModels(m)
 	return c.call("POST", "/v1/model-connections/connect", map[string]any{
 		"expectedRevision": s.Revision,
-		"id":               magpieID, "name": "magpie",
+		"id":               magpieID, "name": productWord(),
 		"kind": "http", "authType": "api-key",
 		"baseUrl": gatewayV1(), "endpointFormat": "chat_completions",
 		"credential": agentKey("kun"),

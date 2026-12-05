@@ -818,7 +818,7 @@ func plugged(at place, p *agentplug.Agent) *Agent {
 				return nil
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie"}}
 			},
 		}}
 	}

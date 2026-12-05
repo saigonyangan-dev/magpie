@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"log"
 	"reflect"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -42,6 +44,18 @@ func SyncCatalog() {
 	}
 	syncing.running = true
 	syncing.Unlock()
+	// A panic in one agent's sync (DesktopInferenceModels indexing past
+	// the catalog) must not kill the process: startup runs this in the
+	// background, and an unrecovered panic takes the launcher down.
+	defer func() {
+		if rec := recover(); rec != nil {
+			log.Printf("sync catalog: %v\n%s", rec, debug.Stack())
+			syncing.Lock()
+			syncing.running = false
+			syncing.again = false
+			syncing.Unlock()
+		}
+	}()
 	for {
 		// the catalog built once for every agent's lists, not for each
 		// look-up of each (thousands at magpie's start, with 30 providers)
@@ -52,18 +66,17 @@ func SyncCatalog() {
 		// round); a write is made from what is on the disk (edit.Read)
 		unhold := filememo.Hold()
 		renaming := setToFoundGroups()
-		for _, a := range All() {
-			// a provider named magpie written by hand is the user's, its
-			// model list too (handWired)
-			if a.Sync != nil && !a.handWired() && (!a.ListOnly || a.Wired()) {
-				_ = synced(a.Sync)
+		func() {
+			defer func() {
+				if rec := recover(); rec != nil {
+					log.Printf("sync catalog: %v\n%s", rec, debug.Stack())
+				}
+			}()
+			for _, a := range All() {
+				syncOne(a, renaming[a.ID])
 			}
-			// a field magpie set to a found group's id before (autoref.go)
-			if renaming[a.ID] {
-				a.renameFoundGroups()
-			}
-		}
-		syncOtherCodexCatalogs()
+			syncOtherCodexCatalogs()
+		}()
 		unhold()
 		release()
 		syncing.Lock()
@@ -74,6 +87,25 @@ func SyncCatalog() {
 		}
 		syncing.again = false
 		syncing.Unlock()
+	}
+}
+
+// syncOne runs one agent's catalog sync. A panic is logged and swallowed
+// so the agents after it still run and the process stays up.
+func syncOne(a *Agent, rename bool) {
+	defer func() {
+		if rec := recover(); rec != nil {
+			log.Printf("sync %s: %v\n%s", a.ID, rec, debug.Stack())
+		}
+	}()
+	// a provider named magpie written by hand is the user's, its
+	// model list too (handWired)
+	if a.Sync != nil && !a.handWired() && (!a.ListOnly || a.Wired()) {
+		_ = synced(a.Sync)
+	}
+	// a field magpie set to a found group's id before (autoref.go)
+	if rename {
+		a.renameFoundGroups()
 	}
 }
 

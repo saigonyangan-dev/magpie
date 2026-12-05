@@ -7,8 +7,8 @@ import (
 	"strings"
 )
 
-// magic ends the file; the app's name is just before it, after a NUL.
-const magic = "\x00magpie-com-target"
+// fileMagic ends the file; the app's name is just before it, after a NUL
+// (trailer.go).
 
 // tail is how much of the file's end is read for the name: a file name
 // of 255 UTF-16 units is at most 765 bytes of UTF-8.
@@ -21,8 +21,9 @@ func targetName(self string) string {
 		defer f.Close()
 		if st, err := f.Stat(); err == nil && st.Size() > tail {
 			b := make([]byte, tail)
-			if _, err := f.ReadAt(b, st.Size()-tail); err == nil && bytes.HasSuffix(b, []byte(magic)) {
-				b = b[:len(b)-len(magic)]
+			mark := []byte(fileMagic())
+			if _, err := f.ReadAt(b, st.Size()-tail); err == nil && bytes.HasSuffix(b, mark) {
+				b = b[:len(b)-len(mark)]
 				if name := string(b[bytes.LastIndexByte(b, 0)+1:]); name != "" && filepath.Base(name) == name {
 					return name
 				}
@@ -62,5 +63,5 @@ func opensWindow(args []string) bool {
 	case "app", "gui", "tray", "panel", "-Embedding":
 		return true
 	}
-	return strings.HasPrefix(strings.ToLower(args[0]), "magpie:")
+	return strings.HasPrefix(strings.ToLower(args[0]), schemePrefix())
 }

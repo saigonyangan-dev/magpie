@@ -11,18 +11,25 @@ import (
 	"github.com/yetone/magpie/internal/appdir"
 )
 
-const schemeKey = `Software\Classes\magpie`
-
-// unregisterScheme takes out the magpie:// and ccswitch:// handlers the app
-// registered while they open exe, or an exe that is gone.
+// unregisterScheme takes out the URL handlers the app registered while
+// they open exe, or an exe that is gone. A relay build also takes out a
+// magpie:// handler left pointing at this exe.
 func unregisterScheme(exe string) error {
-	return errors.Join(removeSchemeKey(schemeKey, exe), removeSchemeKey(`Software\Classes\ccswitch`, exe))
+	errs := []error{removeSchemeKey(schemeKey, exe), removeSchemeKey(`Software\Classes\ccswitch`, exe)}
+	for _, key := range extraSchemeKeys() {
+		errs = append(errs, removeSchemeKey(key, exe))
+	}
+	return errors.Join(errs...)
 }
 
 func removeSchemeKey(key, exe string) error {
 	k, err := registry.OpenKey(registry.CURRENT_USER, key+`\shell\open\command`, registry.QUERY_VALUE)
 	if err != nil {
-		return nil
+		// no command subkey: our own scheme key is still ours to remove
+		if key != schemeKey {
+			return nil
+		}
+		return deleteSchemeTree(key)
 	}
 	v, _, _ := k.GetStringValue("")
 	k.Close()
@@ -31,6 +38,10 @@ func removeSchemeKey(key, exe string) error {
 			return nil // another magpie's
 		}
 	}
+	return deleteSchemeTree(key)
+}
+
+func deleteSchemeTree(key string) error {
 	for _, sub := range []string{`\shell\open\command`, `\shell\open`, `\shell`, `\DefaultIcon`, ``} {
 		if err := registry.DeleteKey(registry.CURRENT_USER, key+sub); err != nil && err != registry.ErrNotExist {
 			return err
@@ -62,17 +73,24 @@ func profiles(appData, exeName, noted string) []string {
 		return nil
 	}
 	var out []string
-	for _, p := range []string{filepath.Join(appData, exeName), noted} {
-		if p == "" || !strings.EqualFold(filepath.Clean(filepath.Dir(p)), filepath.Clean(appData)) {
-			continue
-		}
-		if len(out) > 0 && strings.EqualFold(filepath.Clean(out[0]), filepath.Clean(p)) {
-			continue
-		}
-		if _, err := os.Stat(filepath.Join(p, "EBWebView")); err != nil {
-			continue
-		}
-		out = append(out, p)
+	// the profile named after this exe, even before WebView2 has written
+	// EBWebView into it (a start that stopped short still leaves the folder)
+	if own := filepath.Join(appData, exeName); dirExists(own) {
+		out = append(out, own)
 	}
-	return out
+	if noted == "" || !strings.EqualFold(filepath.Clean(filepath.Dir(noted)), filepath.Clean(appData)) {
+		return out
+	}
+	if len(out) > 0 && strings.EqualFold(filepath.Clean(out[0]), filepath.Clean(noted)) {
+		return out
+	}
+	if _, err := os.Stat(filepath.Join(noted, "EBWebView")); err != nil {
+		return out
+	}
+	return append(out, noted)
+}
+
+func dirExists(p string) bool {
+	st, err := os.Stat(p)
+	return err == nil && st.IsDir()
 }

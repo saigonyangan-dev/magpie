@@ -6,7 +6,8 @@ import "strings"
 // magpie's models. It is how magpie tells the rows it wrote from the
 // agent's own and the user's (Claude Code's modelPicker, Paseo's
 // additionalModels), so it stays when the rest is cut (#8645).
-const ViaMagpie = "via magpie"
+// ViaMagpie is the words an agent's model list ends a row with
+// (vianote_word.go).
 
 // ViaNote is the description an agent's list gives e beside label, the
 // name that list calls it (#8645, imty42): its provider's name, or

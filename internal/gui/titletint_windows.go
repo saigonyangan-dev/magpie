@@ -39,7 +39,10 @@ func windowChrome(theme string) (application.WindowsWindow, application.RGBA) {
 	dark := theme == "dark" || theme != "light" && w32.IsCurrentlyDarkMode()
 	light, night := application.NewRGBPtr(0xf4, 0xf4, 0xf6), application.NewRGBPtr(0x1a, 0x1a, 0x1e)
 	opts := application.WindowsWindow{
-		Theme: application.Light,
+		// app-region: drag on the page header is HTCAPTION, so the
+		// frameless window moves from that bar (WebView2 non-client regions).
+		NonClientRegionSupport: true,
+		Theme:                  application.Light,
 		CustomTheme: application.ThemeSettings{
 			LightModeActive:   &application.WindowTheme{TitleBarColour: light},
 			LightModeInactive: &application.WindowTheme{TitleBarColour: light},

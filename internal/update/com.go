@@ -29,17 +29,12 @@ import (
 // (the Makefile's -buildvcs=false), or every update wrote a new magpie.com
 // (lucky_eagle_38410 on Discord, TestLauncherSameAtEveryCommit).
 
-// ComEnv is set by magpie.com for the app it runs: the standard handles it
-// hands over are the terminal's console or a redirection, and its console
-// is the one to borrow (cli's console_windows.go).
-const ComEnv = "MAGPIE_COM"
+// ComEnv is set by the companion for the app it runs: the standard handles
+// it hands over are the terminal's console or a redirection, and its
+// console is the one to borrow (cli's console_windows.go).
+// ComEnv is the variable the companion sets (com_brand.go).
 
-// comName is the companion's file name; it runs as `magpie`.
-const comName = "magpie.com"
-
-// comMagic ends magpie.com; the app it runs is named just before it,
-// after a NUL (launcher's targetName).
-const comMagic = "\x00magpie-com-target"
+// comName, comMagic and comOwner are in com_brand.go.
 
 // comLauncher is the launcher program, built for this system and put in
 // the Windows app by `make release-windows` (com_embed_windows_*.go); nil
@@ -88,18 +83,7 @@ func comRuns(cmd, exe string) bool {
 	return strings.EqualFold(comTarget(b), filepath.Base(exe))
 }
 
-// comOwner says whether exe is the program a magpie.com in its folder
-// should run: a magpie.exe there is what `magpie` ran before, so another
-// copy beside it (magpie-windows-amd64 (1).exe) leaves it be.
-func comOwner(exe string) bool {
-	if strings.EqualFold(filepath.Base(exe), "magpie.exe") {
-		return true
-	}
-	st, err := os.Stat(filepath.Join(filepath.Dir(exe), "magpie.exe"))
-	return err != nil || st.IsDir()
-}
-
-// EnsureCompanion writes the magpie.com that runs exe beside it when a
+// EnsureCompanion writes the companion that runs exe beside it when a
 // terminal runs magpie from that folder (on PATH, or a magpie.com or
 // magpie.cmd there), or brings one there up to this version. Nothing in
 // a build without the launcher, or when it is as it should be already.
@@ -137,9 +121,9 @@ func writeCom(launcher []byte, exe string) (string, error) {
 	if b, err := os.ReadFile(p); err == nil && bytes.Equal(b, want) {
 		return p, nil
 	}
-	f, err := os.CreateTemp(filepath.Dir(p), ".magpie-com-*")
+	f, err := os.CreateTemp(filepath.Dir(p), comTemp())
 	if err != nil {
-		return "", fmt.Errorf("writing %s, which runs %s as magpie: %w", p, filepath.Base(exe), err)
+		return "", fmt.Errorf("writing %s, which runs %s as %s: %w", p, filepath.Base(exe), comLabel(), err)
 	}
 	tmp := f.Name()
 	_, err = f.Write(want)
@@ -155,7 +139,7 @@ func writeCom(launcher []byte, exe string) (string, error) {
 	}
 	if err != nil {
 		os.Remove(tmp)
-		return "", fmt.Errorf("writing %s, which runs %s as magpie: %w", p, filepath.Base(exe), err)
+		return "", fmt.Errorf("writing %s, which runs %s as %s: %w", p, filepath.Base(exe), comLabel(), err)
 	}
 	return p, nil
 }

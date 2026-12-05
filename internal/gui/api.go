@@ -1363,6 +1363,8 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		webPage.Store(true)
 	}
 	mux := http.NewServeMux()
+	harnessRoutes(mux, w)
+	relayHomeRoutes(mux, w)
 	page := devPage(revalidated(http.FileServer(http.FS(staticFS()))))
 	markRoutes(mux, page)
 	mux.Handle("/", http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
@@ -1388,6 +1390,14 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// and the text size, which the Mac's header measures against the
 		// traffic lights
 		boot := map[string]any{"lang": s.Lang, "theme": s.Theme, "textSize": s.TextSize, "web": isWeb(w)}
+		// a customer build says so before the first paint; the page's
+		// relay.js then uses the name. Absent, the page stays magpie.
+		if name := productName(); name != "magpie" {
+			boot["product"] = name
+		}
+		if updatesOff() {
+			boot["noUpdates"] = true
+		}
 		// and the version that served the page: a browser's page reloads
 		// once another answers in its place (visamzh on X), as after its
 		// own restart to update (backAsNew)
@@ -1499,7 +1509,7 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// here so app.js's core carries no code for it (applyPrefs keeps
 		// it current); the app's windows keep "magpie"
 		if n, ok := boot["name"].(string); ok && isWeb(w) {
-			t, _ := json.Marshal(n + " · magpie")
+			t, _ := json.Marshal(n + " · Relay Launcher")
 			out = append(append(append(out, "document.title = "...), t...), ";\n"...)
 		}
 		// and the icons and window colours in the accent (webappmark.go)

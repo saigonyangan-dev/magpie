@@ -320,8 +320,8 @@ func TestT3CodeEfforts(t *testing.T) {
 	}{
 		{"codex/gpt-6", []string{"none", "minimal", "low", "medium", "high", "xhigh"}, []opt{{"low", false}, {"medium", true}, {"high", false}, {"xhigh", false}}, true},
 		{"ds/deepseek-v4", []string{"high", "max"}, []opt{{"high", true}, {"max", false}}, true},
-		{"claude/claude-opus-4-6", []string{"low", "medium", "high", "xhigh", "max"}, []opt{{"low", false}, {"medium", true}, {"high", false}, {"max", false}}, true},
-		{"claude/claude-haiku-4-5", []string{"low", "medium", "high"}, nil, true},
+		{"claude/claude-opus-4-6", []string{"low", "medium", "high", "xhigh", "max"}, []opt{{"low", false}, {"medium", true}, {"high", false}, {"xhigh", false}, {"max", false}}, true},
+		{"claude/claude-haiku-4-5", []string{"low", "medium", "high"}, []opt{{"low", false}, {"medium", true}, {"high", false}}, true},
 		{"glm/glm-4.6", []string{"none", "minimal"}, nil, true},
 		{"glm/glm-4.6", []string{"none"}, nil, false},
 		{"glm/glm-4.6", nil, nil, false},

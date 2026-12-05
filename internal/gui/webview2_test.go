@@ -40,7 +40,12 @@ func TestWebView2Notice(t *testing.T) {
 		if !strings.Contains(body, "winget install Microsoft.EdgeWebView2Runtime") {
 			t.Errorf("%s: no winget command in %q", lang, body)
 		}
-		if !strings.Contains(body, "magpie web") || !strings.Contains(body, "magpie tui") {
+		relay := strings.Contains(title, "Relay Launcher")
+		if relay {
+			if strings.Contains(title, "magpie") || strings.Contains(body, "magpie") {
+				t.Errorf("%s: still says magpie: %q / %q", lang, title, body)
+			}
+		} else if !strings.Contains(body, "magpie web") || !strings.Contains(body, "magpie tui") {
 			t.Errorf("%s: doesn't say what works without it: %q", lang, body)
 		}
 		if strings.Contains(body, "%!") {
@@ -53,8 +58,27 @@ func TestWebView2Notice(t *testing.T) {
 	if _, body := webView2Notice("zh"); !strings.Contains(body, "运行时") {
 		t.Errorf("zh isn't Chinese: %q", body)
 	}
-	if title, _ := webView2Notice("pt"); title != "magpie needs WebView2" {
+	en, _ := webView2Notice("en")
+	if title, _ := webView2Notice("pt"); title != en {
 		t.Errorf("pt: %q, want English", title)
+	}
+}
+
+func TestWebView2PVInstalled(t *testing.T) {
+	for _, c := range []struct {
+		pv   string
+		want bool
+	}{
+		{"", false},
+		{"   ", false},
+		{"0.0.0.0", false},
+		{"0.0.0.0 ", false},
+		{"120.0.2210.91", true},
+		{"1.0.0.0", true},
+	} {
+		if got := webView2PVInstalled(c.pv); got != c.want {
+			t.Errorf("%q: %v, want %v", c.pv, got, c.want)
+		}
 	}
 }
 

@@ -521,6 +521,41 @@ const claudeCapsMax = 8000
 
 // claudeCaps is what Claude Code is told a model at these levels can do:
 // effort for any, xhigh_effort and max_effort for those levels.
+// claudeLevelNames keeps the levels Claude Code can be told (its effort,
+// xhigh_effort and max_effort), in that order. A level the vendor didn't
+// list is not added: Claude Code would offer it, send it, and a refusal
+// then hides the control.
+func claudeLevelNames(levels []string) []string {
+	var out []string
+	for _, l := range claudeEfforts {
+		if contains(levels, l) {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// mergeClaudeCaps is the union of two capability lists, in claudeCaps' order.
+func mergeClaudeCaps(a, b string) string {
+	has := map[string]bool{}
+	for _, s := range strings.Split(a+","+b, ",") {
+		if s != "" {
+			has[s] = true
+		}
+	}
+	var levels []string
+	if has["effort"] {
+		levels = append(levels, "low")
+	}
+	if has["xhigh_effort"] {
+		levels = append(levels, "xhigh")
+	}
+	if has["max_effort"] {
+		levels = append(levels, "max")
+	}
+	return claudeCaps(levels)
+}
+
 func claudeCaps(levels []string) string {
 	var caps []string
 	if slices.ContainsFunc(levels, func(l string) bool { return contains(claudeEfforts, l) }) {
@@ -539,26 +574,45 @@ func claudeCaps(levels []string) string {
 // Code is shown them, and with desktop, as Claude Desktop hands them to it
 // (mythos-magpie-<number>); first are the models it is set to, which go in
 // before the rest. own leaves out the models Claude Code itself is shown,
-// for when only Desktop runs on magpie. A model of Claude's it knows is
-// said to have no more than it gives it, one with no levels isn't named.
+// for when only Desktop runs on magpie. The levels are the vendor's list
+// (reasoning_efforts), not Claude Code's table for the name in the id.
+// One with no levels isn't named. 2.1.336 looks a capability up on the
+// Claude model it shortened the id to (claude-sonnet-4-5 inside a longer
+// id) and otherwise uses that table, which says some Claude models take
+// no effort, so the short name is told the same levels.
 func claudeCapabilities(first []string, own, desktop bool) string {
 	type seg struct{ id, caps string }
 	var segs []seg
-	add := func(id string, levels []string) {
-		// as Claude Code is given it (provider.ClaudeSpelled)
-		id = strings.ToLower(strings.TrimSuffix(provider.ClaudeSpelled(id), "[1m]"))
+	var record func(id, c string)
+	record = func(id, c string) {
 		if id == "" || strings.ContainsAny(id, ";=,") || strings.HasSuffix(id, "*") {
 			return
 		}
-		levels = slices.DeleteFunc(slices.Clone(levels), func(l string) bool { return !contains(claudeEffortsFor(id), l) })
-		// one that reaches max without xhigh runs xhigh at max (the
-		// gateway's fitEffort), and Claude Code's Ultracode needs
-		// xhigh_effort (2.1.299: "Ultracode isn't available on …")
-		if contains(levels, "max") && !contains(levels, "xhigh") && contains(claudeEffortsFor(id), "xhigh") {
-			levels = append(levels, "xhigh")
+		for i, s := range segs {
+			if s.id != id {
+				continue
+			}
+			if s.caps != c {
+				segs[i].caps = mergeClaudeCaps(s.caps, c)
+			}
+			return
 		}
-		if c := claudeCaps(levels); c != "" && !slices.ContainsFunc(segs, func(s seg) bool { return s.id == id }) {
-			segs = append(segs, seg{id, c})
+		segs = append(segs, seg{id, c})
+	}
+	add := func(id string, levels []string) {
+		// as Claude Code is given it (provider.ClaudeSpelled)
+		id = strings.ToLower(strings.TrimSuffix(provider.ClaudeSpelled(id), "[1m]"))
+		levels = claudeLevelNames(levels)
+		c := claudeCaps(levels)
+		if c == "" {
+			return
+		}
+		record(id, c)
+		if n := claudeName(id); n != "" && n != id {
+			record(n, c)
+		}
+		if alias := gateway.CodeAlias(id); alias != "" && alias != id {
+			record(alias, c)
 		}
 	}
 	if own {
@@ -574,9 +628,7 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 			// one named as a Claude model Claude Code knows on its own;
 			// a model picked for two tiers is listed for the second too
 			for _, id := range append([]string{gateway.DesktopID(e)}, again[e.ID]...) {
-				if claudeName(id) == "" {
-					add(id, e.Efforts)
-				}
+				add(id, e.Efforts)
 			}
 		}
 	}
@@ -620,6 +672,12 @@ func claudeCapabilities(first []string, own, desktop bool) string {
 // (#2090). Claude Code's own /model fable, asked of the gateway, still runs
 // on the main model (claudeStandInAt).
 func follow(tier, main string) string {
+	// A relay build maps Claude Code's built-in opus/sonnet/haiku/fable
+	// aliases onto a model of that family the relay listed. With none
+	// listed, the usual follow applies.
+	if m := relayFamilyModel(tier); m != "" {
+		return m
+	}
 	switch tier {
 	case "haiku":
 		if l := claudeLight(main); l != "" {
@@ -799,6 +857,9 @@ func claudeIn(at place) *Agent {
 	// subscription is Anthropic's bare id (ClaudeBare), which Desktop's Code
 	// tab can send to Anthropic as it is
 	spell := func(ref string) string {
+		if alias := gateway.CodeAlias(ref); alias != "" {
+			return alias
+		}
 		if at.id == "" {
 			ref = provider.ClaudeBare(ref)
 		}
@@ -1014,6 +1075,9 @@ func claudeIn(at place) *Agent {
 	// writeBudgets puts in entries and the default (0 for none), and takes
 	// out what magpie wrote before that they no longer have
 	writeBudgets := func(def int, entries map[string]int) error {
+		if err := dropLegacyAliases(path); err != nil {
+			return err
+		}
 		raw, _ := edit.GetJSON(path, "modelSettings")
 		cur := budgetsRead(raw)
 		var del []string
@@ -1854,6 +1918,30 @@ func claudeIn(at place) *Agent {
 		forgetValues(peeked)
 		return nil
 	}
+	// dropCreatedEnv removes an env object magpie itself added, once
+	// disconnect has taken magpie's keys out and nothing is left in it.
+	// An env the file already had is left, empty or not.
+	envCreatedKey := at.key("claude.env.created")
+	dropCreatedEnv := func() error {
+		if stashShared()[envCreatedKey] != "1" {
+			return nil
+		}
+		raw, ok := edit.GetJSONRaw(path, "env")
+		if !ok {
+			forget(envCreatedKey)
+			return nil
+		}
+		var m map[string]json.RawMessage
+		if json.Unmarshal([]byte(raw), &m) != nil || len(m) != 0 {
+			forget(envCreatedKey)
+			return nil
+		}
+		if err := edit.DelJSON(path, "env"); err != nil {
+			return err
+		}
+		forget(envCreatedKey)
+		return nil
+	}
 	// unroute takes magpie's endpoint and models out of Claude Code's env
 	// and puts back the endpoint and token the stash kept from before magpie
 	// was wired in; it answers the model Claude Code was on then, for
@@ -1891,6 +1979,9 @@ func claudeIn(at place) *Agent {
 				if err := edit.DelJSON(path, keys...); err != nil {
 					return "", err
 				}
+			}
+			if err := dropCreatedEnv(); err != nil {
+				return "", err
 			}
 			return "", dropStray()
 		}
@@ -1970,6 +2061,9 @@ func claudeIn(at place) *Agent {
 			}
 		}
 		forgetValues(taken)
+		if err := dropCreatedEnv(); err != nil {
+			return "", err
+		}
 		return was, nil
 	}
 	var writeTiers func(main string, tiers map[string]string) error
@@ -2151,6 +2245,13 @@ func claudeIn(at place) *Agent {
 	// writeTiers routes Claude Code through the gateway with main as its
 	// model and each tier on the model given.
 	writeTiers = func(main string, tiers map[string]string) error {
+		// remembered only when this write is what creates env, so a later
+		// disconnect can take the empty object away
+		if stashShared()[envCreatedKey] != "1" {
+			if _, ok := edit.GetJSONRaw(path, "env"); !ok {
+				stash(map[string]string{envCreatedKey: "1"})
+			}
+		}
 		// a 1M model goes in marked [1m] however it was named, or Claude
 		// Code takes it for 200K
 		mark1M := claude1M()
@@ -2314,7 +2415,7 @@ func claudeIn(at place) *Agent {
 		Key: "effort", Label: "effort",
 		Get: func() string {
 			m := get()
-			levels := claudeEffortsFor(m)
+			levels := claudeRunEfforts(m)
 			if e := env(claudeEffortEnv); e != "" {
 				return claudeClamp(e, levels)
 			}
@@ -2381,7 +2482,7 @@ func claudeIn(at place) *Agent {
 			return edit.SetJSON(path, kvs...)
 		},
 		Options: func(cur map[string]string) []Option {
-			return static(claudeEffortsFor(cur["model"])...)
+			return static(claudeRunEfforts(cur["model"])...)
 		},
 	}, {
 		// ultracode (2.1.284 on): Claude plans a workflow for each
@@ -2390,7 +2491,7 @@ func claudeIn(at place) *Agent {
 		Key: "ultracode", Label: "ultracode", Quiet: true,
 		// shown off for a model without it, which Claude Code runs so
 		Get: func() string {
-			if v, _ := edit.GetJSON(path, "ultracode"); v == "true" && contains(claudeEffortsFor(get()), "xhigh") {
+			if v, _ := edit.GetJSON(path, "ultracode"); v == "true" && contains(claudeRunEfforts(get()), "xhigh") {
 				return "on"
 			}
 			return ""
@@ -2401,7 +2502,7 @@ func claudeIn(at place) *Agent {
 				stale = "ultracode"
 				return edit.DelJSON(path, "ultracode")
 			case "on":
-				if m := get(); !contains(claudeEffortsFor(m), "xhigh") {
+				if m := get(); !contains(claudeRunEfforts(m), "xhigh") {
 					return fmt.Errorf("Claude Code has ultracode only on a model that takes xhigh effort, and %s doesn't", orDefault(m))
 				}
 				stale = "ultracode"
@@ -2410,7 +2511,7 @@ func claudeIn(at place) *Agent {
 			return fmt.Errorf("ultracode is on or off, not %q", v)
 		},
 		Options: func(cur map[string]string) []Option {
-			if !contains(claudeEffortsFor(cur["model"]), "xhigh") {
+			if !contains(claudeRunEfforts(cur["model"]), "xhigh") {
 				return nil
 			}
 			return []Option{{Value: "on", Note: "Claude plans a workflow for each substantive task"}}
@@ -2977,8 +3078,22 @@ func claudeSignIns() []Option {
 var claudeRunning = func() bool { return runtime.GOOS == "windows" || Running(`(^|/)claude( |$)`) }
 
 // claudeTakes says why Claude Code can't run model at effort v.
+// claudeRunEfforts is the levels model is offered: the vendor's list when
+// magpie has one (reasoning_efforts, including none), else Claude Code's
+// table for the name (claudeEffortsFor).
+func claudeRunEfforts(model string) []string {
+	id, _ := tierAt(model)
+	id = strings.TrimSuffix(id, "[1m]")
+	for _, m := range sharedModels("claude") {
+		if strings.EqualFold(m.ID, id) && (m.EffortsKnown || len(m.Efforts) > 0) {
+			return claudeLevelNames(m.Efforts)
+		}
+	}
+	return claudeEffortsFor(model)
+}
+
 func claudeTakes(model, v string) error {
-	levels := claudeEffortsFor(model)
+	levels := claudeRunEfforts(model)
 	if v == "" || contains(levels, v) {
 		return nil
 	}
@@ -3183,6 +3298,38 @@ func buildClaudeVia(fold bool) []Option {
 // or not, and compacts it, over and over, long before it runs out; a ref
 // written in bare (typed, or picked while the window wasn't known) was left
 // that way.
+// claudeFirstCall is the first X6 model Claude Code will actually send,
+// when pick is an X6 model whose id is not claude-…. "" leaves pick: it
+// is not an X6 model, it already names a Claude model, or the list has
+// no Claude model on that relay.
+func claudeFirstCall(pick string, opts []Option) string {
+	refOf := func(value string) string {
+		for _, o := range opts {
+			if o.Value == value && o.Ref != "" {
+				return o.Ref
+			}
+		}
+		return value
+	}
+	bare := func(ref string) string {
+		id := ref
+		if i := strings.LastIndex(id, "/"); i >= 0 {
+			id = id[i+1:]
+		}
+		return strings.TrimSuffix(id, "[1m]")
+	}
+	ref := refOf(pick)
+	if !strings.HasPrefix(ref, "x6-relay/") || strings.HasPrefix(bare(ref), "claude-") {
+		return ""
+	}
+	for _, o := range opts {
+		if strings.HasPrefix(o.Ref, "x6-relay/") && strings.HasPrefix(bare(o.Ref), "claude-") {
+			return o.Value
+		}
+	}
+	return ""
+}
+
 func claude1M() func(ref string) string { return claude1MFor("claude") }
 
 // claude1MFor is claude1M for a Claude Code run by another agent, by the
@@ -3194,6 +3341,13 @@ func claude1MFor(agent string) func(ref string) string {
 		window[m.ID] = m.Context
 	}
 	return func(ref string) string {
+		// Claude Code 2.1.335 rejects a custom id that carries [1m]
+		// (unrecognized_model) and never calls the gateway. The X6 relay's
+		// ids are custom. Leaving the mark off still routes; the window
+		// mark is only for names Claude Code already knows.
+		if strings.Contains(ref, "x6-relay/") {
+			return strings.TrimSuffix(ref, mark)
+		}
 		if ref == "" || strings.HasSuffix(ref, mark) {
 			return ref
 		}
@@ -3603,7 +3757,7 @@ func magpiesPicker(path string) bool {
 		return false
 	}
 	for _, o := range p.Options {
-		if o.Model == "" || !strings.HasSuffix(o.Description, "via magpie") {
+		if o.Model == "" || !strings.HasSuffix(o.Description, viaPhrase()) {
 			return false
 		}
 	}

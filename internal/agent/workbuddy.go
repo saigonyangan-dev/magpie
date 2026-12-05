@@ -121,7 +121,7 @@ func workbuddyBuild(id, name, dir string, aliases []string, app desktopApp) *Age
 			},
 			Set: func(v string) error { return write(v != "") },
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in " + name + "'s picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in " + name + "'s picker"}}
 			},
 		}},
 	}

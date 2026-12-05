@@ -2,7 +2,7 @@
 
 <a href="https://usemagpie.ai"><img src="site/public/img/icon-256.png" width="112" alt="magpie"></a>
 
-# magpie
+# Relay Launcher
 
 ### All your plans, one pool. Any agent.
 

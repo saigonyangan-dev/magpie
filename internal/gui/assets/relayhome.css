@@ -1,0 +1,194 @@
+/* Relay Launcher. Tray is the narrow window. The main window is the
+   same screen once it is wider than 720px. */
+html.relay-on { background: #f6f5f3; color-scheme: light; }
+html.relay-on body { background: #f6f5f3; margin: 0; }
+html.relay-on body > *:not(#relayShell):not(#rhMenu):not(script) { display: none !important; }
+html.relay-on[data-theme="dark"] { background: #141210; color-scheme: dark; }
+html.relay-on[data-theme="dark"] body { background: #141210; }
+
+#relayShell {
+  --paper: #f6f5f3;
+  --card: #fff;
+  --ink: #1c1917;
+  --quiet: #57534e;
+  --faint: #a8a29e;
+  --line: #e7e5e4;
+  --x6: #f5c400;
+  --ok: #15803d;
+  --warn: #b45309;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  container: relay / inline-size;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-synthesis: none;
+}
+html.relay-on[data-theme="dark"] #relayShell {
+  --paper: #141210;
+  --card: #1c1917;
+  --ink: #f5f5f4;
+  --quiet: #d6d3d1;
+  --faint: #a8a29e;
+  --line: #44403c;
+  --ok: #4ade80;
+  --warn: #fdba74;
+}
+#relayShell[hidden] { display: none; }
+
+.rh-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--card);
+  border-bottom: 1px solid var(--line); flex: none;
+}
+/* Windows' main window has no title bar (mainFrameless). The header is
+   that bar: Wails drags where --wails-draggable is drag, and WebView2
+   treats app-region: drag as HTCAPTION. On the Mac the title bar is
+   hidden and the traffic lights sit in this header (MacTitleBarHiddenInset);
+   the same drag mark is what moves the window, and the left padding keeps
+   the mark clear of the lights. Buttons opt out. The tray panel stays put. */
+html.win body.window .rh-top,
+body.mac.window .rh-top {
+  --wails-draggable: drag;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+html.win body.window .rh-top { padding-right: 0; }
+body.mac.window .rh-top { padding-left: calc(96px / var(--zoom, 1)); }
+html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win),
+body.mac.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
+  --wails-draggable: no-drag;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.rh-mark {
+  width: 28px; height: 28px; flex: none; display: block;
+  object-fit: contain; background: none; border-radius: 0;
+}
+.rh-id { display: flex; align-items: baseline; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
+.rh-word { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.rh-ver { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.rh-tools { display: flex; gap: 2px; flex: none; -webkit-app-region: no-drag; app-region: no-drag; }
+.rh-hbtn, .rh-go, .rh-back, .rh-line, .rh-seg label {
+  -webkit-app-region: no-drag; app-region: no-drag; white-space: nowrap; cursor: pointer; font: inherit;
+}
+/* Minimise goes to the taskbar. Close hides to the tray; Quit is the
+   tray menu. They sit on the window's edge, the height of the header. */
+.rh-win { display: none; align-self: stretch; margin: -8px 0 -8px 4px; flex: none; }
+html.win body.window .rh-win { display: flex; }
+.rh-cap {
+  width: 36px; border: 0; border-radius: 0; background: transparent; color: var(--ink);
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+  display: grid; place-items: center; cursor: default; padding: 0;
+}
+.rh-cap:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rh-cap:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.rh-cap-close:hover { background: #c42b1c; color: #fff; }
+.rh-cap-close:active { background: color-mix(in srgb, #c42b1c 90%, transparent); color: rgba(255, 255, 255, .7); }
+.rh-hbtn, .rh-back {
+  min-height: 32px; padding: 0 4px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+}
+.rh-hbtn svg { flex: none; }
+.rh-acct, .rh-acctline {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0;
+  white-space: nowrap; overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.rh-acctline {
+  padding: 8px 16px 0; color: var(--quiet); font-size: 13px;
+}
+.rh-org { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.rh-orgtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rh-baltext { flex: none; color: var(--ink); font-weight: 700; }
+.rh-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 16px; }
+.rh-live, .rh-note { color: var(--warn); font-size: 14px; margin: 8px 4px; }
+.rh-banner { color: var(--ok); font-weight: 700; margin: 4px 4px 8px; }
+.rh-row, .rh-card {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; padding: 8px;
+}
+.rh-logo {
+  width: 32px; height: 32px; background: center/contain no-repeat;
+}
+.rh-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rh-name .rh-ver { font-weight: 400; margin-left: 8px; }
+.rh-st { display: flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 13px; margin-top: 2px; white-space: nowrap; }
+.rh-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--faint); flex: none; }
+.rh-dot.on { background: var(--ok); }
+.rh-dot.warn { background: var(--warn); }
+.rh-go {
+  min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  display: inline-grid; place-items: center;
+}
+.rh-go.primary { background: var(--x6); color: #1c1917; }
+.rh-go.secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
+.rh-go.quiet { background: transparent; color: var(--quiet); border-color: var(--line); }
+.rh-wide { display: none; }
+.rh-login { padding: 20px 16px; max-width: 560px; }
+.rh-login p { color: var(--quiet); }
+.rh-field { font-size: 13px; color: var(--quiet); margin: 14px 0 6px; }
+.rh-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.rh-seg label {
+  position: relative; min-height: 44px; padding: 8px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card);
+  display: inline-grid; place-items: center;
+}
+.rh-seg input { position: absolute; inset: -1px; margin: 0; opacity: 0; }
+.rh-seg .on { background: var(--x6); color: #1c1917; border-color: var(--x6); font-weight: 700; }
+.rh-set { padding: 8px 20px 24px; max-width: 640px; }
+.rh-set h1 { font-size: 20px; margin: 8px 0; }
+.rh-block { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.rh-k { color: var(--quiet); font-size: 13px; }
+.rh-v { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.rh-credit { color: var(--quiet); margin-top: 6px; }
+#rhMenu {
+  position: fixed; z-index: 90; min-width: 200px; max-height: 320px; overflow: auto;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px;
+}
+#rhMenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; min-height: 36px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 150% of this window is about 440 CSS px once text size is 110.
+   Button words stay at 100% and 125% (about 600–660 CSS px). */
+@container relay (max-width: 520px) {
+  .rh-hlabel { display: none; }
+  .rh-hbtn { padding: 0 8px; }
+}
+@container relay (min-width: 720px) {
+  .rh-pay { display: none; }
+  .rh-rows, .rh-acctline { display: none; }
+  .rh-wide { display: block; padding: 16px 20px 24px; }
+  .rh-account {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--x6);
+    border-radius: 14px; padding: 16px 18px;
+  }
+  .rh-org { font-size: 16px; font-weight: 700; }
+  .rh-route { color: var(--quiet); font-size: 13px; margin-top: 4px; }
+  .rh-bal { text-align: right; }
+  .rh-num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rh-num span { font-size: 13px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
+  .rh-sec { margin: 18px 0 8px; font-size: 13px; color: var(--quiet); font-weight: 700; }
+  .rh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rh-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+  .rh-card .rh-logo { width: 36px; height: 36px; }
+  .rh-missing { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rh-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 10px 6px 8px;
+  }
+  .rh-chip .rh-logo { width: 22px; height: 22px; }
+}

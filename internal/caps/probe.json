@@ -1,0 +1,1049 @@
+{
+  "probedAt": "2026-12-04T12:35:00Z",
+  "note": "Chat completions on api.x6.ai. 502 means the relay returned Request failed, not an effort 400.",
+  "models": {
+    "openai/gpt-6.2-sol-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 3995,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 2951,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-6.2-astra-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 2573,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 2844,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "zhipu/glm-5.4-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 5216,
+        "reasoning_tokens": 15
+      },
+      "high": {
+        "status": 200,
+        "ms": 3739,
+        "reasoning_tokens": 15
+      },
+      "image": 200,
+      "tools": 200,
+      "dedicated": {
+        "low_reasoning": 1,
+        "max_reasoning": 35,
+        "disable_thinking_status": 200,
+        "disable_still_reasoned": true
+      }
+    },
+    "anthropic/claude-fable-5-2-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 4421,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 4262,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "moonshot/kimi-k3-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 3133,
+        "reasoning_tokens": 1
+      },
+      "high": {
+        "status": 200,
+        "ms": 2733,
+        "reasoning_tokens": 16
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "moonshot/kimi-k3.1-pro-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 3963,
+        "reasoning_tokens": 11
+      },
+      "high": {
+        "status": 200,
+        "ms": 2651,
+        "reasoning_tokens": 16
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "zhipu/glm-5.3-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 2866,
+        "reasoning_tokens": 13
+      },
+      "high": {
+        "status": 200,
+        "ms": 2425,
+        "reasoning_tokens": 0
+      },
+      "image": 400,
+      "tools": 200
+    },
+    "anthropic/claude-fable-5-1-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 7026,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 6573,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "zhipu/glm-5.3-flash-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 2921,
+        "reasoning_tokens": 15
+      },
+      "high": {
+        "status": 200,
+        "ms": 2483,
+        "reasoning_tokens": 15
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "deepseek/deepseek-flash-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 2809,
+        "reasoning_tokens": 10
+      },
+      "high": {
+        "status": 200,
+        "ms": 3280,
+        "reasoning_tokens": 17
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-fable-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 11022,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 10801,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-opus-5-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 9854,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 9681,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "deepseek/deepseek-v4-pro-discount": {
+      "x6Efforts": [
+        "low",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 3643,
+        "reasoning_tokens": 16
+      },
+      "high": {
+        "status": 200,
+        "ms": 2325,
+        "reasoning_tokens": 16
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "minimax/minimax-m3.1-flash-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 1596,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 1117,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "anthropic/claude-opus-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 11227,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 10786,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-opus-4-8-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 10017,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 10588,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-opus-4-7-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 9945,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 10241,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-opus-4-6-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 8554,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 8548,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "google/gemini-4-hydrogen-default": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 4149,
+        "reasoning_tokens": 13
+      },
+      "high": {
+        "status": 200,
+        "ms": 4856,
+        "reasoning_tokens": 16
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "google/gemini-4-carbon-default": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 7788,
+        "reasoning_tokens": 0
+      },
+      "high": {
+        "status": 200,
+        "ms": 4507,
+        "reasoning_tokens": 13
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-opus-4-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 11791,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 11933,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "xiaomi/mimo-v2.5-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 3620,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 3512,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "xiaomi/mimo-v2.5-pro-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 3167,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 3126,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "xiaomi/mimo-v2.6-flash-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2117,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2043,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "xiaomi/mimo-v2.6-pro-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2101,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2040,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "google/gemini-4-argon-default": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 3853,
+        "reasoning_tokens": 0
+      },
+      "high": {
+        "status": 200,
+        "ms": 7291,
+        "reasoning_tokens": 13
+      },
+      "image": "err",
+      "tools": 200
+    },
+    "qwen/qwen3.7-max-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2551,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2041,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "qwen/qwen3.8-flash-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2148,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2553,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "anthropic/claude-sonnet-5-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 10216,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 10287,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "qwen/qwen3.8-max-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2991,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2134,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "tencent/hy3-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2074,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2061,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "tencent/hy4-discount": {
+      "x6Efforts": null,
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "rejected",
+      "low": {
+        "status": 502,
+        "ms": 2489,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 502,
+        "ms": 2378,
+        "reasoning_tokens": null
+      },
+      "image": 502,
+      "tools": 502
+    },
+    "anthropic/claude-haiku-5-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 3356,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 3134,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-6.1-sol-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 2925,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 2549,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "anthropic/claude-sonnet-5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 6597,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 6943,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-6.1-terra-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 4246,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 4630,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-6-sol-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 3143,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 3269,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-5.6-sol-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 2180,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 2706,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "openai/gpt-6-astra-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "latency",
+      "low": {
+        "status": 200,
+        "ms": 2753,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 6387,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "xai/grok-4.7-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "probed": [
+        "low",
+        "xhigh"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 6834,
+        "reasoning_tokens": 230
+      },
+      "high": {
+        "status": 200,
+        "ms": 5037,
+        "reasoning_tokens": 202
+      },
+      "image": 400,
+      "tools": 200
+    },
+    "openai/gpt-5.6-terra-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "probed": [
+        "low",
+        "max"
+      ],
+      "changed": "accepted_no_measured_difference",
+      "low": {
+        "status": 200,
+        "ms": 7929,
+        "reasoning_tokens": null
+      },
+      "high": {
+        "status": 200,
+        "ms": 8473,
+        "reasoning_tokens": null
+      },
+      "image": 200,
+      "tools": 200
+    },
+    "xai/grok-4.6-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "probed": [
+        "low",
+        "xhigh"
+      ],
+      "changed": "reasoning_tokens",
+      "low": {
+        "status": 200,
+        "ms": 19788,
+        "reasoning_tokens": 882
+      },
+      "high": {
+        "status": 200,
+        "ms": 9523,
+        "reasoning_tokens": 461
+      },
+      "image": 400,
+      "tools": 200
+    },
+    "xai/grok-4.5-discount": {
+      "x6Efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "probed": [
+        "low",
+        "high"
+      ],
+      "changed": "partial",
+      "low": {
+        "status": 200,
+        "ms": 13414,
+        "reasoning_tokens": 646
+      },
+      "high": {
+        "status": "err",
+        "ms": 28464,
+        "reasoning_tokens": null
+      },
+      "image": 400,
+      "tools": 200
+    }
+  }
+}

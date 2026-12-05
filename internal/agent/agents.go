@@ -208,7 +208,7 @@ func codexNoAccount() bool {
 // others are clients that reach the gateway without being agents magpie
 // sets up: known only by their requests, to be drawn with a logo.
 var others = []*Agent{
-	{ID: "magpie", Name: "magpie", Icon: "magpie", UA: []string{"magpie"}},
+	{ID: "magpie", Name: productWord(), Icon: "magpie", UA: []string{"magpie"}},
 	{ID: "curl", Name: "curl", Icon: "curl", UA: []string{"curl"}},
 	// LobeHub reaches the gateway as a provider it was pointed at, with no
 	// config magpie sets up. Its User-Agent names it, `lobehub/<version>`;
@@ -808,7 +808,7 @@ func magpieProviderJSONOn(shape, catalog, gw, api string) any {
 		// OpenCode 1 its camelCase promptCacheKey (the gateway's
 		// cacheKeyCamel), and 2.0.25 leaves it be. A setCacheKey of the
 		// user's own stays (openCodeKept)
-		return map[string]any{"npm": openCodePackages[api], "name": "magpie",
+		return map[string]any{"npm": openCodePackages[api], "name": productWord(),
 			"options": map[string]any{"baseURL": gw + "/v1", "apiKey": openCodeKeyAt(catalog, gw), "setCacheKey": true}, "models": ms}
 	case "crush":
 		var ms []map[string]any
@@ -843,7 +843,7 @@ func magpieProviderJSONOn(shape, catalog, gw, api string) any {
 			ms = []map[string]any{}
 		}
 		// a type the user set in place of openai stays (protocolKept)
-		return map[string]any{"type": "openai", "name": "magpie", "base_url": gw + "/v1", "api_key": keyAt(gw), "models": ms}
+		return map[string]any{"type": "openai", "name": productWord(), "base_url": gw + "/v1", "api_key": keyAt(gw), "models": ms}
 	case "pi":
 		return piProviderOn(catalog, models, gw, "")
 	}

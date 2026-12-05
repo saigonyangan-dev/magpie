@@ -194,7 +194,7 @@ func Live(provider string) (models []Model, fetched time.Time, ok bool) {
 	if err != nil {
 		return nil, time.Time{}, false
 	}
-	ms := Chat(f.Models)
+	ms := dropHidden(Chat(f.Models))
 	if len(ms) == 0 {
 		return nil, time.Time{}, false
 	}
@@ -210,7 +210,11 @@ func LiveAll(provider string) (models []Model, ok bool) {
 	if err != nil || len(f.Models) == 0 {
 		return nil, false
 	}
-	return f.Models, true
+	ms := dropHidden(f.Models)
+	if len(ms) == 0 {
+		return nil, false
+	}
+	return ms, true
 }
 
 // LiveSplit returns the provider's fetched list as every endpoint's own part
@@ -1032,6 +1036,11 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 			// list was named separately
 			ins = Kinds(r.Modalities.Flat)
 		}
+		if ins == nil && outs == nil && (len(r.Architecture.Input) > 0 || len(r.Architecture.Output) > 0) {
+			// OpenRouter's shape, which a relay's /v1/models uses too:
+			// architecture.input_modalities / output_modalities
+			ins, outs = Kinds(r.Architecture.Input), Kinds(r.Architecture.Output)
+		}
 		// a model the list says makes videos: another magpie's kind, or,
 		// where the list marks no kind, Ark's domain "VideoGeneration" or
 		// an output of video without text (doubao-seedance-*, wan2-1-*),
@@ -1153,7 +1162,16 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 		if n, ok := r.Output.(float64); ok && n > 0 {
 			m.Output = int(n)
 		}
+		// OpenRouter's shape, which x6's list uses: the reply cap sits
+		// under top_provider, not on the row. A number here is what the
+		// relay will accept, so it is the one agents are told.
+		if m.Output == 0 {
+			if n, ok := r.Top.Max.(float64); ok && n > 0 {
+				m.Output = int(n)
+			}
+		}
 		m.Efforts = levelsOf(r.Levels)
+		applyListedFacts(&m, r)
 		if SyntheticAPI(url) {
 			syntheticFacts(&m, r)
 		}
@@ -1180,6 +1198,9 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 		m.Via = slices.Clip(r.Via)
 		if p := EndpointAPIs([]string{r.Prefers}); len(p) == 1 {
 			m.Prefers = p[0]
+		}
+		if hiddenModel(m.ID) {
+			continue
 		}
 		out = append(out, m)
 	}
@@ -1319,6 +1340,21 @@ type liveModel struct {
 	// a provider's list (Jina AI's), ["embeddings"] for an embedding
 	// model. any, as an odd value mustn't lose the whole list
 	Outputs any `json:"output_modalities"`
+	// OpenRouter's architecture object, which a relay's /v1/models uses
+	// for what the model takes and gives
+	Architecture struct {
+		Input  []string `json:"input_modalities"`
+		Output []string `json:"output_modalities"`
+	} `json:"architecture"`
+	// OpenRouter and x6 put the reply cap here. any, so an odd value
+	// doesn't drop the row.
+	Top struct {
+		Max any `json:"max_completion_tokens"`
+	} `json:"top_provider"`
+	// a relay's own names for the levels and the fields a request may set
+	ReasoningEfforts json.RawMessage `json:"reasoning_efforts"`
+	ForceAdaptive    *bool           `json:"force_adaptive_thinking"`
+	Supported        []string        `json:"supported_parameters"`
 	// what Kimi Code's list (/coding/v1/models) says of a model's
 	// thinking and tools, flat and nested: supports_thinking_type
 	// "only" is a model that always thinks, supports_dynamic_tools one
@@ -1341,6 +1377,43 @@ type liveModel struct {
 	// hy4-flash-free), which Go serves with every window used up (#7496).
 	// Raw, as an odd value mustn't lose the whole list
 	Go json.RawMessage `json:"go"`
+}
+
+// applyListedFacts reads a relay's own list fields: reasoning_efforts
+// (including an explicit empty list), force_adaptive_thinking, and
+// supported_parameters. A model that lists no temperature or top_p is
+// marked as refusing them.
+func applyListedFacts(m *Model, r liveModel) {
+	if len(r.ReasoningEfforts) > 0 {
+		s := bytes.TrimSpace(r.ReasoningEfforts)
+		if bytes.Equal(s, []byte("null")) {
+			m.Efforts = nil
+			m.EffortsKnown = true
+		} else {
+			var v any
+			if json.Unmarshal(s, &v) == nil {
+				m.Efforts = levelsOf(v)
+				m.EffortsKnown = true
+			}
+		}
+	}
+	if r.ForceAdaptive != nil && *r.ForceAdaptive {
+		m.ForceAdaptive = true
+	}
+	if len(r.Supported) == 0 {
+		applyCaps(m)
+		return
+	}
+	m.Params = append([]string(nil), r.Supported...)
+	has := func(name string) bool { return slices.Contains(m.Params, name) }
+	if !has("temperature") && !has("top_p") {
+		no := false
+		m.Temperature = &no
+	}
+	if has("reasoning") || has("thinking") || has("include_reasoning") || has("reasoning_effort") {
+		m.Reasoning = true
+	}
+	applyCaps(m)
 }
 
 // goFree says OpenCode Go's word on a model (liveModel's Go) is that its
@@ -1518,7 +1591,10 @@ func Decorate(live []Model, known []Model) []Model {
 			if m.Name == "" || m.Name == m.ID {
 				fallback[i] = k.Name
 			}
-			m.Efforts, m.Released, m.Provider = k.Efforts, k.Released, k.Provider
+			if !m.EffortsKnown {
+				m.Efforts = k.Efforts
+			}
+			m.Released, m.Provider = k.Released, k.Provider
 			m.Reasoning = m.Reasoning || k.Reasoning
 			if m.ImageInput == nil {
 				m.ImageInput = k.ImageInput
@@ -1534,7 +1610,7 @@ func Decorate(live []Model, known []Model) []Model {
 			if m.Output == 0 {
 				m.Output = k.Output
 			}
-			if k.Temperature != nil {
+			if m.Temperature == nil && k.Temperature != nil {
 				m.Temperature = k.Temperature
 			}
 		}

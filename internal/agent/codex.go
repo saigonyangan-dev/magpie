@@ -276,7 +276,8 @@ func codexIn(at place) *Agent {
 	}
 	dir := at.codexHome()
 	path := filepath.Join(dir, "config.toml")
-	catalogPath := filepath.Join(dir, "magpie-models.json")
+	migrateCodexCatalog(dir)
+	catalogPath := filepath.Join(dir, codexModelsFile())
 	get := func(k string) string { v, _ := edit.GetTOMLTop(path, k); return v }
 	// this machine's Codex reaches the gateway at the address its config
 	// gives, when that is magpie's on another host: the Codex app on
@@ -452,7 +453,7 @@ func codexIn(at place) *Agent {
 	// magpie's catalog as a provider (catalogPath, ownCatalog): Codex is
 	// on its built-in provider, with its own models from the ChatGPT
 	// backend's list as the backend sent them (CodexDesktopList).
-	deskPath := filepath.Join(dir, "magpie-desktop-models.json")
+	deskPath := filepath.Join(dir, codexDesktopModelsFile())
 	deskRef := at.native(deskPath)
 	if at.spell == nil && runtime.GOOS == "windows" {
 		deskRef = filepath.Base(deskPath)
@@ -2598,13 +2599,13 @@ func codexIn(at place) *Agent {
 					var out, groups []Option
 					for _, e := range provider.CodexSubagentPicks() {
 						if e.Group != "" {
-							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · via magpie",
+							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · " + viaPhrase(),
 								Icon: e.Provider.Icon, Icons: e.Icons, Group: RoutingGroups, Ref: e.ID})
 							continue
 						}
-						note := e.Provider.Name + " · via magpie"
+						note := e.Provider.Name + " · " + viaPhrase()
 						if a := e.Provider.Account; a != nil && a.User != "" {
-							note = a.User + " · via magpie"
+							note = a.User + " · " + viaPhrase()
 						}
 						out = append(out, Option{Value: e.ID, Label: e.Name, Note: note, Icon: e.Provider.Icon,
 							Group: e.Provider.Name, Ref: e.ID, Context: e.Context})
@@ -2626,13 +2627,13 @@ func codexIn(at place) *Agent {
 					var out, groups []Option
 					for _, e := range provider.CodexSubagentPicks() {
 						if e.Group != "" {
-							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · via magpie",
+							groups = append(groups, Option{Value: e.ID, Label: e.Name, Note: "routing group · " + viaPhrase(),
 								Icon: e.Provider.Icon, Icons: e.Icons, Group: RoutingGroups, Ref: e.ID})
 							continue
 						}
-						note := e.Provider.Name + " · via magpie"
+						note := e.Provider.Name + " · " + viaPhrase()
 						if a := e.Provider.Account; a != nil && a.User != "" {
-							note = a.User + " · via magpie"
+							note = a.User + " · " + viaPhrase()
 						}
 						out = append(out, Option{Value: e.ID, Label: e.Name, Note: note, Icon: e.Provider.Icon,
 							Group: e.Provider.Name, Ref: e.ID, Context: e.Context})
