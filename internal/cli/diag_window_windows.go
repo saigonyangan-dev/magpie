@@ -171,10 +171,19 @@ func relayMainWindow() (uintptr, error) {
 		h := int(wp.RcNormalPosition.Bottom - wp.RcNormalPosition.Top)
 		vis, icon := isWindowVisible(hwnd), isIconic(hwnd)
 		fmt.Printf("candidate hwnd=0x%X normal=%dx%d visible=%t iconic=%t\n", hwnd, w, h, vis, icon)
-		// The open main window, not a hidden panel of another size.
-		score := w
+		// Both windows are titled Relay Launcher. The tray panel is the
+		// smaller one (about 605x755) and can be the only visible window
+		// while the main window is hidden. Size picks the main window;
+		// visibility only breaks a tie.
+		if w < 0 {
+			w = -w
+		}
+		if h < 0 {
+			h = -h
+		}
+		score := w * h
 		if vis && !icon {
-			score += 1_000_000
+			score++
 		}
 		if score > bestScore {
 			best, bestScore = hwnd, score
