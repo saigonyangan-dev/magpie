@@ -71,21 +71,19 @@ func (a *App) Status() Status {
 	}
 	st.LoggedIn = s.APIKey != ""
 	st.Org = s.OrgName
+	// Disk is the balance the account line shows, including right after a
+	// restart. A wallet call replaces it. An empty in-memory wallet must
+	// not hide the saved number, and a revoked refresh leaves it in place.
+	st.Balance = string(s.Balance)
+	st.Currency = s.Currency
+	st.Points = string(s.Points)
 	if a.wallet.AvailableBalance != "" {
-		st.Balance = a.wallet.AvailableBalance
+		st.Balance = string(a.wallet.AvailableBalance)
 		st.Currency = a.wallet.Currency
-		st.Points = a.wallet.PointsRemaining
+		st.Points = string(a.wallet.PointsRemaining)
 		if st.Org == "" {
 			st.Org = a.wallet.Name
 		}
-	} else {
-		// The wallet lives only in memory. After a restart the last
-		// balance on disk is what the account line shows, until a refresh
-		// replaces it. A revoked session keeps that number and sets
-		// NeedsLogin instead of blanking it.
-		st.Balance = s.Balance
-		st.Currency = s.Currency
-		st.Points = s.Points
 	}
 	return st
 }

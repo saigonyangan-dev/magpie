@@ -56,9 +56,9 @@ type Credential struct {
 type Wallet struct {
 	OrganizationID   string `json:"organization_id"`
 	Name             string `json:"name"`
-	AvailableBalance string `json:"available_balance"`
+	AvailableBalance money  `json:"available_balance"`
 	Currency         string `json:"currency"`
-	PointsRemaining  string `json:"points_remaining"`
+	PointsRemaining  money  `json:"points_remaining"`
 	PlanName         string `json:"plan_name"`
 }
 

@@ -106,6 +106,13 @@
     return place + " · " + (s.org || "X6");
   }
 
+  // region · org, then the currency and balance as its own span so a narrow
+  // window can ellipsize the org and still show the amount.
+  function accountHTML(s) {
+    var bal = s && s.balance ? ((s.currency || "USD") + " " + s.balance) : "";
+    return '<span class="rh-orgtext">' + esc(orgLine(s)) + '</span>' + (bal ? '<span class="rh-baltext">' + esc(bal) + '</span>' : "");
+  }
+
   function header(logged) {
     var pay = logged
       ? '<a class="rh-hbtn rh-pay" id="rhTopup" href="' + esc((home && home.console) || "https://console.x6.ai") + '">' + PLUS + '<span class="rh-hlabel">' + say("pay") + '</span></a>'
@@ -202,11 +209,10 @@
     var live = polite(err) ? '<div class="rh-live" role="alert">' + esc(polite(err)) + '</div>' : "";
     var again = s.needsLogin ? '<div class="rh-live" role="alert">' + esc(say("relogin")) + ' <button class="rh-go secondary" id="rhRelogin" type="button">' + say("login") + '</button></div>' : "";
     var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
-    var bal = s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "";
-    var narrow = '<div class="rh-acctline">' + esc(orgLine(s)) + bal + '</div>'
+    var narrow = '<div class="rh-acctline">' + accountHTML(s) + '</div>'
       + '<div class="rh-body rh-rows">' + live + again + banner + cards.map(row).join("") + '</div>';
     var wide = '<div class="rh-wide">' + live + again + banner
-      + '<section class="rh-account"><div><div class="rh-org">' + esc(orgLine(s)) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
+      + '<section class="rh-account"><div><div class="rh-org">' + accountHTML(s) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
       + '<div class="rh-bal"><div class="rh-k">' + say("balance") + '</div><div class="rh-num">' + esc(s.balance || "—") + '<span>' + esc(s.currency || "USD") + '</span></div>'
       + '<a class="rh-go primary" id="rhPayCard" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + '</a></div></section>'
       + '<div class="rh-sec">' + say("installed") + '</div><div class="rh-grid">' + installed.map(row).join("") + '</div>'
@@ -242,7 +248,7 @@
           return '<label class="' + on + '"' + extra + '><input type="radio" name="rhlang" value="' + pair[0] + '"' + (on ? " checked" : "") + '>' + pair[1] + '</label>';
         }).join("")
       + '</div><div class="rh-credit">' + say("langNote") + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v">' + esc(orgLine(s) || say("off")) + (s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "") + '</div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v rh-acctline">' + (s.loggedIn ? accountHTML(s) : esc(say("off"))) + '</div>'
       + (s.loggedIn ? '<button class="rh-go secondary" id="rhOut" type="button" style="margin-top:8px">' + say("logout") + '</button>' : '')
       + '</div>'
       + '<div class="rh-block"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
@@ -337,6 +343,11 @@
     });
   }
 
+  function sessionKey(s) {
+    s = s || {};
+    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin].join("\n");
+  }
+
   function refreshHome() {
     if (window.relayFixture) { draw(); return Promise.resolve(); }
     return Promise.all([
@@ -347,6 +358,18 @@
       home.session = rs[1];
       draw();
     }).catch(function (e) { err = polite((e && e.message) || String(e)); draw(); });
+  }
+
+  // The wallet poll lands after the first paint. Ask again so the saved
+  // balance shows without a click, and a revoked session grows a re-login
+  // hint without dropping the amount already on the line.
+  function pullSession() {
+    if (window.relayFixture || !home || signing) return;
+    api("x6/session").then(function (s) {
+      if (!s || sessionKey(s) === sessionKey(home.session)) return;
+      home.session = s;
+      draw();
+    }).catch(function () {});
   }
 
   function onAct(act, id) {
@@ -382,4 +405,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshHome);
   else refreshHome();
+  setInterval(pullSession, 2000);
 })();

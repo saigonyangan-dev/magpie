@@ -61,8 +61,11 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(home), `postMessage("wails:drag")`) {
 		t.Fatal("a header press does not start a caption drag")
 	}
-	if !strings.Contains(string(css), ".rh-hlabel") {
-		t.Fatal("header button labels cannot be hidden when the bar is narrow")
+	if !strings.Contains(string(css), ".rh-hlabel") || !strings.Contains(string(css), "max-width: 520px") || strings.Contains(string(css), "max-width: 780px") {
+		t.Fatal("button words hide too early for a 660px window")
+	}
+	if !strings.Contains(string(home), "rh-baltext") || !strings.Contains(string(home), "pullSession") {
+		t.Fatal("the account line does not keep the saved balance on screen")
 	}
 	app, err := os.ReadFile("app.go")
 	if err != nil {

@@ -41,8 +41,8 @@ html.relay-on[data-theme="dark"] #relayShell {
 #relayShell[hidden] { display: none; }
 
 .rh-top {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 16px; background: var(--card);
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; background: var(--card);
   border-bottom: 1px solid var(--line); flex: none;
 }
 /* Windows' main window has no title bar (mainFrameless). The header is
@@ -64,19 +64,19 @@ html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
   width: 28px; height: 28px; flex: none; display: block;
   object-fit: contain; background: none; border-radius: 0;
 }
-.rh-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
-.rh-word { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.rh-ver { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
-.rh-tools { display: flex; gap: 6px; flex: none; -webkit-app-region: no-drag; app-region: no-drag; }
+.rh-id { display: flex; align-items: baseline; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
+.rh-word { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.rh-ver { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.rh-tools { display: flex; gap: 2px; flex: none; -webkit-app-region: no-drag; app-region: no-drag; }
 .rh-hbtn, .rh-go, .rh-back, .rh-line, .rh-seg label {
   -webkit-app-region: no-drag; app-region: no-drag; white-space: nowrap; cursor: pointer; font: inherit;
 }
 /* Minimise goes to the taskbar. Close hides to the tray; Quit is the
    tray menu. They sit on the window's edge, the height of the header. */
-.rh-win { display: none; align-self: stretch; margin: -12px 0 -12px 8px; flex: none; }
+.rh-win { display: none; align-self: stretch; margin: -8px 0 -8px 4px; flex: none; }
 html.win body.window .rh-win { display: flex; }
 .rh-cap {
-  width: 40px; border: 0; border-radius: 0; background: transparent; color: var(--ink);
+  width: 36px; border: 0; border-radius: 0; background: transparent; color: var(--ink);
   font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
   display: grid; place-items: center; cursor: default; padding: 0;
 }
@@ -85,17 +85,21 @@ html.win body.window .rh-win { display: flex; }
 .rh-cap-close:hover { background: #c42b1c; color: #fff; }
 .rh-cap-close:active { background: color-mix(in srgb, #c42b1c 90%, transparent); color: rgba(255, 255, 255, .7); }
 .rh-hbtn, .rh-back {
-  min-height: 36px; padding: 0 8px; border-radius: 8px;
+  min-height: 32px; padding: 0 4px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  font-size: 14px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
 }
 .rh-hbtn svg { flex: none; }
 .rh-acctline {
+  display: flex; align-items: baseline; gap: 8px;
   padding: 8px 16px 0; color: var(--quiet); font-size: 13px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
+.rh-org { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.rh-orgtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rh-baltext { flex: none; color: var(--ink); font-weight: 700; }
 .rh-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 16px; }
 .rh-live, .rh-note { color: var(--warn); font-size: 14px; margin: 8px 4px; }
 .rh-banner { color: var(--ok); font-weight: 700; margin: 4px 4px 8px; }
@@ -146,9 +150,9 @@ html.win body.window .rh-win { display: flex; }
 #rhMenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; min-height: 36px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* At 125% and 150% the header is narrow in CSS pixels. Keep the
-   product name and version whole; the button words give way first. */
-@container relay (max-width: 780px) {
+/* 150% of this window is about 440 CSS px once text size is 110.
+   Button words stay at 100% and 125% (about 600–660 CSS px). */
+@container relay (max-width: 520px) {
   .rh-hlabel { display: none; }
   .rh-hbtn { padding: 0 8px; }
 }

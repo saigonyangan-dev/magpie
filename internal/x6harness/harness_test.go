@@ -290,6 +290,49 @@ func TestRevokedRefreshKeepsBalance(t *testing.T) {
 	}
 }
 
+func TestNumericBalanceStillLoads(t *testing.T) {
+	dir := t.TempDir()
+	raw := []byte(`{"device_id":"d","line":"cn","api_key":"sk","org_name":"默认组织","balance":38.960438,"currency":"USD","points":70}`)
+	if err := os.WriteFile(dir+"/"+File, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := Load(dir)
+	if err != nil || saved.OrgName != "默认组织" || saved.Balance != "38.960438" || saved.Currency != "USD" || saved.Points != "70" {
+		t.Fatalf("%+v %v", saved, err)
+	}
+	st := (&App{Dir: dir}).Status()
+	if !st.LoggedIn || st.Org != "默认组织" || st.Balance != "38.960438" || st.Currency != "USD" || st.Points != "70" {
+		t.Fatalf("%+v", st)
+	}
+}
+
+func TestNumericWalletIsSaved(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /harness/v1/auth/refresh", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Tokens{AccessToken: "access", RefreshToken: "rt2", ExpiresIn: 900})
+	})
+	mux.HandleFunc("GET /harness/v1/wallet", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"code":"ok","data":{"name":"默认组织","available_balance":38.960438,"currency":"USD","points_remaining":70}}`))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	dir := t.TempDir()
+	if err := Write(dir, Saved{DeviceID: "dddddddddddddddddddddddddddddddd", Line: "cn", APIKey: "sk", RefreshToken: "rt", OrgName: "默认组织"}); err != nil {
+		t.Fatal(err)
+	}
+	app := &App{Dir: dir, Client: &Client{HTTP: srv.Client()}, Resolve: func(id string) (Line, error) {
+		return Line{ID: "cn", Harness: srv.URL}, nil
+	}}
+	if err := app.pollOnce(); err != nil {
+		t.Fatal(err)
+	}
+	st := app.Status()
+	if st.NeedsLogin || st.Balance != "38.960438" || st.Currency != "USD" || st.Points != "70" || st.Org != "默认组织" {
+		t.Fatalf("%+v", st)
+	}
+}
+
 func TestRefreshRevokedNeedsLogin(t *testing.T) {
 	err := &Error{Code: "harness.session_revoked", HTTP: 401}
 	if err.Action() != ActionLogin {

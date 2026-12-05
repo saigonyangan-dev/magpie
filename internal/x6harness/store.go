@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // File is the session file inside the app's config directory.
@@ -22,9 +23,31 @@ type Saved struct {
 	APIKey       string `json:"api_key,omitempty"`
 	KeyPrefix    string `json:"key_prefix,omitempty"`
 	OrgName      string `json:"org_name,omitempty"`
-	Balance      string `json:"balance,omitempty"`
+	Balance      money  `json:"balance,omitempty"`
 	Currency     string `json:"currency,omitempty"`
-	Points       string `json:"points,omitempty"`
+	Points       money  `json:"points,omitempty"`
+}
+
+// money is a balance or a points count as text. The harness sends it as a
+// string or as a JSON number; either one is kept, and a number does not
+// make the rest of the session unreadable.
+type money string
+
+func (m *money) UnmarshalJSON(b []byte) error {
+	if string(b) == "null" {
+		*m = ""
+		return nil
+	}
+	if len(b) > 0 && b[0] == '"' {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		*m = money(strings.TrimSpace(s))
+		return nil
+	}
+	*m = money(strings.TrimSpace(string(b)))
+	return nil
 }
 
 // Load reads the session file. A missing file is an empty session, not an
