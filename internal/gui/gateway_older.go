@@ -205,7 +205,7 @@ func otherServes(o gateway.Served) bool {
 		}
 		sk.Busy = n
 		if n == 0 {
-			log.Printf("gateway: magpie %s (pid %d), an older copy of this app, serves %s with nothing in flight; quitting it for this one (%s) to serve", sk.Version, sk.Pid, gateway.URL(), sk.Mine)
+			log.Printf("gateway: %s %s (pid %d), an older copy of this app, serves %s with nothing in flight; quitting it for this one (%s) to serve", productName(), sk.Version, sk.Pid, gateway.URL(), sk.Mine)
 			out := quitMagpieOnPort(o.Version)
 			if out.OK {
 				replacedOlder.Add(1)

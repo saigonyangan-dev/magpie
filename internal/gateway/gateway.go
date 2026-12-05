@@ -1442,7 +1442,7 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("GET /v1beta/models", s.geminiModels)
 	mux.HandleFunc("POST /v1beta/models/{call...}", s.gemini)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		writeError(w, provider.Chat, http.StatusNotFound, "magpie serves /v1/chat/completions, /v1/responses, /v1/messages, /v1/systemone, /v1/images/generations, /v1/images/edits, /v1/videos, /v1/embeddings, /v1/rerank, /v1/decisions, /v1/audio/transcriptions, /v1/audio/translations, /v1/audio/speech, /v1/realtime (WebSocket) and /v1beta/models/*")
+		writeError(w, provider.Chat, http.StatusNotFound, who()+" serves /v1/chat/completions, /v1/responses, /v1/messages, /v1/systemone, /v1/images/generations, /v1/images/edits, /v1/videos, /v1/embeddings, /v1/rerank, /v1/decisions, /v1/audio/transcriptions, /v1/audio/translations, /v1/audio/speech, /v1/realtime (WebSocket) and /v1beta/models/*")
 	})
 	return mux
 }
@@ -13222,7 +13222,16 @@ func saysBusy(status int, msg string) string {
 
 // writeError answers in the client's own error shape.
 func writeError(w http.ResponseWriter, proto provider.Protocol, status int, msg string) int {
-	return writeErrorSaid(w, proto, status, msg, nil, nil)
+	return writeErrorSaid(w, proto, status, speak(msg), nil, nil)
+}
+
+// speak is the error text a client reads. A relay build names itself,
+// and leaves the About credit's "magpie" as it is.
+func speak(msg string) string {
+	if who() == "magpie" || strings.Contains(msg, "Built on magpie (MIT)") {
+		return msg
+	}
+	return strings.ReplaceAll(msg, "magpie", who())
 }
 
 // writeVendorError answers a vendor's error status in the client's own

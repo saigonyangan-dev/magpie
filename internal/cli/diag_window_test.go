@@ -13,7 +13,7 @@ func TestDiagWindowArgs(t *testing.T) {
 	if !ok || err != nil || action != "" {
 		t.Fatalf("report: %q %v %v", action, ok, err)
 	}
-	for _, name := range []string{"minimize", "restore", "hide", "show"} {
+	for _, name := range []string{"minimize", "restore", "hide", "show", "drag"} {
 		action, ok, err = diagWindowArgs([]string{"--diag-window", name})
 		if !ok || err != nil || action != name {
 			t.Fatalf("%s: %q %v %v", name, action, ok, err)

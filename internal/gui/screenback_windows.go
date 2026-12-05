@@ -125,6 +125,14 @@ func screenBackFrom(msg uint32, wParam, lParam uintptr) string {
 // (screensWndProc). None keeps a message from Wails but the screens' and
 // the main window's frame (mainFrameCalc).
 var appWndProc = func(hwnd uintptr, msg uint32, wParam, lParam uintptr) (uintptr, bool) {
+	// The main window's close and its header, before Wails. WM_CLOSE from
+	// Alt+F4 or another process is windows:WindowClosing, which the hide
+	// hook (registered on common:WindowClosing) never sees, so the window
+	// stayed up. A hit in the header is HTCAPTION so the window drags;
+	// Wails only asks WebView2's app-region when composition hosting is on.
+	if r, ok := mainWindowMsg(hwnd, msg, wParam, lParam); ok {
+		return r, true
+	}
 	if r, ok := mainFrameCalc(hwnd, msg, wParam, lParam); ok {
 		return r, true
 	}

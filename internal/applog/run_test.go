@@ -152,12 +152,12 @@ func TestUnendedRunSaidByNextStart(t *testing.T) {
 				}
 			}
 			if c.want == "" {
-				quit := strings.Contains(got, "magpie 0.1.child (pid ") && strings.Contains(got, "ended: quit")
+				quit := strings.Contains(got, startedName()+" 0.1.child (pid ") && strings.Contains(got, "ended: quit")
 				if line != "" || c.how == "quit" && !quit {
 					t.Fatalf("a run that quit, or a second launch:\n%s", got)
 				}
 			} else {
-				head := "magpie 0.1.child (app, pid " + itoa(pid) + ", started "
+				head := startedName() + " 0.1.child (app, pid " + itoa(pid) + ", started "
 				if !strings.Contains(line, head) || !strings.Contains(line, c.want) {
 					t.Fatalf("want a line with %q and %q; the log:\n%s", head, c.want, got)
 				}

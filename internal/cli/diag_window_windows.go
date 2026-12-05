@@ -38,6 +38,9 @@ func diagWindow(action string) error {
 		if isIconic(hwnd) {
 			showWindow(hwnd, swRestore)
 		}
+	case "drag":
+		dragWindow(hwnd)
+		return nil
 	default:
 		return fmt.Errorf("unknown --diag-window action %q", action)
 	}
@@ -83,7 +86,42 @@ var (
 	procGetWindowRect   = user32.NewProc("GetWindowRect")
 	procSendMessageW    = user32.NewProc("SendMessageW")
 	procGetPlacement    = user32.NewProc("GetWindowPlacement")
+	procGetDpi          = user32.NewProc("GetDpiForWindow")
+	procSetCursor       = user32.NewProc("SetCursorPos")
+	procSendInput       = user32.NewProc("SendInput")
+	procSetForeground   = user32.NewProc("SetForegroundWindow")
 )
+
+func dragWindow(hwnd uintptr) {
+	var before winRect
+	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&before)))
+	dpi := dpiFor(hwnd)
+	px := func(css int32) int32 { return css * int32(dpi) / 96 }
+	x, y := before.Left+px(40), before.Top+px(24)
+	procSetForeground.Call(hwnd)
+	procSetCursor.Call(uintptr(x), uintptr(y))
+	sendMouse(0x0002, 0, 0) // left button down
+	sendMouse(0x0001, 80, 0)
+	sendMouse(0x0004, 0, 0) // left button up
+	var after winRect
+	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&after)))
+	fmt.Printf("drag dpi=%d from=%d,%d now=%d,%d moved=%t\n", dpi, before.Left, before.Top, after.Left, after.Top, after.Left != before.Left || after.Top != before.Top)
+}
+
+func sendMouse(flags uint32, dx, dy int32) {
+	// INPUT is type (DWORD) then a union aligned to pointer size.
+	var in struct {
+		Type   uint32
+		_      uint32
+		Dx, Dy int32
+		Data   uint32
+		Flags  uint32
+		Time   uint32
+		Extra  uintptr
+	}
+	in.Flags, in.Dx, in.Dy = flags, dx, dy
+	procSendInput.Call(1, uintptr(unsafe.Pointer(&in)), unsafe.Sizeof(in))
+}
 
 type winRect struct{ Left, Top, Right, Bottom int32 }
 type winPoint struct{ X, Y int32 }
@@ -109,18 +147,25 @@ func relayMainWindow() (uintptr, error) {
 	if len(found) == 0 {
 		return 0, fmt.Errorf("no Relay Launcher window is open")
 	}
-	best, bestW := found[0], 0
+	best, bestScore := found[0], -1
 	for _, hwnd := range found {
 		var wp winPlacement
 		wp.Length = uint32(unsafe.Sizeof(wp))
 		procGetPlacement.Call(hwnd, uintptr(unsafe.Pointer(&wp)))
 		w := int(wp.RcNormalPosition.Right - wp.RcNormalPosition.Left)
 		h := int(wp.RcNormalPosition.Bottom - wp.RcNormalPosition.Top)
-		fmt.Printf("candidate hwnd=0x%X normal=%dx%d visible=%t iconic=%t\n", hwnd, w, h, isWindowVisible(hwnd), isIconic(hwnd))
-		if w > bestW {
-			best, bestW = hwnd, w
+		vis, icon := isWindowVisible(hwnd), isIconic(hwnd)
+		fmt.Printf("candidate hwnd=0x%X normal=%dx%d visible=%t iconic=%t\n", hwnd, w, h, vis, icon)
+		// The open main window, not a hidden panel of another size.
+		score := w
+		if vis && !icon {
+			score += 1_000_000
+		}
+		if score > bestScore {
+			best, bestScore = hwnd, score
 		}
 	}
+	fmt.Printf("chosen hwnd=0x%X\n", best)
 	return best, nil
 }
 
@@ -153,10 +198,22 @@ func printStyles(hwnd uintptr) {
 func printHit(hwnd uintptr) {
 	var r winRect
 	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&r)))
-	hx, hy := r.Left+64, r.Top+18
-	bx, by := r.Right-20, r.Top+18
-	fmt.Printf("header_point=%d,%d hit=%s\n", hx, hy, hitAt(hwnd, hx, hy))
+	dpi := dpiFor(hwnd)
+	px := func(css int32) int32 { return css * int32(dpi) / 96 }
+	// 24 CSS px down is inside the 72 CSS px header; 40 from the left is
+	// the title, not the buttons. 20 CSS px in from the right is close.
+	hx, hy := r.Left+px(40), r.Top+px(24)
+	bx, by := r.Right-px(20), r.Top+px(24)
+	fmt.Printf("dpi=%d header_point=%d,%d hit=%s\n", dpi, hx, hy, hitAt(hwnd, hx, hy))
 	fmt.Printf("button_point=%d,%d hit=%s\n", bx, by, hitAt(hwnd, bx, by))
+}
+
+func dpiFor(hwnd uintptr) uint32 {
+	r, _, _ := procGetDpi.Call(hwnd)
+	if r == 0 {
+		return 96
+	}
+	return uint32(r)
 }
 
 func hitAt(hwnd uintptr, x, y int32) string {
