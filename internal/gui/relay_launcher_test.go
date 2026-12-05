@@ -39,6 +39,29 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(home), `api("x6/login"`) {
 		t.Fatal("login does not stay on the main screen")
 	}
+	if !strings.Contains(string(home), `w.Window.Minimise()`) || !strings.Contains(string(home), `w.Window.Close()`) {
+		t.Fatal("the header does not minimise to the taskbar and close to the tray")
+	}
+	if strings.Contains(string(home), "Window.Quit") || strings.Contains(string(home), "Application.Quit") {
+		t.Fatal("the window close button quits the app")
+	}
+	css, err := os.ReadFile("assets/relayhome.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(css), "--wails-draggable: drag") || !strings.Contains(string(css), "app-region: drag") {
+		t.Fatal("the header is not a drag region")
+	}
+	if !strings.Contains(string(home), `data-cap="min"`) || !strings.Contains(string(home), `data-cap="close"`) {
+		t.Fatal("minimise and close are missing")
+	}
+	app, err := os.ReadFile("app.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(app), "relayTrayClickRestores()") {
+		t.Fatal("a tray click does not restore the window")
+	}
 	if !strings.Contains(string(html), `<script src="plugins/relay/relay.js"></script>`) {
 		t.Fatal("index.html does not load relay.js before the page")
 	}

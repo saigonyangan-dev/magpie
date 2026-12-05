@@ -747,6 +747,12 @@ func Run(version string, showMain bool, link string) error {
 		if runtime.GOOS == "darwin" {
 			go h.flap()
 		}
+		// Relay Launcher's Close hides the window. The tray click brings
+		// it back; Quit is the menu. Stock magpie still opens the panel.
+		if relayTrayClickRestores() {
+			h.ShowMain("")
+			return
+		}
 		if settings.Shared().Tray == "window" {
 			h.ShowMain("")
 			return

@@ -20,6 +20,9 @@ type saved struct {
 	Backup  string `json:"backup,omitempty"`
 	After   string `json:"after,omitempty"`
 	Missing bool   `json:"missing,omitempty"`
+	// Removed is a file this launcher renamed away. Restore puts the
+	// backup back at Path even though the file is no longer there.
+	Removed bool `json:"removed,omitempty"`
 }
 
 type record struct {
@@ -53,6 +56,8 @@ func Paths(id, config string) []string {
 			filepath.Join(d, "auth.json"),
 			filepath.Join(d, "magpie-models.json"),
 			filepath.Join(d, "magpie-desktop-models.json"),
+			filepath.Join(d, "relay-launcher-models.json"),
+			filepath.Join(d, "relay-launcher-desktop-models.json"),
 		)
 	}
 	return out
@@ -125,6 +130,26 @@ func Restore(id string) (full bool, err error) {
 	}
 	full = true
 	for _, f := range rec.Files {
+		if f.Removed {
+			if _, err := os.Stat(f.Path); err == nil {
+				continue
+			}
+			if f.Backup == "" {
+				full = false
+				continue
+			}
+			orig, err := os.ReadFile(f.Backup)
+			if err != nil {
+				return false, err
+			}
+			if err := os.MkdirAll(filepath.Dir(f.Path), 0o700); err != nil {
+				return false, err
+			}
+			if err := os.WriteFile(f.Path, orig, 0o600); err != nil {
+				return false, err
+			}
+			continue
+		}
 		b, rerr := os.ReadFile(f.Path)
 		same := false
 		if os.IsNotExist(rerr) {
@@ -188,6 +213,57 @@ func Abort(id string) error {
 		}
 	}
 	return os.Remove(path(id))
+}
+
+// AdoptRename records that oldPath was renamed to newPath after the
+// backup was taken. Restore puts the backup back at oldPath and, when
+// newPath was absent at connect, removes it again. No record is not an
+// error: nothing was connected through this launcher yet.
+func AdoptRename(id, oldPath, newPath string) error {
+	rec, err := read(id)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	for i, f := range rec.Files {
+		if f.Path == oldPath {
+			rec.Files[i].Removed = true
+		}
+	}
+	found := false
+	for i, f := range rec.Files {
+		if f.Path != newPath {
+			continue
+		}
+		found = true
+		rec.Files[i].Missing = true
+		if b, err := os.ReadFile(newPath); err == nil {
+			sum := sha256.Sum256(b)
+			rec.Files[i].After = hex.EncodeToString(sum[:])
+		}
+	}
+	if !found {
+		s := saved{Path: newPath, Missing: true}
+		if b, err := os.ReadFile(newPath); err == nil {
+			sum := sha256.Sum256(b)
+			s.After = hex.EncodeToString(sum[:])
+		}
+		rec.Files = append(rec.Files, s)
+	}
+	for i, f := range rec.Files {
+		if f.Removed || f.Path == newPath {
+			continue
+		}
+		b, err := os.ReadFile(f.Path)
+		if err != nil {
+			continue
+		}
+		sum := sha256.Sum256(b)
+		rec.Files[i].After = hex.EncodeToString(sum[:])
+	}
+	return write(id, rec)
 }
 
 func path(id string) string { return filepath.Join(dir(), id+".json") }

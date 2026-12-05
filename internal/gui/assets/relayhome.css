@@ -44,7 +44,21 @@ html.relay-on[data-theme="dark"] #relayShell {
   display: flex; align-items: center; gap: 12px;
   padding: 12px 16px; background: var(--card);
   border-bottom: 1px solid var(--line); flex: none;
+}
+/* Windows' main window has no title bar (mainFrameless). The header is
+   that bar: Wails drags where --wails-draggable is drag, and WebView2
+   treats app-region: drag as HTCAPTION. Buttons opt out. The tray panel
+   stays put, as the stock header does. */
+html.win body.window .rh-top {
+  --wails-draggable: drag;
   -webkit-app-region: drag;
+  app-region: drag;
+  padding-right: 0;
+}
+html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
+  --wails-draggable: no-drag;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 .rh-mark {
   width: 28px; height: 28px; border-radius: 7px; flex: none;
@@ -54,10 +68,23 @@ html.relay-on[data-theme="dark"] #relayShell {
 .rh-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; }
 .rh-word { font-size: 18px; font-weight: 700; white-space: nowrap; }
 .rh-ver { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rh-tools { display: flex; gap: 6px; flex: none; -webkit-app-region: no-drag; }
+.rh-tools { display: flex; gap: 6px; flex: none; -webkit-app-region: no-drag; app-region: no-drag; }
 .rh-hbtn, .rh-go, .rh-back, .rh-line, .rh-seg label {
-  -webkit-app-region: no-drag; white-space: nowrap; cursor: pointer; font: inherit;
+  -webkit-app-region: no-drag; app-region: no-drag; white-space: nowrap; cursor: pointer; font: inherit;
 }
+/* Minimise goes to the taskbar. Close hides to the tray; Quit is the
+   tray menu. They sit on the window's edge, the height of the header. */
+.rh-win { display: none; align-self: stretch; margin: -12px 0 -12px 8px; flex: none; }
+html.win body.window .rh-win { display: flex; }
+.rh-cap {
+  width: 46px; border: 0; border-radius: 0; background: transparent; color: var(--ink);
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+  display: grid; place-items: center; cursor: default; padding: 0;
+}
+.rh-cap:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rh-cap:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.rh-cap-close:hover { background: #c42b1c; color: #fff; }
+.rh-cap-close:active { background: color-mix(in srgb, #c42b1c 90%, transparent); color: rgba(255, 255, 255, .7); }
 .rh-hbtn, .rh-back {
   min-height: 44px; padding: 0 12px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink);

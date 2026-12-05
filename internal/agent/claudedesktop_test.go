@@ -575,16 +575,17 @@ func TestClaudeDesktopMSIX(t *testing.T) {
 	if !a.Detected() {
 		t.Fatal("an MSIX Claude Desktop isn't detected")
 	}
-	if want := filepath.Join(pkg, "Local", "Claude", "claude_desktop_config.json"); a.Path != want {
+	if want := filepath.Join(pkg, "Roaming", "Claude", "claude_desktop_config.json"); a.Path != want {
 		t.Errorf("path %s, want %s", a.Path, want)
 	}
+	roam := desktopPathsOf(filepath.Join(pkg, "Roaming", "Claude"), filepath.Join(pkg, "Roaming", "Claude", "Claude-3p"))
 	if err := a.Field("provider").Set("magpie"); err != nil {
 		t.Fatal(err)
 	}
 	if a.Field("provider").Get() != magpieID {
 		t.Fatal("not on magpie")
 	}
-	for _, q := range []desktopPaths{p, r} {
+	for _, q := range []desktopPaths{roam, p, r} {
 		if !desktopWired(q) {
 			t.Fatalf("not wired in %s: %v", q.dir3p, desktopTree(t, q))
 		}

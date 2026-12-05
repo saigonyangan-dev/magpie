@@ -448,6 +448,11 @@ const spaceSettle = 500 * time.Millisecond
 // shown and left behind the app the user is in (a restart by itself),
 // asking nothing of the user (showQuietly).
 func showHere(w *application.WebviewWindow, focus bool) {
+	// A window minimised to the taskbar stays iconic under SW_SHOW. The
+	// tray icon and Open bring it back up.
+	if w.IsMinimised() {
+		w.UnMinimise()
+	}
 	setMovesToActiveSpace(w, true)
 	if focus {
 		showWebview(w)

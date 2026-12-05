@@ -41,10 +41,13 @@ type desktopApp struct {
 	win       string
 	store     string
 	publisher string
-	guid      string
-	linux     string
-	onLinux   *linuxApp
-	more      []desktopApp
+	// aumidApp is the AppX application id in shell:AppsFolder\Family!Id.
+	// Empty means App, which is the Codex Store app's id.
+	aumidApp string
+	guid     string
+	linux    string
+	onLinux  *linuxApp
+	more     []desktopApp
 }
 
 var desktopApps = map[string]desktopApp{
@@ -55,6 +58,13 @@ var desktopApps = map[string]desktopApp{
 	// the WSL distro magpie-desktop). Its app-server reads ~/.codex, as the
 	// CLI does (pota on Discord: no account switch for it on Linux).
 	"codex": {id: "com.openai.codex", names: []string{"ChatGPT.app", "Codex.app"}, store: "OpenAI.Codex", publisher: "2p2nqsd0c76g0", linux: "/usr/lib/chatgpt"},
+	// Claude Desktop from the Microsoft Store / MSIX setup (Claude_pzs8sxrjxfjjc,
+	// and the older Store family AnthropicPBC.Claude_fnn82j28hfe8t). The
+	// package has no exe under %LOCALAPPDATA%\Programs. HasApp reads the
+	// AppX registry the way Codex's Store package does. aumidApp is the
+	// application id in shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude.
+	"claude-desktop": {id: "com.anthropic.claudefordesktop", names: []string{"Claude.app"}, store: "Claude", publisher: "pzs8sxrjxfjjc", aumidApp: "Claude",
+		more: []desktopApp{{store: "AnthropicPBC.Claude", publisher: "fnn82j28hfe8t", aumidApp: "Claude"}}},
 	// DeepSeek Harness Desktop (0.2.0-rc.2's DeepSeek Harness.app,
 	// com.deepseek.dsh) reads ~/.dsh as the CLI does — its own profile,
 	// profiles/desktop, beside the CLI's — and needs no CLI: its terminal
@@ -742,6 +752,19 @@ func (app desktopApp) registered() (dir, version string) {
 func storeAppVersion(packages []string, name, publisher string) string {
 	_, version := storeAppPackage(packages, name, publisher)
 	return version
+}
+
+// storeAUMID is shell:AppsFolder's target for a Store package:
+// Name_Publisher!AppId. Empty when app is not a Store package.
+func storeAUMID(app desktopApp) string {
+	if app.store == "" || app.publisher == "" {
+		return ""
+	}
+	id := app.aumidApp
+	if id == "" {
+		id = "App"
+	}
+	return app.store + "_" + app.publisher + "!" + id
 }
 
 // storeAppPackage also keeps the package full name so its registered

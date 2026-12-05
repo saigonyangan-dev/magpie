@@ -58,6 +58,10 @@ type Dirs struct {
 	// Package is the MSIX package's LocalCache folder Data, Mode and ThreeP
 	// are in, "" for Desktop not installed as a package.
 	Package string
+	// Stash is the suffix on the keys magpie keeps for this set, when more
+	// than one set shares a package (the virtualized Roaming folder and
+	// the older Local folder). Empty uses ".package".
+	Stash string
 }
 
 // All are Data, Mode and ThreeP, each once.
@@ -109,20 +113,33 @@ func Sets(goos, home string, getenv func(string) string) []Dirs {
 		if pkg == "" {
 			return []Dirs{classic}
 		}
-		packaged := Dirs{
+		// Desktop 18 from the Store keeps its userData in the package's
+		// virtualized Roaming\Claude, and reads the 3p gateway from
+		// there, not from %APPDATA%\Claude and not only from Local\Claude.
+		// Older packaged builds still read Local\Claude-3p, so that set
+		// is written too. Each has its own stash.
+		roamPack := Dirs{
+			Data:    filepath.Join(pkg, "Roaming", "Claude"),
+			Mode:    filepath.Join(pkg, "Roaming", "Claude"),
+			ThreeP:  filepath.Join(pkg, "Roaming", "Claude", "Claude-3p"),
+			Package: pkg,
+			Stash:   ".package.roaming",
+		}
+		localPack := Dirs{
 			Data:    filepath.Join(pkg, "Roaming", "Claude"),
 			Mode:    filepath.Join(pkg, "Local", "Claude"),
 			ThreeP:  filepath.Join(pkg, "Local", "Claude-3p"),
 			Package: pkg,
+			Stash:   ".package",
 		}
 		// the usual folders while Desktop runs there; the package's when
 		// only it has run in its own, or ran there last (a Desktop moved
 		// from the usual install onto the package leaves its old data)
-		c, p := lastRun(classic.Data, classic.ThreeP), lastRun(packaged.Data, packaged.ThreeP)
+		c, p := lastRun(classic.Data, classic.ThreeP), lastRun(roamPack.Data, localPack.ThreeP, localPack.Mode)
 		if !c.IsZero() && !p.After(c) {
-			return []Dirs{classic, packaged}
+			return []Dirs{classic, localPack, roamPack}
 		}
-		return []Dirs{packaged, classic}
+		return []Dirs{roamPack, localPack, classic}
 	}
 	d := env("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	return []Dirs{{Data: filepath.Join(d, "Claude"), Mode: filepath.Join(d, "Claude"), ThreeP: filepath.Join(d, "Claude-3p")}}

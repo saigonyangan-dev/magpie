@@ -148,8 +148,9 @@ func codexConnectOn(b *Agent, was map[string]string) error {
 // codexProfileIn is Codex wired by its profile alone.
 func codexProfileIn(at place) *Agent {
 	dir := at.codexHome()
+	migrateCodexCatalog(dir)
 	path := filepath.Join(dir, codexProfileFile)
-	catalogPath := filepath.Join(dir, "magpie-models.json")
+	catalogPath := filepath.Join(dir, codexModelsFile())
 	table := "model_providers." + magpieID
 	get := func(k string) string { v, _ := edit.GetTOMLTop(path, k); return v }
 	// the catalog as Codex reads it from this file: beside it, so by name

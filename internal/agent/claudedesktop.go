@@ -108,6 +108,9 @@ func desktopUsualSets(goos, home string, getenv func(string) string) []desktopPa
 		p.app = filepath.Join(d.Data, "config.json")
 		if d.Package != "" {
 			p.key = ".package"
+			if d.Stash != "" {
+				p.key = d.Stash
+			}
 		}
 		out = append(out, p)
 	}

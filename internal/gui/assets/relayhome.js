@@ -24,7 +24,8 @@
       rulesNote: "A verified signature applies at once. No reinstall.",
       langNote: "Chinese Windows (zh-*) uses Chinese. Every other language uses English.",
       updating: "Updating…", rulesKept: "Still using the last rules.", modelsKept: "Still using the last model list.",
-      just: " connected"
+      just: " connected",
+      minimize: "Minimize", close: "Close"
     },
     zh: {
       refresh: "更新", pay: "充值", settings: "设置", back: "返回",
@@ -40,7 +41,8 @@
       rulesNote: "签名校验通过后立即生效，不用重装。",
       langNote: "中文系统（zh-*）显示中文，其他语言显示英文。",
       updating: "正在更新…", rulesKept: "仍使用上一份规则。", modelsKept: "仍使用上次的模型列表。",
-      just: "已接入 "
+      just: "已接入 ",
+      minimize: "最小化", close: "关闭"
     },
     "zh-TW": {
       refresh: "更新", pay: "充值", settings: "設定", back: "返回",
@@ -56,7 +58,8 @@
       rulesNote: "簽名驗證通過後立即生效，不用重裝。",
       langNote: "中文系統（zh-*）顯示中文，其他語言顯示英文。",
       updating: "正在更新…", rulesKept: "仍使用上一份規則。", modelsKept: "仍使用上次的模型清單。",
-      just: "已接入 "
+      just: "已接入 ",
+      minimize: "最小化", close: "關閉"
     }
   };
 
@@ -110,7 +113,36 @@
       : "";
     return '<header class="rh-top"><div class="rh-mark" aria-hidden="true">X6</div>'
       + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc((home && home.version) || "") + '</span></div>'
-      + tools + '</header>';
+      + tools + caps() + '</header>';
+  }
+
+  // caps are the window's minimise and close. Close calls Window.Close,
+  // which hides to the tray; Quit is the tray menu. Minimise goes to the
+  // taskbar. Win+Down and the taskbar button use the window's own
+  // WS_MINIMIZEBOX, which the main window keeps.
+  function caps() {
+    return '<div class="rh-win">'
+      + '<button type="button" class="rh-cap" data-cap="min" title="' + esc(say("minimize")) + '" aria-label="' + esc(say("minimize")) + '">&#xE921;</button>'
+      + '<button type="button" class="rh-cap rh-cap-close" data-cap="close" title="' + esc(say("close")) + '" aria-label="' + esc(say("close")) + '">&#xE8BB;</button>'
+      + '</div>';
+  }
+
+  var winRT = window.relayFixture ? Promise.resolve(null) : import("/wails/runtime.js").catch(function () { return null; });
+  function windowCap(kind) {
+    if (window.relayFixture) { window.relayCap = kind; return; }
+    winRT.then(function (w) {
+      if (!w || !w.Window) return;
+      if (kind === "min") w.Window.Minimise();
+      else if (kind === "close") w.Window.Close();
+    });
+  }
+
+  // A raw HTTP status ("501 Not Implemented") is not a sentence for the
+  // account header. The screen keeps the last good account line.
+  function polite(msg) {
+    msg = String(msg || "");
+    if (/^\d{3}\b/.test(msg) || /not implemented/i.test(msg)) return "";
+    return msg;
   }
 
   function row(c) {
@@ -164,7 +196,7 @@
     var cards = home.cards || [];
     var installed = cards.filter(function (c) { return c.installed; });
     var missing = cards.filter(function (c) { return !c.installed; });
-    var live = err ? '<div class="rh-live" role="alert">' + esc(err) + '</div>' : "";
+    var live = polite(err) ? '<div class="rh-live" role="alert">' + esc(polite(err)) + '</div>' : "";
     var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
     var narrow = '<div class="rh-acctline">' + esc(orgLine(s)) + (s.balance ? "  " + esc((s.currency || "USD") + " " + s.balance) : "") + '</div>'
       + '<div class="rh-body rh-rows">' + live + banner + cards.map(row).join("") + '</div>';
@@ -192,7 +224,8 @@
     var langs = [["system", say("follow")], ["zh", "简体中文"], ["zh-TW", "繁體中文"], ["en", "English"]];
     var cur = (window.bootPrefs && bootPrefs.lang) || "system";
     shell.innerHTML = '<header class="rh-top"><button class="rh-back" id="rhBack" type="button">' + say("back") + '</button>'
-      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc(home.version || "") + '</span></div></header>'
+      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc(home.version || "") + '</span></div>'
+      + caps() + '</header>'
       + '<div class="rh-set"><h1>' + say("settings") + '</h1>'
       + '<div class="rh-block"><div class="rh-k">' + say("version") + '</div><div class="rh-v">' + esc(home.version || "") + '</div></div>'
       + '<div class="rh-block"><div class="rh-k">' + say("rules") + '</div><div class="rh-v">' + esc(home.rulesRevision || "") + '</div><div class="rh-credit">' + say("rulesNote") + '</div></div>'
@@ -257,6 +290,13 @@
     });
     var out = document.getElementById("rhOut");
     if (out) out.onclick = function () { call("x6/logout", {}).then(refreshHome); };
+    shell.querySelectorAll("[data-cap]").forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        windowCap(b.getAttribute("data-cap"));
+      };
+    });
     shell.querySelectorAll("[data-act]").forEach(function (b) {
       b.onclick = function () { onAct(b.getAttribute("data-act"), b.getAttribute("data-id")); };
     });
@@ -270,7 +310,7 @@
 
   function call(path, body) {
     if (window.relayFixture) return Promise.resolve(home);
-    return api(path, body).catch(function (e) { err = (e && e.message) || String(e); draw(); throw e; });
+    return api(path, body).catch(function (e) { err = polite((e && e.message) || String(e)); draw(); throw e; });
   }
 
   function startLogin() {
@@ -299,7 +339,7 @@
       home = rs[0];
       home.session = rs[1];
       draw();
-    }).catch(function (e) { err = (e && e.message) || String(e); draw(); });
+    }).catch(function (e) { err = polite((e && e.message) || String(e)); draw(); });
   }
 
   function onAct(act, id) {

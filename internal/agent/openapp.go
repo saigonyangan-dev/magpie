@@ -47,6 +47,9 @@ func openDesktopBuild(ctx context.Context, app desktopApp) error {
 		}
 	}
 	if restartOnWindows {
+		if aumid := storeAUMID(app); aumid != "" && storeAppVersion(windowsStorePackages(), app.store, app.publisher) != "" {
+			return winLaunch(winProc{aumid: aumid})
+		}
 		if dir, _ := app.registered(); dir != "" {
 			return winLaunch(winProc{image: filepath.Join(dir, filepath.Base(app.win))})
 		}

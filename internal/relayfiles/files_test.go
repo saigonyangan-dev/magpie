@@ -85,3 +85,40 @@ func TestAChangedFileIsLeftForKeyRemoval(t *testing.T) {
 		t.Fatalf("rewritten file was restored:\n%s", got)
 	}
 }
+
+func TestRenameComesBackOnRestore(t *testing.T) {
+	root := t.TempDir()
+	was := dir
+	dir = func() string { return filepath.Join(root, "backups") }
+	t.Cleanup(func() { dir = was })
+	old := filepath.Join(root, "magpie-models.json")
+	neu := filepath.Join(root, "relay-launcher-models.json")
+	cfg := filepath.Join(root, "config.toml")
+	origCat := []byte("{\"models\":[\"a\"]}\n")
+	origCfg := []byte("model_catalog_json = \"magpie-models.json\"\n")
+	os.WriteFile(old, origCat, 0o644)
+	os.WriteFile(cfg, origCfg, 0o644)
+	if _, err := Begin("codex", []string{cfg, old, neu}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(old, neu); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(cfg, []byte("model_catalog_json = \"relay-launcher-models.json\"\n"), 0o644)
+	if err := AdoptRename("codex", old, neu); err != nil {
+		t.Fatal(err)
+	}
+	full, err := Restore("codex")
+	if err != nil || !full {
+		t.Fatalf("full=%v err=%v", full, err)
+	}
+	if b, _ := os.ReadFile(old); string(b) != string(origCat) {
+		t.Fatalf("old catalog: %s", b)
+	}
+	if _, err := os.Stat(neu); !os.IsNotExist(err) {
+		t.Fatal("renamed catalog left behind")
+	}
+	if b, _ := os.ReadFile(cfg); string(b) != string(origCfg) {
+		t.Fatalf("config: %s", b)
+	}
+}

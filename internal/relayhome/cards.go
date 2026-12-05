@@ -111,6 +111,15 @@ func cardFor(s Spec) Card {
 	case s.ID == "codex-app":
 		c.Installed = agent.CodexAppInstalled() || a.HasApp()
 		c.Version = a.AppVersion()
+	case s.ID == "claude-desktop":
+		// The Store/MSIX package is not an exe under Programs. Detected
+		// reads the AppX registry and the package's LocalCache folder;
+		// HasApp reads the same registry once the app is in desktopApps.
+		c.Installed = a.Detected() || a.HasApp()
+		c.Version = a.AppVersion()
+		if c.Version == "" {
+			c.Version = a.InstalledVersion()
+		}
 	case s.Kind == "app" && s.Config == "link":
 		c.Installed = true
 		c.Version = a.AppVersion()

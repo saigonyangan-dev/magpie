@@ -43,13 +43,20 @@ func TestFindMSIX(t *testing.T) {
 		os.MkdirAll(roaming, 0o755)
 
 		got := Find("windows", home, env(map[string]string{"LOCALAPPDATA": local, "APPDATA": roaming}))
-		want := Dirs{Data: filepath.Join(pkg, "Roaming", "Claude"), Mode: filepath.Join(pkg, "Local", "Claude"),
-			ThreeP: filepath.Join(pkg, "Local", "Claude-3p"), Package: pkg}
+		// Desktop 18 reads the virtualized Roaming folder. The older
+		// Local\Claude-3p set is still written; it is not the one Find
+		// names first once Roaming has been run.
+		want := Dirs{Data: filepath.Join(pkg, "Roaming", "Claude"), Mode: filepath.Join(pkg, "Roaming", "Claude"),
+			ThreeP: filepath.Join(pkg, "Roaming", "Claude", "Claude-3p"), Package: pkg, Stash: ".package.roaming"}
 		if got != want {
 			t.Errorf("%s:\n got %+v\nwant %+v", pub, got, want)
 		}
-		if all := got.All(); !reflect.DeepEqual(all, []string{want.Data, want.Mode, want.ThreeP}) {
+		if all := got.All(); !reflect.DeepEqual(all, []string{want.Data, want.ThreeP}) {
 			t.Errorf("%s: all %v", pub, all)
+		}
+		sets := Sets("windows", home, env(map[string]string{"LOCALAPPDATA": local, "APPDATA": roaming}))
+		if len(sets) < 2 || sets[1].Mode != filepath.Join(pkg, "Local", "Claude") {
+			t.Errorf("%s: Local set missing: %+v", pub, sets)
 		}
 		// without the variables: the profile's own AppData
 		if got := Find("windows", home, env(nil)); got != want {
