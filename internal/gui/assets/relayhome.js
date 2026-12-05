@@ -26,7 +26,8 @@
       updating: "Updating…", rulesKept: "Still using the last rules.", modelsKept: "Still using the last model list.",
       just: " connected",
       minimize: "Minimize", close: "Close",
-      relogin: "Sign in again to refresh the balance."
+      relogin: "Sign in again to refresh the balance.",
+      orgDefault: "Default organization"
     },
     zh: {
       refresh: "更新", pay: "充值", settings: "设置", back: "返回",
@@ -44,7 +45,8 @@
       updating: "正在更新…", rulesKept: "仍使用上一份规则。", modelsKept: "仍使用上次的模型列表。",
       just: "已接入 ",
       minimize: "最小化", close: "关闭",
-      relogin: "请重新登录以刷新余额。"
+      relogin: "请重新登录以刷新余额。",
+      orgDefault: "默认组织"
     },
     "zh-TW": {
       refresh: "更新", pay: "充值", settings: "設定", back: "返回",
@@ -62,7 +64,8 @@
       updating: "正在更新…", rulesKept: "仍使用上一份規則。", modelsKept: "仍使用上次的模型清單。",
       just: "已接入 ",
       minimize: "最小化", close: "關閉",
-      relogin: "請重新登入以刷新餘額。"
+      relogin: "請重新登入以刷新餘額。",
+      orgDefault: "預設組織"
     }
   };
 
@@ -100,17 +103,27 @@
     if (icon === "grok" || icon === "xai") return "icons/grok.svg";
     return "icons/" + icon + ".svg";
   }
+  // The harness names a new account 默认组织. That is the default, as is an
+  // empty name or the word default. A name the user chose is shown as it is.
+  function orgName(raw) {
+    var s = String(raw == null ? "" : raw).replace(/^\s+|\s+$/g, "");
+    if (!s || s.toLowerCase() === "default" || s === "默认组织" || s === "預設組織") return say("orgDefault");
+    return s;
+  }
   function orgLine(s) {
     if (!s || !s.loggedIn) return "";
     var place = s.line === "global" ? say("global") : say("china");
-    return place + " · " + (s.org || "X6");
+    return place + " · " + orgName(s.org);
   }
 
   // region · org, then the currency and balance as its own span so a narrow
-  // window can ellipsize the org and still show the amount.
+  // window can ellipsize the org and still show the amount. The tooltip is
+  // the same words, so it does not show the server's default name.
   function accountHTML(s) {
+    var line = orgLine(s);
     var bal = s && s.balance ? ((s.currency || "USD") + " " + s.balance) : "";
-    return '<span class="rh-orgtext">' + esc(orgLine(s)) + '</span>' + (bal ? '<span class="rh-baltext">' + esc(bal) + '</span>' : "");
+    var tip = esc(line + (bal ? "  " + bal : ""));
+    return '<span class="rh-orgtext" title="' + tip + '">' + esc(line) + '</span>' + (bal ? '<span class="rh-baltext" title="' + tip + '">' + esc(bal) + '</span>' : "");
   }
 
   function header(logged) {
@@ -248,7 +261,7 @@
           return '<label class="' + on + '"' + extra + '><input type="radio" name="rhlang" value="' + pair[0] + '"' + (on ? " checked" : "") + '>' + pair[1] + '</label>';
         }).join("")
       + '</div><div class="rh-credit">' + say("langNote") + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v rh-acctline">' + (s.loggedIn ? accountHTML(s) : esc(say("off"))) + '</div>'
+      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v rh-acct">' + (s.loggedIn ? accountHTML(s) : esc(say("off"))) + '</div>'
       + (s.loggedIn ? '<button class="rh-go secondary" id="rhOut" type="button" style="margin-top:8px">' + say("logout") + '</button>' : '')
       + '</div>'
       + '<div class="rh-block"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
@@ -400,6 +413,7 @@
   if (window.relayFixture) {
     home = window.relayFixture;
     if (window.relayPage) page = window.relayPage;
+    window.relayShow = function (p) { page = p || "home"; draw(); };
     draw();
     return;
   }

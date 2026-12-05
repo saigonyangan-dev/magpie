@@ -67,6 +67,9 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(home), "rh-baltext") || !strings.Contains(string(home), "pullSession") {
 		t.Fatal("the account line does not keep the saved balance on screen")
 	}
+	if !strings.Contains(string(home), `orgDefault: "Default organization"`) || !strings.Contains(string(home), "function orgName") {
+		t.Fatal("the default organization name is not localized")
+	}
 	app, err := os.ReadFile("app.go")
 	if err != nil {
 		t.Fatal(err)

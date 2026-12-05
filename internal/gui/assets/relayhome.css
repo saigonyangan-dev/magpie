@@ -91,11 +91,13 @@ html.win body.window .rh-win { display: flex; }
   display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
 }
 .rh-hbtn svg { flex: none; }
-.rh-acctline {
-  display: flex; align-items: baseline; gap: 8px;
-  padding: 8px 16px 0; color: var(--quiet); font-size: 13px;
+.rh-acct, .rh-acctline {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0;
   white-space: nowrap; overflow: hidden;
   font-variant-numeric: tabular-nums;
+}
+.rh-acctline {
+  padding: 8px 16px 0; color: var(--quiet); font-size: 13px;
 }
 .rh-org { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .rh-orgtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

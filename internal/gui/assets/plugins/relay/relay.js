@@ -244,6 +244,16 @@ var relay = {
     if (!window.x6KeyFallback) x6Card();
     x6Guide(null);
   }
+  // 默认组织 is the name x6 gives an account that was never renamed.
+  function x6Org(raw) {
+    var s = String(raw == null ? "" : raw).replace(/^\s+|\s+$/g, "");
+    var lang = (document.documentElement.lang || (window.bootPrefs && bootPrefs.lang) || "").toLowerCase().replace(/_/g, "-");
+    var label = "Default organization";
+    if (/^zh-(tw|hk|mo|hant)\b/.test(lang)) label = "預設組織";
+    else if (lang.indexOf("zh") === 0) label = "默认组织";
+    if (!s || s.toLowerCase() === "default" || s === "默认组织" || s === "預設組織") return label;
+    return s;
+  }
   function x6Guide(s) {
     document.querySelectorAll(".guide-step[data-step=routing], .ag-install-plugins, #view-agents .profiles, #view-agents > .profiles").forEach(function (n) { if (!n.hidden) n.hidden = true; });
     var step = document.querySelector(".guide-step[data-step=source]");
@@ -255,8 +265,9 @@ var relay = {
     if (window.x6Logged) {
       step.classList.add("done");
       var who = "X6 · " + (s && s.line === "global" ? t("Global") : t("China"));
-      if (s && s.org) who += " · " + s.org;
+      if (s) who += " · " + x6Org(s.org);
       if (title && title.textContent !== who) title.textContent = who;
+      if (title) title.title = who;
       var sub = "";
       if (s && s.balance) sub = (s.currency || "USD") + " " + s.balance;
       if (s && s.points) sub += (sub ? " · " : "") + t("{n} points", { n: s.points });
@@ -355,8 +366,7 @@ var relay = {
       if (!host) return;
       var bar = document.getElementById("x6account");
       if (!s || !s.loggedIn) { if (bar) bar.hidden = true; return; }
-      var bits = ["X6", s.line === "global" ? t("Global") : t("China")];
-      if (s.org) bits.push(s.org);
+      var bits = ["X6", s.line === "global" ? t("Global") : t("China"), x6Org(s.org)];
       if (s.balance) bits.push((s.currency || "USD") + " " + s.balance);
       if (s.points) bits.push(t("{n} points", { n: s.points }));
       var label = bits.join(" · ") + (s.needsLogin ? " !" : "");
@@ -370,7 +380,9 @@ var relay = {
       if (bar.hidden) bar.hidden = false;
       bar.replaceChildren();
       var who = el("div", "who");
-      who.append(el("div", "name", bits.join(" · ")));
+      var name = el("div", "name", bits.join(" · "));
+      name.title = bits.join(" · ");
+      who.append(name);
       if (s.needsLogin) who.append(el("div", "sub", t("Sign in again to refresh the balance.")));
       var out = el("button", "text", t("Log out"));
       out.type = "button";
