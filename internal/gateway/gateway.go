@@ -2816,6 +2816,13 @@ func (s *Server) handle(from provider.Protocol) http.HandlerFunc {
 			writeError(w, from, 400, err.Error())
 			return
 		}
+		if from == provider.Anthropic {
+			// Claude Desktop pastes a screenshot as a document. An
+			// Anthropic-speaking upstream is given that body with the
+			// model renamed, so the document has to already be an image
+			// or the relay stores it as a file and refuses image/png.
+			body = promoteDesktopImages(body)
+		}
 		noteAsked(r.Context(), model)
 		// service_tier "fast", Codex's older word for its Fast, in the
 		// word Codex sends it in (fastTier, Archivemylife on X)

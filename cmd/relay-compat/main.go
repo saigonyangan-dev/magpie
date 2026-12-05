@@ -128,7 +128,7 @@ var perModel = []string{
 	"stream", "effort", "max_tokens", "vision", "tools", "tools_nested", "tools_enum", "tools_empty",
 	"parallel_tools", "tool_choice_none", "tool_image", "long_input", "cache_control", "temperature",
 	"top_p", "strip_junk", "system", "empty", "prefill", "unicode", "long_tool", "long_system",
-	"stop", "usage", "multi_turn",
+	"stop", "usage", "multi_turn", "desktop_image",
 }
 
 type result struct {
@@ -150,6 +150,16 @@ func mark(ok bool) string {
 func runCheck(client *http.Client, base, key, model, check string) result {
 	id := "x6-relay/" + model
 	switch check {
+	case "desktop_image":
+		return askPath(client, base, key, model, check, "/v1/messages", "Mozilla/5.0 Claude-Desktop", map[string]any{
+			"model": id, "max_tokens": 8192, "stream": true,
+			"messages": []any{map[string]any{"role": "user", "content": []any{
+				map[string]any{"type": "text", "text": "What color is this square? One word."},
+				map[string]any{"type": "document", "title": "screenshot.png", "source": map[string]any{
+					"type": "base64", "media_type": "image/png", "data": pixelPNG(),
+				}},
+			}}},
+		})
 	case "stream":
 		return ask(client, base, key, model, check, chat(id, "Reply with the single word ok.", "", nil))
 	case "effort":
@@ -416,16 +426,32 @@ func retryable(res result) bool {
 	return strings.Contains(blob, "暂时不可用") || strings.Contains(blob, "request failed") || strings.Contains(blob, "busy")
 }
 
+func askPath(client *http.Client, base, key, model, check, path, ua string, body map[string]any) result {
+	var res result
+	for attempt := 0; attempt < 3; attempt++ {
+		res = askOncePath(client, base, key, model, check, path, ua, body)
+		if res.OK || !retryable(res) {
+			return res
+		}
+		time.Sleep(time.Duration(attempt+1) * time.Second)
+	}
+	return res
+}
+
 func askOnce(client *http.Client, base, key, model, check string, body map[string]any) result {
+	return askOncePath(client, base, key, model, check, "/v1/chat/completions", "opencode/1.0", body)
+}
+
+func askOncePath(client *http.Client, base, key, model, check, path, ua string, body map[string]any) result {
 	res := result{Model: model, Check: check}
-	req, err := http.NewRequest(http.MethodPost, base+"/v1/chat/completions", bytes.NewReader(mustJSON(body)))
+	req, err := http.NewRequest(http.MethodPost, base+path, bytes.NewReader(mustJSON(body)))
 	if err != nil {
 		res.Why = err.Error()
 		return res
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer local")
-	req.Header.Set("User-Agent", "opencode/1.0")
+	req.Header.Set("User-Agent", ua)
 	resp, err := client.Do(req)
 	if err != nil {
 		res.Why = scrub(err.Error(), key)

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-04.11",
+  "revision": "2026-12-05.1",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -2928,10 +2928,10 @@
       "match": "^gpt\\-5\\.6\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2939,10 +2939,10 @@
       "match": "^gpt\\-5\\.6\\-terra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2950,43 +2950,43 @@
       "match": "^gpt\\-6\\-astra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "chat",
-        "anthropic"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
-        "responses"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.1\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
         "responses",
-        "anthropic"
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.1\\-terra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2994,21 +2994,21 @@
       "match": "^gpt\\-6\\.2\\-astra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "chat",
-        "responses"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.2\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -3476,6 +3476,73 @@
       ],
       "bugs": [
         "A route's protocol is the whole route. The default route is Chat Completions. Responses and Anthropic are separate routes."
+      ]
+    },
+    {
+      "id": "grok",
+      "name": "Grok Build",
+      "protocol": "responses",
+      "path": "/v1/responses",
+      "effortWhere": "reasoning.effort",
+      "effortNames": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "stream": true,
+      "auth": "Authorization: Bearer",
+      "headers": {
+        "User-Agent": "grok-shell/"
+      },
+      "tools": "Responses tools, or Chat tools when api_backend is chat_completions",
+      "image": "input_image",
+      "configFile": "~/.grok/config.toml",
+      "configKeys": [
+        "models.default",
+        "models.default_reasoning_effort",
+        "model.\"magpie/…\".base_url",
+        "model.\"magpie/…\".api_key",
+        "model.\"magpie/…\".api_backend"
+      ],
+      "bugs": [
+        "Each model table names its own api_backend: responses, messages, or chat_completions. The gateway serves all three at the same /v1.",
+        "A launch campaign can overwrite models.default. Connecting turns campaigns off and puts them back on disconnect."
+      ]
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "protocol": "anthropic",
+      "path": "/v1/messages",
+      "effortWhere": "output_config.effort",
+      "effortNames": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "stream": true,
+      "auth": "x-api-key",
+      "headers": {
+        "User-Agent": "zcode/",
+        "anthropic-version": "2023-06-01"
+      },
+      "tools": "Anthropic tools with input_schema",
+      "image": "base64 image block",
+      "configFile": "~/.zcode/v2/provider_config.json",
+      "configKeys": [
+        "providerConfigRules.providerRules",
+        "modelConfigRules.providerModelRules",
+        "provider.magpie.options.baseURL"
+      ],
+      "bugs": [
+        "ZCode 3.14 and later read provider_config.json, not only config.json. Both are written.",
+        "The user can switch the provider to Chat or Responses in ZCode. A sync keeps that choice."
       ]
     }
   ],

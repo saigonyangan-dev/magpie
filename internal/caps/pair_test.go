@@ -106,16 +106,22 @@ func TestResponsesToolRefusalMovesGPTToMessages(t *testing.T) {
 	if err := installBundled(); err != nil {
 		t.Fatal(err)
 	}
-	// A live probe on 2026-12-04: Responses answered a tool call with an
-	// error object for these three, and Messages answered text, tools,
-	// and an image. Chat is the fallback that also accepted tools.
+	// A live probe on 2026-12-05: Responses accepts tools on every GPT
+	// id and is the one that names a picture's color. Chat is the
+	// fallback. The 2026-12-04 note that Responses refused tools on
+	// three of these is no longer what the relay returns.
 	for _, id := range []string{
 		"openai/gpt-5.6-sol-discount",
 		"openai/gpt-5.6-terra-discount",
+		"openai/gpt-6-astra-discount",
+		"openai/gpt-6-sol-discount",
+		"openai/gpt-6.1-sol-discount",
+		"openai/gpt-6.1-terra-discount",
+		"openai/gpt-6.2-astra-discount",
 		"openai/gpt-6.2-sol-discount",
 	} {
 		got := Upstream(id)
-		if len(got) < 2 || got[0] != "anthropic" || got[1] != "chat" {
+		if len(got) < 2 || got[0] != "responses" || got[1] != "chat" {
 			t.Fatalf("%s upstream %v", id, got)
 		}
 	}

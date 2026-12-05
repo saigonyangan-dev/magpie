@@ -365,7 +365,7 @@ func retryableResult(r result) bool {
 		return true
 	}
 	why := strings.ToLower(r.Why)
-	if strings.Contains(why, "timeout") || strings.Contains(why, "deadline") || strings.Contains(why, "reset") || strings.Contains(why, "eof") {
+	if strings.Contains(why, "timeout") || strings.Contains(why, "deadline") || strings.Contains(why, "reset") || strings.Contains(why, "eof") || strings.Contains(why, "stream error") || strings.Contains(why, "connection lost") {
 		return true
 	}
 	blob := why + " " + strings.ToLower(r.Note)

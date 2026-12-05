@@ -996,6 +996,63 @@ func withOutputEffort(body []byte, levels []string) []byte {
 	return withFields(body, map[string]any{"output_config": oc})
 }
 
+// promoteDesktopImages turns a document whose media type is an image
+// into an image block, including inside a tool_result. The Messages body
+// is otherwise forwarded as the client wrote it when the upstream speaks
+// Messages, so a screenshot left as a document is stored as a file.
+func promoteDesktopImages(body []byte) []byte {
+	var root map[string]any
+	if json.Unmarshal(body, &root) != nil {
+		return body
+	}
+	changed := false
+	if msgs, ok := root["messages"].([]any); ok {
+		for _, m := range msgs {
+			msg, _ := m.(map[string]any)
+			if walkDesktopImages(msg["content"]) {
+				changed = true
+			}
+		}
+	}
+	if !changed {
+		return body
+	}
+	out, err := json.Marshal(root)
+	if err != nil {
+		return body
+	}
+	return out
+}
+
+func walkDesktopImages(raw any) bool {
+	blocks, ok := raw.([]any)
+	if !ok {
+		return false
+	}
+	changed := false
+	for _, b := range blocks {
+		block, _ := b.(map[string]any)
+		if block == nil {
+			continue
+		}
+		switch block["type"] {
+		case "document":
+			src, _ := block["source"].(map[string]any)
+			mt, _ := src["media_type"].(string)
+			if strings.HasPrefix(mt, "image/") {
+				block["type"] = "image"
+				delete(block, "title")
+				changed = true
+			}
+		case "tool_result":
+			if walkDesktopImages(block["content"]) {
+				changed = true
+			}
+		}
+	}
+	return changed
+}
+
 // blockSource is an Anthropic image or document source. FileID is the
 // Files API id (source.type "file"). The gateway keeps those uploads
 // and fills the bytes in before a model is asked.

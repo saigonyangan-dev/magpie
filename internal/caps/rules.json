@@ -2933,10 +2933,10 @@
       "match": "^gpt\\-5\\.6\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2944,10 +2944,10 @@
       "match": "^gpt\\-5\\.6\\-terra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2955,43 +2955,43 @@
       "match": "^gpt\\-6\\-astra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "chat",
-        "anthropic"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
-        "responses"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.1\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
         "responses",
-        "anthropic"
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.1\\-terra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },
@@ -2999,21 +2999,21 @@
       "match": "^gpt\\-6\\.2\\-astra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "chat",
-        "responses"
+        "responses",
+        "chat"
       ]
     },
     {
       "match": "^gpt\\-6\\.2\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-05"
       ],
       "upstream_protocol": [
-        "anthropic",
+        "responses",
         "chat"
       ]
     },

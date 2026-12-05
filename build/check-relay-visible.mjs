@@ -59,6 +59,7 @@ function rawFile(file) {
   for (const line of t.split("\n")) {
     if (!/magpie/i.test(line)) continue;
     if (line.includes(credit) || line.toLowerCase().includes("built on magpie (mit)")) continue;
+    if (line.includes("基于 magpie（MIT）") || line.includes("基於 magpie（MIT）")) continue;
     if (line.trim().startsWith(";") || line.trim().startsWith("#") || line.trim().startsWith("//")) continue;
     // the uninstaller names the old registration only to delete it
     if (/Uninstall\\magpie|App Paths\\magpie\.exe|Magpie\.lnk/.test(line) && /Delete|ReadRegStr/.test(line)) continue;

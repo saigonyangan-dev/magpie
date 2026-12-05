@@ -6,6 +6,23 @@ import (
 	"testing"
 )
 
+func TestZCodePathsIncludeTheRulesFile(t *testing.T) {
+	got := Paths("zcode", "/tmp/z/.zcode/v2/config.json")
+	want := map[string]bool{
+		"/tmp/z/.zcode/v2/config.json":          true,
+		"/tmp/z/.zcode/v2/provider_config.json": true,
+		"/tmp/z/.zcode/v2/agents-state.json":    true,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("paths %v", got)
+	}
+	for _, p := range got {
+		if !want[p] {
+			t.Fatalf("unexpected %s in %v", p, got)
+		}
+	}
+}
+
 func TestBackupRestoresByteForByteUnlessSomethingElseChanged(t *testing.T) {
 	root := t.TempDir()
 	was := dir

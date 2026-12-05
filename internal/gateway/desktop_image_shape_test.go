@@ -51,6 +51,10 @@ func TestDesktopScreenshotDocumentIsAnImage(t *testing.T) {
 			if !bytes.Contains(resp, []byte(`"type":"input_image"`)) || bytes.Contains(resp, []byte("[attachment")) {
 				t.Fatalf("responses did not carry the picture: %s", resp)
 			}
+			anth := anthropicBody(req, "m", "api.x6.ai", false)
+			if !bytes.Contains(anth, []byte(`"type":"image"`)) || bytes.Contains(anth, []byte(`"type":"document"`)) {
+				t.Fatalf("messages did not carry the picture: %s", anth)
+			}
 			if strings.Contains(string(chat), "data:image/png;base64,data:image") {
 				t.Fatalf("data url was wrapped twice: %s", chat)
 			}
