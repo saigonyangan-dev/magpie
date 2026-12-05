@@ -401,6 +401,14 @@ func servesPages(args []string) bool {
 }
 
 func run(args []string) error {
+	// Hidden window diagnostic. It talks to the window already open and
+	// returns before anything else starts.
+	if action, ok, err := diagWindowArgs(args); ok {
+		if err != nil {
+			return err
+		}
+		return diagWindow(action)
+	}
 	// a command that saved a provider or a group ends with the agents'
 	// files written, which its save no longer waits for; and a test's run
 	// leaves catalog.Changed as it found it
