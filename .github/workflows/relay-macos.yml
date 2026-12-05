@@ -26,8 +26,8 @@ concurrency:
 
 jobs:
   package:
-    name: package (macos-14)
-    runs-on: macos-14
+    name: package (macos-latest)
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4

@@ -2,7 +2,7 @@
 # macOS customer build of Relay Launcher: a real .app (WebKit via Wails),
 # a disk image, and a zip of the app. Run on macOS, from anywhere:
 #   sh build/darwin/package-relay.sh
-# GitHub Actions runs this on macos-14. A Linux machine cannot link the
+# GitHub Actions runs this on macos-latest. A Linux machine cannot link the
 # Mac GUI, and this script refuses to pretend it did.
 set -eu
 cd "$(dirname "$0")/../.."

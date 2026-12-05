@@ -1,6 +1,6 @@
 # Relay Launcher on macOS
 
-The Mac app is built on a GitHub-hosted Mac (`macos-14`) by
+The Mac app is built on a GitHub-hosted Mac (`macos-latest`) by
 [`.github/workflows/relay-macos.yml`](../.github/workflows/relay-macos.yml),
 which runs `sh build/darwin/package-relay.sh`. That script links WebKit.
 It refuses to run on Linux. The upstream file `.github/workflows/release.yml`
