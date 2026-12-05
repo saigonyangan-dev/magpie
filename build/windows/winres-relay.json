@@ -36,7 +36,24 @@
             "FileDescription": "Relay Launcher",
             "LegalCopyright": "© 2026 yetone · MIT",
             "OriginalFilename": "RelayLauncher.exe",
-            "ProductName": "Relay Launcher"
+            "ProductName": "Relay Launcher",
+            "Comments": "Connect installed coding agents to one X6 account."
+          },
+          "0804": {
+            "CompanyName": "x6.ai",
+            "FileDescription": "Relay Launcher",
+            "LegalCopyright": "© 2026 yetone · MIT",
+            "OriginalFilename": "RelayLauncher.exe",
+            "ProductName": "Relay Launcher",
+            "Comments": "把已安装的编程助手接到同一个 X6 账户。"
+          },
+          "0404": {
+            "CompanyName": "x6.ai",
+            "FileDescription": "Relay Launcher",
+            "LegalCopyright": "© 2026 yetone · MIT",
+            "OriginalFilename": "RelayLauncher.exe",
+            "ProductName": "Relay Launcher",
+            "Comments": "把已安裝的程式設計助手接到同一個 X6 帳戶。"
           }
         }
       }

@@ -27,13 +27,34 @@ Path("dist/relay/RelayLauncher.com").write_bytes(launcher + b"\x00RelayLauncher.
 PY
 cat > dist/relay/README.txt << 'EOF'
 Relay Launcher
+
+English
 Double-click RelayLauncher.exe, or use the Start menu shortcut from the installer.
 In a terminal, RelayLauncher.com beside it runs that program. Settings stay in %USERPROFILE%\.config\relay-launcher.
 The installer installs Microsoft Edge WebView2 if it is not already installed.
 The portable zip does not. The window needs that runtime.
 This build does not replace itself from an update feed.
 relay-rules.json is the signed rules copy shipped with this installer. The launcher uses a newer signed copy from GitHub when that file verifies, then from x6.ai when that address is still configured.
+The window follows the Windows display language: any Chinese (zh-*) is Chinese, and every other language is English. Settings can switch that.
 Built on magpie (MIT), © yetone.
+
+简体中文
+双击 RelayLauncher.exe，或使用安装程序创建的开始菜单快捷方式。
+在终端中，旁边的 RelayLauncher.com 会启动这个程序。设置保存在 %USERPROFILE%\.config\relay-launcher。
+安装程序会在缺少时安装 Microsoft Edge WebView2。便携 zip 不会安装。窗口需要这个运行时。
+此版本不会从更新源自行替换。
+relay-rules.json 是随安装程序附带的已签名规则。启动器会在校验通过后使用 GitHub 上更新的签名副本，再使用仍配置着的 x6.ai 地址。
+窗口跟随 Windows 显示语言：任何中文（zh-*）显示中文，其他语言显示英文。可以在设置里切换。
+基于 magpie（MIT），© yetone。
+
+繁體中文
+按兩下 RelayLauncher.exe，或使用安裝程式建立的開始功能表捷徑。
+在終端機中，旁邊的 RelayLauncher.com 會啟動這個程式。設定保存在 %USERPROFILE%\.config\relay-launcher。
+安裝程式會在缺少時安裝 Microsoft Edge WebView2。可攜式 zip 不會安裝。視窗需要這個執行階段。
+此版本不會從更新來源自行替換。
+relay-rules.json 是隨安裝程式附帶的已簽名規則。啟動器會在驗證通過後使用 GitHub 上更新的簽名複本，再使用仍設定著的 x6.ai 位址。
+視窗跟隨 Windows 顯示語言：任何中文（zh-*）顯示中文，其他語言顯示英文。可以在設定裡切換。
+基於 magpie（MIT），© yetone。
 EOF
 cp rules/relay-rules.json rules/relay-rules.json.sig dist/relay/
 node build/check-relay-visible.mjs dist/relay/RelayLauncher.exe

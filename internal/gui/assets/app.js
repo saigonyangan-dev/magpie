@@ -1422,7 +1422,12 @@ function connectLine(a, kind) {
     else say(t("Not added · {agent} asks to add magpie when its link opens", { agent: a.name }));
     return line;
   }
-  if (kind === "empty" && !switchable(a) && !a.signIns) { say(t("Add a key or a subscription first; then there are models to connect")); return line; }
+  if (kind === "empty" && !switchable(a) && !a.signIns) {
+    // A relay login has already saved the key. This line is the list from
+    // before that save, not a missing key.
+    say(window.x6Logged ? t("Loading models…") : t("Add a key or a subscription first; then there are models to connect"));
+    return line;
+  }
   if (a.appSnag) { say(t("The {agent} app hit an error · quit it and open it again", { agent: a.name }), "wait"); return line; }
   if (!a.wired && a.native && a.native.provider !== "disconnected") {
     say(t(a.native.detail), "bad");
@@ -1638,13 +1643,18 @@ function connectRow(a, row, who, { fields, extras, fieldBtn, sw, kind }) {
     if (!a.wired && a.isolated) row.append(isoLazy("desktopTwinBtn", a));
     row.append(sw);
   } else if (kind === "empty") {
-    const add = el("button", "ag-add", t("Add a provider"));
-    add.type = "button";
-    add.onclick = (e) => { e.stopPropagation(); addProviderFromAgents(); };
     const off = libSwitch("ag-conn", false, t("Connect {agent} to magpie", { agent: a.name }));
     off.disabled = true;
-    off.title = t("Add a key or a subscription first; then there are models to connect");
-    row.append(add, off);
+    if (window.x6Logged) {
+      off.title = t("Loading models…");
+      row.append(off);
+    } else {
+      const add = el("button", "ag-add", t("Add a provider"));
+      add.type = "button";
+      add.onclick = (e) => { e.stopPropagation(); addProviderFromAgents(); };
+      off.title = t("Add a key or a subscription first; then there are models to connect");
+      row.append(add, off);
+    }
   } else if (kind === "link") {
     // its link where a model stands, the switch's room kept (the owner)
     const b = importButton(a);
@@ -20428,15 +20438,18 @@ function renderSettings() {
 // picked (1ooogle on X), the app's own menu rather than six segments.
 function renderLangPick(s, keep) {
   const b = $("#langPick");
-  const chosen = LOCALES.some(([id]) => id === s.lang) ? s.lang : "system";
-  const name = (id) => { const n = LOCALES.find((l) => l[0] === id)[1]; return id === "system" ? t(n) : n; };
+  const locales = window.bootPrefs?.product === "Relay Launcher"
+    ? LOCALES.filter(([id]) => id === "system" || id === "en" || id === "zh" || id === "zh-TW")
+    : LOCALES;
+  const chosen = locales.some(([id]) => id === s.lang) ? s.lang : "system";
+  const name = (id) => { const n = locales.find((l) => l[0] === id)[1]; return id === "system" ? t(n) : n; };
   b.dataset.value = chosen;
   b.setAttribute("aria-label", t("Language"));
   b.replaceChildren(el("span", "", name(chosen)), svg(CHEV, 11, 1.6));
   b.onclick = (e) => {
     e.stopPropagation();
     if (b.classList.contains("open")) return closeProtoMenu();
-    openProtoMenu(b, LOCALES.map(([id]) => ({ v: id, name: name(id), note: "", literalName: true })), chosen, (v) => {
+    openProtoMenu(b, locales.map(([id]) => ({ v: id, name: name(id), note: "", literalName: true })), chosen, (v) => {
       if (v === chosen) return;
       savePrefs({ ...keep, lang: v });
     }, "Language", "sess-menu", "right");

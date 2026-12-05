@@ -1361,6 +1361,10 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("GET /v1/responses", s.responsesOverHTTP)
 	mux.HandleFunc("GET /responses", s.responsesOverHTTP)
 	mux.HandleFunc("POST /v1/messages", keepsSignIn(s.handle(provider.Anthropic)))
+	// Claude Desktop uploads a pasted screenshot here, then names the id
+	// in the message. The chat page has its own copy of these routes.
+	mux.HandleFunc("POST /v1/files", keepsSignIn(s.chatFileUpload))
+	mux.HandleFunc("DELETE /v1/files/{id}", keepsSignIn(s.chatFileDelete))
 	mux.HandleFunc("POST /messages", keepsSignIn(s.handle(provider.Anthropic)))
 	mux.HandleFunc("POST /v1/systemone", s.serveSystemOne)
 	// Codex's web.run tool (anton on Discord)

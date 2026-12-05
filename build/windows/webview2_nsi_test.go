@@ -73,6 +73,20 @@ func TestInstallerBundlesWebView2(t *testing.T) {
 	if !strings.Contains(s, "Installing WebView2 runtime") {
 		t.Fatal("no detail line")
 	}
+	for _, piece := range []string{
+		`MUI_LANGUAGE "SimpChinese"`,
+		`MUI_LANGUAGE "TradChinese"`,
+		"GetUserDefaultUILanguage",
+		"LANG_SIMPCHINESE",
+		"LANG_TRADCHINESE",
+		"正在安装 WebView2",
+		"正在安裝 WebView2",
+		"Function un.onInit",
+	} {
+		if !strings.Contains(s, piece) {
+			t.Errorf("installer language rule missing %s", piece)
+		}
+	}
 	un := s[strings.Index(s, `Section "Uninstall"`):]
 	if strings.Contains(un, "WebView2") || strings.Contains(un, "EdgeUpdate") || strings.Contains(un, "MicrosoftEdge") {
 		t.Fatal("uninstaller mentions WebView2")

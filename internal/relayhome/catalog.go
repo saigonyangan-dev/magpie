@@ -19,9 +19,11 @@ type Spec struct {
 	Fast bool
 }
 
-// Specs is the list. Each one is an agent this tree already wires, and
-// Disconnect puts its own files back. Cherry Studio is the exception:
-// its official providers link is opened, and its database is only read.
+// Specs is the list. Each one is an agent the signed rules know how to
+// wire, and Disconnect puts its own files back. Cherry Studio is the
+// exception: its official providers link is opened, and its database is
+// only read. Grok Build and ZCode are installed apps on some machines
+// and are not in the rules, so they are not cards.
 func Specs() []Spec {
 	return []Spec{
 		{ID: "codex-app", Name: "Codex", Icon: "codex-color", Kind: "app", Same: "codex", Fast: true,

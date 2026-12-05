@@ -38,6 +38,20 @@ var relay = {
 (function () {
   var name = window.bootPrefs && bootPrefs.product;
   if (name !== "Relay Launcher") return;
+  // Before app.js paints: the Magpie window stays out of sight. The main
+  // screen is #relayShell, drawn by relayhome.js.
+  document.documentElement.classList.add("relay-on");
+  // Windows zh-* (simplified or traditional) stays Chinese. Every other
+  // system language is English. A saved zh, zh-TW or en still wins.
+  if (typeof sysLocale === "function") {
+    sysLocale = function (sys) {
+      if (/^zh-(tw|hk|mo|hant)\b/.test(sys)) return "zh-TW";
+      return sys.startsWith("zh") ? "zh" : "en";
+    };
+  }
+  var cover = document.createElement("style");
+  cover.textContent = "html.relay-on body>*:not(#relayShell):not(#rhMenu):not(script){display:none!important}html.relay-on #relayShell{display:flex!important}";
+  document.head.appendChild(cover);
   function say(s) {
     if (!s || !/magpie/i.test(s)) return s;
     if (s.indexOf("Built on magpie (MIT)") >= 0) return s;
@@ -180,15 +194,31 @@ var relay = {
       window.x6Session = s || null;
       if (logged) window.x6Empty = false;
       else if (list) window.x6Empty = true;
-      if (logged && was !== true) {
-        adding = false;
-        editing = null;
-        draft = null;
-        if (typeof show === "function" && typeof view !== "undefined" && view === "providers") show("agents");
-      } else if (!logged && was !== false && typeof show === "function" && typeof view !== "undefined" && view === "agents" && !window.x6KeyFallback) {
-        show("providers");
+      var relayOn = document.documentElement.classList.contains("relay-on");
+      // The key is already saved when login returns. The Agents page still
+      // holds the list it read before that, and would say there is nothing
+      // to connect until the next read. Read it now, before any page shows.
+      var fresh = Promise.resolve();
+      if (logged && was !== true && typeof api === "function") {
+        fresh = api("state").then(function (st) {
+          if (st && typeof state !== "undefined") {
+            state = st;
+            if (typeof renderAgents === "function") renderAgents();
+          }
+        }).catch(function () {});
       }
-      x6Apply();
+      fresh.then(function () {
+        if (relayOn) return;
+        if (logged && was !== true) {
+          adding = false;
+          editing = null;
+          draft = null;
+          if (typeof show === "function" && typeof view !== "undefined" && view === "providers") show("agents");
+        } else if (!logged && was !== false && typeof show === "function" && typeof view !== "undefined" && view === "agents" && !window.x6KeyFallback) {
+          show("providers");
+        }
+      });
+      if (!relayOn) x6Apply();
     }).catch(function () {}).then(function () { window.x6Syncing = false; });
   }
   function x6Chrome() {

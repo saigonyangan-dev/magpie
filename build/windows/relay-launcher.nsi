@@ -9,15 +9,17 @@
 Unicode True
 !define MUI_ICON "${ROOT}/build/windows/relay-icon/installer.ico"
 !define MUI_UNICON "${ROOT}/build/windows/relay-icon/installer.ico"
-!define MUI_WELCOMEPAGE_TITLE "Relay Launcher"
-!define MUI_WELCOMEPAGE_TEXT "Relay Launcher connects Codex, Claude Code and the other agents to one X6 account.$\r$\n$\r$\nIt installs for the current user, with a Start menu shortcut and a desktop shortcut. Settings stay in %USERPROFILE%\.config\relay-launcher. This build does not replace itself from an update feed.$\r$\n$\r$\nBuilt on magpie (MIT), © yetone."
-!define MUI_FINISHPAGE_TITLE "Relay Launcher is installed"
-!define MUI_FINISHPAGE_TEXT "Open Relay Launcher from the desktop or the Start menu, and log in with X6."
+; Page copy is a LangString. NSIS picks SimpChinese or TradChinese when
+; Windows is any Chinese, and English otherwise (English is the fallback).
+!define MUI_WELCOMEPAGE_TITLE "$(RL_WELCOME_TITLE)"
+!define MUI_WELCOMEPAGE_TEXT "$(RL_WELCOME_TEXT)"
+!define MUI_FINISHPAGE_TITLE "$(RL_FINISH_TITLE)"
+!define MUI_FINISHPAGE_TEXT "$(RL_FINISH_TEXT)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\RelayLauncher.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Open Relay Launcher"
+!define MUI_FINISHPAGE_RUN_TEXT "$(RL_FINISH_RUN)"
 Name "Relay Launcher"
-Caption "Relay Launcher setup"
-BrandingText "Relay Launcher · built on magpie (MIT)"
+Caption "$(RL_CAPTION)"
+BrandingText "$(RL_BRAND)"
 !ifdef OFFLINE
   OutFile "${ROOT}/dist/RelayLauncher-Setup-Offline.exe"
 !else
@@ -147,13 +149,13 @@ Function EnsureWebView2
       Return
     ${EndIf}
   ${EndIf}
-  DetailPrint "Installing WebView2 runtime… asking Windows for permission"
+  DetailPrint "$(RL_WV2_ASK)"
   ExecShell "runas" "$3" "/silent /install"
   Call WaitForWebView2
   Call WebView2Installed
   Pop $0
   ${If} $0 != "yes"
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Relay Launcher's window needs Microsoft Edge WebView2 Runtime. Installing it did not finish.$\r$\n$\r$\nIf Windows asked for permission and it was declined, approve it and run this setup again. Relay Launcher was not installed."
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(RL_WV2_FAIL)"
     Abort
   ${EndIf}
 FunctionEnd
@@ -166,8 +168,96 @@ FunctionEnd
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "TradChinese"
 
-Section "Relay Launcher" SecProgram
+LangString RL_WELCOME_TITLE ${LANG_ENGLISH} "Relay Launcher"
+LangString RL_WELCOME_TITLE ${LANG_SIMPCHINESE} "Relay Launcher"
+LangString RL_WELCOME_TITLE ${LANG_TRADCHINESE} "Relay Launcher"
+LangString RL_WELCOME_TEXT ${LANG_ENGLISH} "Relay Launcher connects Codex, Claude Code and the other agents to one X6 account.$\r$\n$\r$\nIt installs for the current user, with a Start menu shortcut and a desktop shortcut. Settings stay in %USERPROFILE%\.config\relay-launcher. This build does not replace itself from an update feed.$\r$\n$\r$\nBuilt on magpie (MIT), © yetone."
+LangString RL_WELCOME_TEXT ${LANG_SIMPCHINESE} "Relay Launcher 把 Codex、Claude Code 和其他 agent 接到同一个 X6 账户。$\r$\n$\r$\n为当前用户安装，并创建开始菜单和桌面快捷方式。设置保存在 %USERPROFILE%\.config\relay-launcher。此版本不会从更新源自行替换。$\r$\n$\r$\n基于 magpie（MIT），© yetone。"
+LangString RL_WELCOME_TEXT ${LANG_TRADCHINESE} "Relay Launcher 把 Codex、Claude Code 和其他 agent 接到同一個 X6 帳戶。$\r$\n$\r$\n為目前使用者安裝，並建立開始功能表和桌面捷徑。設定保存在 %USERPROFILE%\.config\relay-launcher。此版本不會從更新來源自行替換。$\r$\n$\r$\n基於 magpie（MIT），© yetone。"
+LangString RL_FINISH_TITLE ${LANG_ENGLISH} "Relay Launcher is installed"
+LangString RL_FINISH_TITLE ${LANG_SIMPCHINESE} "Relay Launcher 已安装"
+LangString RL_FINISH_TITLE ${LANG_TRADCHINESE} "Relay Launcher 已安裝"
+LangString RL_FINISH_TEXT ${LANG_ENGLISH} "Open Relay Launcher from the desktop or the Start menu, and log in with X6."
+LangString RL_FINISH_TEXT ${LANG_SIMPCHINESE} "从桌面或开始菜单打开 Relay Launcher，并用 X6 登录。"
+LangString RL_FINISH_TEXT ${LANG_TRADCHINESE} "從桌面或開始功能表打開 Relay Launcher，並用 X6 登入。"
+LangString RL_FINISH_RUN ${LANG_ENGLISH} "Open Relay Launcher"
+LangString RL_FINISH_RUN ${LANG_SIMPCHINESE} "打开 Relay Launcher"
+LangString RL_FINISH_RUN ${LANG_TRADCHINESE} "打開 Relay Launcher"
+LangString RL_CAPTION ${LANG_ENGLISH} "Relay Launcher setup"
+LangString RL_CAPTION ${LANG_SIMPCHINESE} "Relay Launcher 安装程序"
+LangString RL_CAPTION ${LANG_TRADCHINESE} "Relay Launcher 安裝程式"
+LangString RL_BRAND ${LANG_ENGLISH} "Relay Launcher · built on magpie (MIT)"
+LangString RL_BRAND ${LANG_SIMPCHINESE} "Relay Launcher · 基于 magpie（MIT）"
+LangString RL_BRAND ${LANG_TRADCHINESE} "Relay Launcher · 基於 magpie（MIT）"
+LangString RL_WV2_ASK ${LANG_ENGLISH} "Installing WebView2 runtime… asking Windows for permission"
+LangString RL_WV2_ASK ${LANG_SIMPCHINESE} "正在安装 WebView2 运行时… 正在向 Windows 请求权限"
+LangString RL_WV2_ASK ${LANG_TRADCHINESE} "正在安裝 WebView2 執行階段… 正在向 Windows 要求權限"
+LangString RL_WV2_FAIL ${LANG_ENGLISH} "Relay Launcher's window needs Microsoft Edge WebView2 Runtime. Installing it did not finish.$\r$\n$\r$\nIf Windows asked for permission and it was declined, approve it and run this setup again. Relay Launcher was not installed."
+LangString RL_WV2_FAIL ${LANG_SIMPCHINESE} "Relay Launcher 的窗口需要 Microsoft Edge WebView2 运行时。安装没有完成。$\r$\n$\r$\n如果 Windows 请求权限时被拒绝，请允许后重新运行安装程序。Relay Launcher 没有安装。"
+LangString RL_WV2_FAIL ${LANG_TRADCHINESE} "Relay Launcher 的視窗需要 Microsoft Edge WebView2 執行階段。安裝沒有完成。$\r$\n$\r$\n如果 Windows 要求權限時被拒絕，請允許後重新執行安裝程式。Relay Launcher 沒有安裝。"
+LangString RL_SEC_APP ${LANG_ENGLISH} "Relay Launcher"
+LangString RL_SEC_APP ${LANG_SIMPCHINESE} "Relay Launcher"
+LangString RL_SEC_APP ${LANG_TRADCHINESE} "Relay Launcher"
+LangString RL_SEC_APP_DESC ${LANG_ENGLISH} "Relay Launcher, the Start menu shortcut, and the uninstaller."
+LangString RL_SEC_APP_DESC ${LANG_SIMPCHINESE} "Relay Launcher、开始菜单快捷方式和卸载程序。"
+LangString RL_SEC_APP_DESC ${LANG_TRADCHINESE} "Relay Launcher、開始功能表捷徑和解除安裝程式。"
+LangString RL_SEC_DESK ${LANG_ENGLISH} "Desktop shortcut"
+LangString RL_SEC_DESK ${LANG_SIMPCHINESE} "桌面快捷方式"
+LangString RL_SEC_DESK ${LANG_TRADCHINESE} "桌面捷徑"
+LangString RL_SEC_DESK_DESC ${LANG_ENGLISH} "Put a Relay Launcher shortcut on the desktop. It uses the X6 icon."
+LangString RL_SEC_DESK_DESC ${LANG_SIMPCHINESE} "在桌面放一个 Relay Launcher 快捷方式，使用 X6 图标。"
+LangString RL_SEC_DESK_DESC ${LANG_TRADCHINESE} "在桌面放一個 Relay Launcher 捷徑，使用 X6 圖示。"
+
+; Windows UI language, not the region. LANG_CHINESE is 4. Traditional
+; sublanguages are Taiwan (1), Hong Kong (3) and Macau (5). Every other
+; Chinese sublanguage, including Simplified and Singapore, is Simplified.
+; Anything that is not Chinese is English.
+Function .onInit
+  Call RelayPickLanguage
+FunctionEnd
+
+Function un.onInit
+  Call un.RelayPickLanguage
+FunctionEnd
+
+Function RelayPickLanguage
+  System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+  IntOp $1 $0 & 0x3FF
+  ${If} $1 = 4
+    IntOp $2 $0 >> 10
+    ${If} $2 = 1
+    ${OrIf} $2 = 3
+    ${OrIf} $2 = 5
+      StrCpy $LANGUAGE ${LANG_TRADCHINESE}
+    ${Else}
+      StrCpy $LANGUAGE ${LANG_SIMPCHINESE}
+    ${EndIf}
+  ${Else}
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
+  ${EndIf}
+FunctionEnd
+
+Function un.RelayPickLanguage
+  System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+  IntOp $1 $0 & 0x3FF
+  ${If} $1 = 4
+    IntOp $2 $0 >> 10
+    ${If} $2 = 1
+    ${OrIf} $2 = 3
+    ${OrIf} $2 = 5
+      StrCpy $LANGUAGE ${LANG_TRADCHINESE}
+    ${Else}
+      StrCpy $LANGUAGE ${LANG_SIMPCHINESE}
+    ${EndIf}
+  ${Else}
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
+  ${EndIf}
+FunctionEnd
+
+Section "$(RL_SEC_APP)" SecProgram
   SectionIn RO
   Call EnsureWebView2
   SetOutPath $INSTDIR
@@ -188,7 +278,7 @@ Section "Relay Launcher" SecProgram
 SectionEnd
 
 ; Selected by default, so a silent install (/S) creates it too.
-Section "Desktop shortcut" SecDesktop
+Section "$(RL_SEC_DESK)" SecDesktop
   CreateDirectory "$DESKTOP"
   CreateShortcut "$DESKTOP\Relay Launcher.lnk" "$INSTDIR\RelayLauncher.exe" "" "$INSTDIR\RelayLauncher.exe" 0
 SectionEnd
@@ -225,6 +315,6 @@ Section "Uninstall"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecProgram} "Relay Launcher, the Start menu shortcut, and the uninstaller."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Put a Relay Launcher shortcut on the desktop. It uses the X6 icon."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecProgram} "$(RL_SEC_APP_DESC)"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "$(RL_SEC_DESK_DESC)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

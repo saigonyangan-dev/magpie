@@ -29,6 +29,16 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(js), "relay.hides.includes(b.dataset.view)") {
 		t.Fatal("navHides does not apply relay.hides")
 	}
+	home, err := os.ReadFile("assets/relayhome.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(home), `show("providers")`) || strings.Contains(string(home), "shell.hidden = true") {
+		t.Fatal("the main screen still opens the Magpie providers page")
+	}
+	if !strings.Contains(string(home), `api("x6/login"`) {
+		t.Fatal("login does not stay on the main screen")
+	}
 	if !strings.Contains(string(html), `<script src="plugins/relay/relay.js"></script>`) {
 		t.Fatal("index.html does not load relay.js before the page")
 	}

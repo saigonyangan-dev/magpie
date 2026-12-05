@@ -384,6 +384,22 @@ func (s *Server) chatFileDelete(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"id": id, "type": "file_deleted"})
 }
 
+// uploadedImage is a picture this process accepted on /v1/files.
+// The id is random. A miss is not an image: the caller is not given an
+// empty data URL to read as text.
+func uploadedImage(id string) (mime, b64 string, ok bool) {
+	if id == "" {
+		return "", "", false
+	}
+	chatFiles.Lock()
+	f := chatFiles.m[id]
+	chatFiles.Unlock()
+	if f == nil || f.kind != "image" || len(f.data) == 0 {
+		return "", "", false
+	}
+	return f.mime, base64.StdEncoding.EncodeToString(f.data), true
+}
+
 // chatFileOf is the caller's file id, nil when magpie hasn't it.
 func chatFileOf(r *http.Request, id string) *chatUpload {
 	chatFiles.Lock()
