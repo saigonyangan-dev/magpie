@@ -1,0 +1,54 @@
+name: Relay Launcher macOS
+
+# Builds Relay Launcher as a real Mac app on a GitHub-hosted Mac and
+# attaches the disk image and the zip to the existing v0.1.17-relay
+# release. Windows assets on that release are left as they are.
+#
+# This is not .github/workflows/release.yml. Do not run that workflow.
+# It dispatches to yetone/magpie-releases and publishes upstream magpie.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/relay-launcher-82fa
+    paths:
+      - .github/workflows/relay-macos.yml
+      - build/darwin/package-relay.sh
+      - build/darwin/Info-relay.plist
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relay-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: package (macos-14)
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build the app, the disk image and the zip
+        run: sh build/darwin/package-relay.sh
+
+      - name: Attach to v0.1.17-relay
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          gh release upload v0.1.17-relay \
+            dist/RelayLauncher-macos.dmg \
+            dist/RelayLauncher-macos.zip \
+            dist/RelayLauncher-macos-SHA256SUMS.txt \
+            --clobber
+          gh release view v0.1.17-relay --json tagName,assets \
+            --jq '{tag:.tagName, assets:[.assets[] | {name, size, url:.browser_download_url}]}'

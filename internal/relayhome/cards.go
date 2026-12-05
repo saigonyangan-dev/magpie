@@ -111,10 +111,17 @@ func cardFor(s Spec) Card {
 	case s.ID == "codex-app":
 		c.Installed = agent.CodexAppInstalled() || a.HasApp()
 		c.Version = a.AppVersion()
+	case s.ID == "workbuddy":
+		// WorkBuddy.app is not in desktopApps, so HasApp does not see it.
+		// Detected reads the bundle on a Mac (com.tencent.workbuddy.mac,
+		// in /Applications or ~/Applications) and the data folder elsewhere.
+		c.Installed = a.Detected() || a.HasApp()
+		c.Version = a.AppVersion()
 	case s.ID == "claude-desktop":
-		// The Store/MSIX package is not an exe under Programs. Detected
-		// reads the AppX registry and the package's LocalCache folder;
-		// HasApp reads the same registry once the app is in desktopApps.
+		// Windows: the Store package is not an exe under Programs.
+		// Detected reads the AppX registration; HasApp reads the same.
+		// macOS: HasApp reads Claude.app (com.anthropic.claudefordesktop)
+		// in /Applications, ~/Applications, or one folder down.
 		c.Installed = a.Detected() || a.HasApp()
 		c.Version = a.AppVersion()
 		if c.Version == "" {
@@ -196,18 +203,29 @@ func grokProgram() bool {
 	return false
 }
 
-// zcodeProgram is Zhipu's ZCode app. The per-user installer puts
-// ZCode.exe under %LOCALAPPDATA%\Programs\ZCode.
+// zcodeProgram is Zhipu's ZCode app. The per-user installer on Windows
+// puts ZCode.exe under %LOCALAPPDATA%\Programs\ZCode. On a Mac the app
+// is ZCode.app in /Applications or in the user's own Applications.
 func zcodeProgram() bool {
-	if local := os.Getenv("LOCALAPPDATA"); local != "" {
-		if fileExists(filepath.Join(local, "Programs", "ZCode", "ZCode.exe")) {
+	for _, p := range zcodePlaces() {
+		if fileExists(p) {
 			return true
 		}
 	}
-	if fileExists("/Applications/ZCode.app/Contents/MacOS/ZCode") {
-		return true
-	}
 	return false
+}
+
+// zcodePlaces are the programs that count as ZCode installed.
+func zcodePlaces() []string {
+	var out []string
+	if local := os.Getenv("LOCALAPPDATA"); local != "" {
+		out = append(out, filepath.Join(local, "Programs", "ZCode", "ZCode.exe"))
+	}
+	out = append(out, "/Applications/ZCode.app/Contents/MacOS/ZCode")
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		out = append(out, filepath.Join(home, "Applications", "ZCode.app", "Contents", "MacOS", "ZCode"))
+	}
+	return out
 }
 
 func choices(opts []agent.Option) []Choice {

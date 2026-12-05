@@ -23,4 +23,14 @@ func TestRelayBrand(t *testing.T) {
 	if got := productText(trayText("zh", "Open magpie")); got != "打开 Relay Launcher" {
 		t.Fatal(got)
 	}
+	if learnMoreURL() != "" {
+		t.Fatal(learnMoreURL())
+	}
+	if got := productText(trayText("en", "Quit magpie")); got != "Quit Relay Launcher" {
+		t.Fatal(got)
+	}
+	icon, template := trayIconFor("darwin", false)
+	if template || len(icon) == 0 {
+		t.Fatal("the menu bar would tint the yellow tile into a solid square")
+	}
 }

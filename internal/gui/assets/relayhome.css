@@ -47,15 +47,20 @@ html.relay-on[data-theme="dark"] #relayShell {
 }
 /* Windows' main window has no title bar (mainFrameless). The header is
    that bar: Wails drags where --wails-draggable is drag, and WebView2
-   treats app-region: drag as HTCAPTION. Buttons opt out. The tray panel
-   stays put, as the stock header does. */
-html.win body.window .rh-top {
+   treats app-region: drag as HTCAPTION. On the Mac the title bar is
+   hidden and the traffic lights sit in this header (MacTitleBarHiddenInset);
+   the same drag mark is what moves the window, and the left padding keeps
+   the mark clear of the lights. Buttons opt out. The tray panel stays put. */
+html.win body.window .rh-top,
+body.mac.window .rh-top {
   --wails-draggable: drag;
   -webkit-app-region: drag;
   app-region: drag;
-  padding-right: 0;
 }
-html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
+html.win body.window .rh-top { padding-right: 0; }
+body.mac.window .rh-top { padding-left: calc(96px / var(--zoom, 1)); }
+html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win),
+body.mac.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
   --wails-draggable: no-drag;
   -webkit-app-region: no-drag;
   app-region: no-drag;

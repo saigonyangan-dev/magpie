@@ -14,3 +14,7 @@ func updatesOff() bool { return true }
 // running. A click on the tray icon brings that window back. Quit is the
 // tray menu, not the window's Close.
 func relayTrayClickRestores() bool { return true }
+
+// learnMoreURL is empty: the Help menu does not open usemagpie.ai.
+// The About line on the main screen is the attribution.
+func learnMoreURL() string { return "" }

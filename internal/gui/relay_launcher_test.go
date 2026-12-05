@@ -52,6 +52,9 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if !strings.Contains(string(css), "--wails-draggable: drag") || !strings.Contains(string(css), "app-region: drag") {
 		t.Fatal("the header is not a drag region")
 	}
+	if !strings.Contains(string(css), "body.mac.window .rh-top") || !strings.Contains(string(css), "padding-left: calc(96px / var(--zoom, 1))") {
+		t.Fatal("the Mac header does not drag, or it sits under the traffic lights")
+	}
 	if !strings.Contains(string(home), `data-cap="min"`) || !strings.Contains(string(home), `data-cap="close"`) {
 		t.Fatal("minimise and close are missing")
 	}
