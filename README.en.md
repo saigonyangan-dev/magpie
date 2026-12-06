@@ -1,10 +1,8 @@
+<p align="center"><img src="docs/hero.png" alt="Relay Launcher. 一键登录，在本地 Agent 里使用 x6.ai. One-click login for your local agents." width="1200"></p>
+
 <p align="right"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <div align="center">
-
-<img src="internal/gui/assets/icons/x6-app.png" width="96" alt="Relay Launcher">
-
-# Relay Launcher
 
 Connect the coding apps already on this computer to one [x6.ai](https://x6.ai) account.
 
