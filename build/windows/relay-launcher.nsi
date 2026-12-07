@@ -106,26 +106,13 @@ Function WaitForWebView2
   Pop $0
 FunctionEnd
 
-; $0 is a file. Sets $1 to its length in bytes, 0 when it cannot be read.
-Function FileBytes
-  Push $2
-  ClearErrors
-  FileOpen $2 $0 r
-  IfErrors 0 +4
-    StrCpy $1 0
-    Pop $2
-    Return
-  FileSeek $2 0 END $1
-  FileClose $2
-  Pop $2
-FunctionEnd
-
-; Installs the Evergreen runtime when it is missing. Already installed:
-; skip. An elevated setup runs the bootstrapper with no extra prompt.
-; Otherwise one UAC prompt. The bootstrapper can exit 0 before EdgeUpdate
-; has written the runtime's pv, so setup always waits until that value is
-; a real version. Until then the window opens blank. Failure stops setup
-; before Relay Launcher is copied. WebView2 is not removed on uninstall.
+; Installs the Evergreen runtime when it is missing. The slim setup
+; carries Microsoft's bootstrapper and runs it silently; nobody is sent
+; to download it. The bootstrapper can exit before EdgeUpdate writes pv,
+; so setup waits until that value is a real version. The install-files
+; page shows the progress line. A permission prompt is Windows' own, and
+; only if a silent install could not register the runtime. WebView2 is
+; not removed on uninstall.
 Function EnsureWebView2
   Call WebView2Installed
   Pop $0
@@ -133,52 +120,24 @@ Function EnsureWebView2
     DetailPrint "WebView2 runtime is already installed."
     Return
   ${EndIf}
-  DetailPrint "Installing WebView2 runtime…"
+  DetailPrint "$(RL_WV2_PROGRESS)"
   InitPluginsDir
   SetOutPath $PLUGINSDIR
   !ifdef OFFLINE
     File "${ROOT}/dist/relay/${WV2_EXE}"
     StrCpy $3 "$PLUGINSDIR\${WV2_EXE}"
   !else
-    DetailPrint "Downloading WebView2 runtime…"
-    StrCpy $3 "$PLUGINSDIR\${WV2_BOOT_EXE}"
-    nsExec::ExecToStack 'curl.exe -fsSL -L --retry 2 -o "$3" "${WV2_BOOT}"'
-    Pop $2
-    Pop $4
-    ${If} $2 != 0
-      DetailPrint "curl could not download WebView2; trying PowerShell."
-      nsExec::ExecToStack 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "try { Invoke-WebRequest -UseBasicParsing -Uri ''${WV2_BOOT}'' -OutFile ''$3''; exit 0 } catch { exit 1 }"'
-      Pop $2
-      Pop $4
-    ${EndIf}
-    ${If} $2 != 0
-      Goto wv2_dl_fail
-    ${EndIf}
-    IfFileExists "$3" 0 wv2_dl_fail
-    Push $0
-    StrCpy $0 "$3"
-    Call FileBytes
-    ${If} $1 < 100000
-      Pop $0
-      Goto wv2_dl_fail
-    ${EndIf}
-    Pop $0
-    Goto wv2_dl_ok
-    wv2_dl_fail:
-      MessageBox MB_OK|MB_ICONEXCLAMATION "Relay Launcher could not download Microsoft Edge WebView2. This setup needs a network connection to Microsoft.$\r$\n$\r$\nUse RelayLauncher-Setup-Offline.exe when the computer is offline or cannot reach Microsoft. Relay Launcher was not installed."
-      Abort
-    wv2_dl_ok:
+    File "${ROOT}/build/windows/MicrosoftEdgeWebview2Setup.exe"
+    StrCpy $3 "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
   !endif
-  UserInfo::GetAccountType
-  Pop $1
-  ${If} $1 == "admin"
-  ${OrIf} $1 == "Admin"
-    ExecWait '"$3" /silent /install' $2
-  ${Else}
+  ExecWait '"$3" /silent /install' $2
+  Call WebView2Installed
+  Pop $0
+  ${If} $0 != "yes"
     DetailPrint "$(RL_WV2_ASK)"
     ExecShell "runas" "$3" "/silent /install"
+    Call WaitForWebView2
   ${EndIf}
-  Call WaitForWebView2
   Call WebView2Installed
   Pop $0
   ${If} $0 != "yes"
@@ -219,12 +178,15 @@ LangString RL_CAPTION ${LANG_TRADCHINESE} "Relay Launcher 安裝程式"
 LangString RL_BRAND ${LANG_ENGLISH} "Relay Launcher · built on magpie (MIT)"
 LangString RL_BRAND ${LANG_SIMPCHINESE} "Relay Launcher · 基于 magpie（MIT）"
 LangString RL_BRAND ${LANG_TRADCHINESE} "Relay Launcher · 基於 magpie（MIT）"
+LangString RL_WV2_PROGRESS ${LANG_ENGLISH} "Installing Microsoft Edge WebView2…"
+LangString RL_WV2_PROGRESS ${LANG_SIMPCHINESE} "正在自动安装 Microsoft Edge WebView2…"
+LangString RL_WV2_PROGRESS ${LANG_TRADCHINESE} "正在自動安裝 Microsoft Edge WebView2…"
 LangString RL_WV2_ASK ${LANG_ENGLISH} "Installing WebView2 runtime… asking Windows for permission"
 LangString RL_WV2_ASK ${LANG_SIMPCHINESE} "正在安装 WebView2 运行时… 正在向 Windows 请求权限"
 LangString RL_WV2_ASK ${LANG_TRADCHINESE} "正在安裝 WebView2 執行階段… 正在向 Windows 要求權限"
-LangString RL_WV2_FAIL ${LANG_ENGLISH} "Relay Launcher's window needs Microsoft Edge WebView2 Runtime. Installing it did not finish.$\r$\n$\r$\nIf Windows asked for permission and it was declined, approve it and run this setup again. Relay Launcher was not installed."
-LangString RL_WV2_FAIL ${LANG_SIMPCHINESE} "Relay Launcher 的窗口需要 Microsoft Edge WebView2 运行时。安装没有完成。$\r$\n$\r$\n如果 Windows 请求权限时被拒绝，请允许后重新运行安装程序。Relay Launcher 没有安装。"
-LangString RL_WV2_FAIL ${LANG_TRADCHINESE} "Relay Launcher 的視窗需要 Microsoft Edge WebView2 執行階段。安裝沒有完成。$\r$\n$\r$\n如果 Windows 要求權限時被拒絕，請允許後重新執行安裝程式。Relay Launcher 沒有安裝。"
+LangString RL_WV2_FAIL ${LANG_ENGLISH} "Relay Launcher could not install Microsoft Edge WebView2. If Windows asked for permission, approve it and run this setup again. Relay Launcher was not installed."
+LangString RL_WV2_FAIL ${LANG_SIMPCHINESE} "Relay Launcher 未能自动安装 Microsoft Edge WebView2。如果 Windows 请求了权限，请允许后重新运行安装程序。Relay Launcher 没有安装。"
+LangString RL_WV2_FAIL ${LANG_TRADCHINESE} "Relay Launcher 未能自動安裝 Microsoft Edge WebView2。如果 Windows 要求了權限，請允許後重新執行安裝程式。Relay Launcher 沒有安裝。"
 LangString RL_SEC_APP ${LANG_ENGLISH} "Relay Launcher"
 LangString RL_SEC_APP ${LANG_SIMPCHINESE} "Relay Launcher"
 LangString RL_SEC_APP ${LANG_TRADCHINESE} "Relay Launcher"

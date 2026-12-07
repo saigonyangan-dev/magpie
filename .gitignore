@@ -11,6 +11,7 @@
 /magpie-dev.new
 /internal/update/launcher-*.com
 /internal/gui/assets.zip
+/internal/gui/webview2bootstrap.exe
 /.overlay/
 /internal/conptypair/amd64/
 /internal/conptypair/arm64/

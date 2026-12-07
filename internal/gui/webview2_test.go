@@ -64,6 +64,24 @@ func TestWebView2Notice(t *testing.T) {
 	}
 }
 
+func TestWebView2NeedsInstall(t *testing.T) {
+	if !webView2NeedsInstall(map[string]any{"WebView2": ""}, true) {
+		t.Fatal("a failed lookup was left as a working runtime")
+	}
+	if webView2NeedsInstall(map[string]any{"WebView2": "120.0.2210.91"}, false) {
+		t.Fatal("a reported runtime would be installed again")
+	}
+	if webView2NeedsInstall(map[string]any{}, true) {
+		t.Fatal("a registry runtime Wails did not mention would be installed again")
+	}
+	if !webView2NeedsInstall(map[string]any{}, false) {
+		t.Fatal("no runtime would be left missing")
+	}
+	if _, body := webView2InstallFailedNotice("en"); strings.Contains(body, "http") || strings.Contains(body, "winget") {
+		t.Fatal("the failure box sends the user to download WebView2: " + body)
+	}
+}
+
 func TestWebView2Absent(t *testing.T) {
 	if !webView2Absent(map[string]any{"WebView2": ""}, true) {
 		t.Fatal("a failed lookup is present when the registry has a runtime")

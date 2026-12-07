@@ -61,8 +61,8 @@ func TestInstallerBundlesWebView2(t *testing.T) {
 	if !strings.Contains(s, "MicrosoftEdgeWebView2RuntimeInstallerX64.exe") {
 		t.Fatal("offline installer is not embedded")
 	}
-	if !strings.Contains(s, "https://go.microsoft.com/fwlink/p/?LinkId=2124703") {
-		t.Fatal("slim setup does not download the Evergreen bootstrapper")
+	if !strings.Contains(s, "MicrosoftEdgeWebview2Setup.exe") {
+		t.Fatal("slim setup does not bundle the Evergreen bootstrapper")
 	}
 	if !strings.Contains(s, "RelayLauncher-Setup-Offline.exe") {
 		t.Fatal("offline setup is not named")
@@ -74,8 +74,11 @@ func TestInstallerBundlesWebView2(t *testing.T) {
 	if strings.Contains(fn, "3010") {
 		t.Fatal("an admin install returns on the bootstrapper exit code")
 	}
-	if !strings.Contains(fn, "Call WaitForWebView2") || !strings.Contains(fn, "powershell.exe") {
-		t.Fatal("EnsureWebView2 does not wait for the runtime or fall back to PowerShell")
+	if !strings.Contains(fn, "Call WaitForWebView2") || !strings.Contains(fn, "/silent /install") {
+		t.Fatal("EnsureWebView2 does not install silently and wait for the runtime")
+	}
+	if strings.Contains(fn, "developer.microsoft.com") || strings.Contains(fn, "could not download") {
+		t.Fatal("setup asks the user to download WebView2")
 	}
 	if !strings.Contains(s, "Installing WebView2 runtime") {
 		t.Fatal("no detail line")

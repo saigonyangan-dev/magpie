@@ -33,6 +33,18 @@ func webView2Missing(info map[string]any) bool {
 // when the Evergreen registry entries are absent too: a fixed-version
 // runtime Wails can still start is left to start, and a machine with
 // neither does not open a blank window.
+// webView2NeedsInstall is true when Wails' lookup failed, or when it did
+// not report a runtime and the Evergreen registry has none either.
+func webView2NeedsInstall(info map[string]any, registry bool) bool {
+	if webView2Missing(info) {
+		return true
+	}
+	if _, ok := info["WebView2"]; ok {
+		return false
+	}
+	return !registry
+}
+
 func webView2Absent(info map[string]any, registry bool) bool {
 	if webView2Missing(info) {
 		return true
@@ -266,10 +278,35 @@ func awaitWebView2Folder(free func() bool, max, step time.Duration, sleep func(t
 // after every try: what failed and what to do, in lang (English where it
 // has none of its own).
 func webView2FailedNotice(lang, reason, version string) (title, body string) {
+	name := productName()
+	if name != "magpie" {
+		if strings.HasPrefix(lang, "zh") {
+			return name + " 的窗口没能打开",
+				fmt.Sprintf("WebView2 在 %d 次启动里都没有就绪（运行时 %s）。\r\n\r\n%s\r\n\r\n请结束残留的 msedgewebview2.exe 后重新打开 %s。", webView2Tries, version, reason, name)
+		}
+		return name + "'s window didn't open",
+			fmt.Sprintf("WebView2 was not ready in %d starts (runtime %s).\r\n\r\n%s\r\n\r\nEnd any leftover msedgewebview2.exe and open %s again.", webView2Tries, version, reason, name)
+	}
 	if strings.HasPrefix(lang, "zh") {
 		return "magpie 的窗口没能打开",
 			fmt.Sprintf("WebView2 在 %d 次启动里都没有就绪（运行时 %s）。\r\n\r\n%s\r\n\r\n请结束残留的 msedgewebview2.exe 后重新打开 magpie；也可以用 \"magpie web\" 在浏览器里打开。详情见 magpie 的日志。", webView2Tries, version, reason)
 	}
 	return "magpie's window didn't open",
 		fmt.Sprintf("WebView2 was not ready in %d starts (runtime %s).\r\n\r\n%s\r\n\r\nEnd any leftover msedgewebview2.exe and open magpie again, or use \"magpie web\" in your browser. The details are in magpie's log.", webView2Tries, version, reason)
+}
+
+// webView2InstallFailedNotice is the native box when the automatic install
+// did not register a runtime. It does not send anyone to download it.
+func webView2InstallFailedNotice(lang string) (title, body string) {
+	name := productName()
+	if strings.HasPrefix(lang, "zh-TW") || strings.Contains(lang, "Hant") {
+		return name + " 未能安裝 WebView2",
+			name + " 未能自動安裝 Microsoft Edge WebView2。如果 Windows 要求了權限，請允許後重新打開 " + name + "。"
+	}
+	if strings.HasPrefix(lang, "zh") {
+		return name + " 未能安装 WebView2",
+			name + " 未能自动安装 Microsoft Edge WebView2。如果 Windows 请求了权限，请允许后重新打开 " + name + "。"
+	}
+	return name + " could not install WebView2",
+		name + " could not install Microsoft Edge WebView2. If Windows asked for permission, approve it and open " + name + " again."
 }
