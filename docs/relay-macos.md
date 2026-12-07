@@ -6,9 +6,10 @@ which runs `sh build/darwin/package-relay.sh`. That script links WebKit.
 It refuses to run on Linux. The upstream file `.github/workflows/release.yml`
 is not this pipeline and is not run for this package.
 
-The package is attached to the existing release `v0.1.17-relay`. The
-Windows installer and zip on that release are not replaced. The version
-string inside the Mac app is `v0.1.17-relay`.
+The package already published is on `v0.1.17-relay` and stays there.
+A build from this tree stamps `v0.1.18-relay` (`CFBundleShortVersionString`
+`0.1.18`). It is not uploaded until that release exists, and it is not
+attached to `v0.1.17-relay`.
 
 ## What the package is
 

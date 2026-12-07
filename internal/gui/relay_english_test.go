@@ -35,7 +35,7 @@ func TestEnglishDefaultOrgHasNoCJK(t *testing.T) {
 <script>
 window.bootPrefs = { product: "Relay Launcher", lang: "en" };
 window.relayFixture = {
-  version: "v0.1.17-relay",
+  version: "v0.1.18-relay",
   console: "https://console.x6.ai",
   rulesRevision: "2026-12-05.1",
   session: { loggedIn: true, line: "cn", org: "默认组织", balance: "36.17871", currency: "USD" },
