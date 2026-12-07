@@ -9,6 +9,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 )
 
 // The frameless main window (mainFrameless) keeps Windows' own resize
@@ -99,6 +100,18 @@ func keepResizeFrame(w *application.WebviewWindow) {
 				return
 			}
 			w32.SetWindowPos(p, 0, 0, 0, 0, 0, w32.SWP_NOMOVE|w32.SWP_NOSIZE|w32.SWP_NOZORDER|w32.SWP_NOACTIVATE|w32.SWP_FRAMECHANGED)
+			// The bottom resize border is outside the webview. DWM draws it
+			// black unless told the page's colour, a dark strip under the
+			// off-white window.
+			paintFrame(p, 0x00f3f5f6) // #f6f5f3
 		})
 	})
+}
+
+// paintFrame sets the Windows 11 border to c (COLORREF). Older Windows
+// ignore the attribute.
+func paintFrame(hwnd uintptr, c uint32) {
+	proc := windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	// DWMWA_BORDER_COLOR is 34.
+	proc.Call(hwnd, 34, uintptr(unsafe.Pointer(&c)), 4)
 }

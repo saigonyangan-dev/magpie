@@ -410,6 +410,11 @@
     if (window.chrome && chrome.webview && chrome.webview.postMessage) chrome.webview.postMessage("wails:drag");
   }, true);
 
+  // The shell stays the page's paper colour until this runs. The window is
+  // shown when navigation finishes, which is before the home request
+  // returns, so the header has to be in the page already or the window is
+  // blank. A request that never settles leaves the header up.
+  if (!shell.querySelector(".rh-top")) shell.innerHTML = header(false);
   if (window.relayFixture) {
     home = window.relayFixture;
     if (window.relayPage) page = window.relayPage;
@@ -417,7 +422,13 @@
     draw();
     return;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshHome);
-  else refreshHome();
+  var homeStarted = false;
+  function startHome() {
+    if (homeStarted) return;
+    homeStarted = true;
+    refreshHome();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startHome);
+  startHome();
   setInterval(pullSession, 2000);
 })();
