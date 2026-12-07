@@ -2,7 +2,8 @@
    same screen once it is wider than 720px. */
 html.relay-on { background: #f6f5f3; color-scheme: light; }
 html.relay-on body { background: #f6f5f3; margin: 0; }
-html.relay-on body > *:not(#relayShell):not(#rhMenu):not(script) { display: none !important; }
+html.relay-on body > *:not(#relayShell):not(#rhMenu):not(#relayFail):not(script) { display: none !important; }
+#relayFail[hidden] { display: none !important; }
 html.relay-on[data-theme="dark"] { background: #141210; color-scheme: dark; }
 html.relay-on[data-theme="dark"] body { background: #141210; }
 

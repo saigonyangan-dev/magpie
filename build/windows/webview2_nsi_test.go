@@ -70,6 +70,13 @@ func TestInstallerBundlesWebView2(t *testing.T) {
 	if !strings.Contains(s, "/silent /install") {
 		t.Fatal("installer is not run /silent /install")
 	}
+	fn := s[strings.Index(s, "Function EnsureWebView2"):strings.Index(s, "FunctionEnd\n\n!insertmacro MUI_PAGE_WELCOME")]
+	if strings.Contains(fn, "3010") {
+		t.Fatal("an admin install returns on the bootstrapper exit code")
+	}
+	if !strings.Contains(fn, "Call WaitForWebView2") || !strings.Contains(fn, "powershell.exe") {
+		t.Fatal("EnsureWebView2 does not wait for the runtime or fall back to PowerShell")
+	}
 	if !strings.Contains(s, "Installing WebView2 runtime") {
 		t.Fatal("no detail line")
 	}

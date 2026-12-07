@@ -50,7 +50,7 @@ var relay = {
     };
   }
   var cover = document.createElement("style");
-  cover.textContent = "html.relay-on body>*:not(#relayShell):not(#rhMenu):not(script){display:none!important}html.relay-on #relayShell{display:flex!important}";
+  cover.textContent = "html.relay-on body>*:not(#relayShell):not(#rhMenu):not(#relayFail):not(script){display:none!important}html.relay-on #relayShell{display:flex!important}#relayFail[hidden]{display:none!important}";
   document.head.appendChild(cover);
   function say(s) {
     if (!s || !/magpie/i.test(s)) return s;

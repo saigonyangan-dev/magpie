@@ -106,11 +106,26 @@ Function WaitForWebView2
   Pop $0
 FunctionEnd
 
-; Installs the bundled Evergreen Standalone x64 runtime when it is missing.
-; Already installed: skip. This process elevated: /silent /install with no
-; extra prompt. Otherwise one UAC prompt for the runtime only. Failure stops
-; setup before Relay Launcher is copied, with a message. WebView2 is not
-; removed by the uninstaller.
+; $0 is a file. Sets $1 to its length in bytes, 0 when it cannot be read.
+Function FileBytes
+  Push $2
+  ClearErrors
+  FileOpen $2 $0 r
+  IfErrors 0 +4
+    StrCpy $1 0
+    Pop $2
+    Return
+  FileSeek $2 0 END $1
+  FileClose $2
+  Pop $2
+FunctionEnd
+
+; Installs the Evergreen runtime when it is missing. Already installed:
+; skip. An elevated setup runs the bootstrapper with no extra prompt.
+; Otherwise one UAC prompt. The bootstrapper can exit 0 before EdgeUpdate
+; has written the runtime's pv, so setup always waits until that value is
+; a real version. Until then the window opens blank. Failure stops setup
+; before Relay Launcher is copied. WebView2 is not removed on uninstall.
 Function EnsureWebView2
   Call WebView2Installed
   Pop $0
@@ -127,13 +142,28 @@ Function EnsureWebView2
   !else
     DetailPrint "Downloading WebView2 runtime…"
     StrCpy $3 "$PLUGINSDIR\${WV2_BOOT_EXE}"
-    nsExec::ExecToStack 'curl.exe -fsSL -L --retry 2 -o "$PLUGINSDIR\${WV2_BOOT_EXE}" "${WV2_BOOT}"'
+    nsExec::ExecToStack 'curl.exe -fsSL -L --retry 2 -o "$3" "${WV2_BOOT}"'
     Pop $2
     Pop $4
     ${If} $2 != 0
+      DetailPrint "curl could not download WebView2; trying PowerShell."
+      nsExec::ExecToStack 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "try { Invoke-WebRequest -UseBasicParsing -Uri ''${WV2_BOOT}'' -OutFile ''$3''; exit 0 } catch { exit 1 }"'
+      Pop $2
+      Pop $4
+    ${EndIf}
+    ${If} $2 != 0
       Goto wv2_dl_fail
     ${EndIf}
-    IfFileExists "$3" wv2_dl_ok wv2_dl_fail
+    IfFileExists "$3" 0 wv2_dl_fail
+    Push $0
+    StrCpy $0 "$3"
+    Call FileBytes
+    ${If} $1 < 100000
+      Pop $0
+      Goto wv2_dl_fail
+    ${EndIf}
+    Pop $0
+    Goto wv2_dl_ok
     wv2_dl_fail:
       MessageBox MB_OK|MB_ICONEXCLAMATION "Relay Launcher could not download Microsoft Edge WebView2. This setup needs a network connection to Microsoft.$\r$\n$\r$\nUse RelayLauncher-Setup-Offline.exe when the computer is offline or cannot reach Microsoft. Relay Launcher was not installed."
       Abort
@@ -144,13 +174,10 @@ Function EnsureWebView2
   ${If} $1 == "admin"
   ${OrIf} $1 == "Admin"
     ExecWait '"$3" /silent /install' $2
-    ${If} $2 == 0
-    ${OrIf} $2 == 3010
-      Return
-    ${EndIf}
+  ${Else}
+    DetailPrint "$(RL_WV2_ASK)"
+    ExecShell "runas" "$3" "/silent /install"
   ${EndIf}
-  DetailPrint "$(RL_WV2_ASK)"
-  ExecShell "runas" "$3" "/silent /install"
   Call WaitForWebView2
   Call WebView2Installed
   Pop $0

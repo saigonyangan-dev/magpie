@@ -36,6 +36,29 @@
 <link rel="stylesheet" href="omarchy.css">
 </head>
 <body>
+<div id="relayFail" hidden style="position:fixed;inset:0;z-index:200;box-sizing:border-box;margin:0;padding:32px 28px;background:#f6f5f3;color:#1c1917;font:16px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif">
+  <h1 style="font-size:22px;margin:0 0 12px">Relay Launcher</h1>
+  <p id="relayFailText" style="margin:0 0 12px">This window did not finish loading.</p>
+  <p style="margin:0 0 12px">Microsoft Edge WebView2 Runtime has to be installed, and this PC has to be Windows 10 or later. Run the installer again while the PC can reach Microsoft, or in a terminal run winget install Microsoft.EdgeWebView2Runtime, then open Relay Launcher again.</p>
+  <p style="margin:0">这个窗口没有完成加载。需要已安装 Microsoft Edge WebView2 运行时，并且系统是 Windows 10 或更高版本。请在能连上微软时重新运行安装程序，或在终端执行 winget install Microsoft.EdgeWebView2Runtime，然后再次打开 Relay Launcher。</p>
+</div>
+<script>
+setTimeout(function () {
+  if (!window.bootPrefs || bootPrefs.product !== "Relay Launcher") return;
+  var shell = document.getElementById("relayShell");
+  if (shell && (shell.textContent || "").replace(/\s/g, "")) return;
+  var box = document.getElementById("relayFail");
+  if (box) box.hidden = false;
+}, 8000);
+window.addEventListener("error", function (e) {
+  if (!window.bootPrefs || bootPrefs.product !== "Relay Launcher") return;
+  var box = document.getElementById("relayFail");
+  if (!box) return;
+  box.hidden = false;
+  var t = document.getElementById("relayFailText");
+  if (t && e && e.message) t.textContent = "This window did not finish loading. " + e.message;
+});
+</script>
 <script src="compat.js"></script>
 <script src="webzoom.js"></script>
 <script src="layout.js"></script>

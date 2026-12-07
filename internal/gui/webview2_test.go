@@ -64,6 +64,21 @@ func TestWebView2Notice(t *testing.T) {
 	}
 }
 
+func TestWebView2Absent(t *testing.T) {
+	if !webView2Absent(map[string]any{"WebView2": ""}, true) {
+		t.Fatal("a failed lookup is present when the registry has a runtime")
+	}
+	if webView2Absent(map[string]any{"WebView2": "120.0.2210.91"}, false) {
+		t.Fatal("a reported runtime was treated as missing")
+	}
+	if webView2Absent(map[string]any{}, true) {
+		t.Fatal("a runtime Wails did not mention was blocked while the registry has it")
+	}
+	if !webView2Absent(map[string]any{}, false) {
+		t.Fatal("no runtime from Wails or the registry was allowed to open a window")
+	}
+}
+
 func TestWebView2PVInstalled(t *testing.T) {
 	for _, c := range []struct {
 		pv   string

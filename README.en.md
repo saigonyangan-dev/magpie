@@ -8,7 +8,7 @@ Connect the coding apps already on this computer to one [x6.ai](https://x6.ai) a
 
 Log in once, then connect each app once. Requests go through the local gateway at `127.0.0.1:3426`.
 
-[![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-Setup.exe)
+[![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
 [![v0.1.17](https://img.shields.io/badge/release-v0.1.17--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay)
 
@@ -20,7 +20,7 @@ The current Latest release is **v0.1.17-relay**.
 
 | | File | |
 | --- | --- | --- |
-| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-Setup.exe) | The installer. It downloads Microsoft's WebView2 runtime when that is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-windows-amd64.zip) and does not include the runtime. |
+| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer. It downloads Microsoft's WebView2 runtime when that is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip) and does not include the runtime. |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | A universal binary (Apple silicon and Intel). Ad-hoc signature only. **Not** notarized by Apple. The first open may need Control-click → Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip). |
 
 Every file is on [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay).

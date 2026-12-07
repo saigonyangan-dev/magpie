@@ -8,7 +8,7 @@
 
 点一次登录，再对每个应用点一次连接。请求走本机网关 `127.0.0.1:3426`。
 
-[![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-Setup.exe)
+[![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
 [![v0.1.17](https://img.shields.io/badge/release-v0.1.17--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay)
 
@@ -20,7 +20,7 @@
 
 | | 文件 | |
 | --- | --- | --- |
-| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-Setup.exe) | 安装包。缺少 WebView2 时会下载微软的运行时。便携包是 [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-windows-amd64.zip)，不含这个运行时。 |
+| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | 安装包。缺少 WebView2 时会下载微软的运行时。便携包是 [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip)，不含这个运行时。 |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | 通用二进制（Apple 芯片和 Intel）。只有临时签名，**没有** Apple 公证。第一次打开请按住 Control 点按，再选「打开」。应用压缩包是 [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip)。 |
 
 全部文件在 [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay)。

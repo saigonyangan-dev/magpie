@@ -16,6 +16,7 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 // webView2Check says whether app's windows can be made. Without the
@@ -25,7 +26,7 @@ import (
 // makes no window. The box can't come from ErrorHandler, which runs on the
 // thread Wails makes its windows on (ufec tried it in #1806).
 func webView2Check(app *application.App) bool {
-	if !webView2Missing(app.Env.Info().PlatformInfo) {
+	if !webView2Absent(app.Env.Info().PlatformInfo, webView2FromRegistry()) {
 		return true
 	}
 	log.Printf("magpie: no Microsoft Edge WebView2 Runtime, which magpie's windows need; install it from %s, or use magpie web / magpie tui", webView2Page)
@@ -56,6 +57,34 @@ func webView2Box(title, body string) int {
 		uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(title))),
 		webView2BoxStyle)
 	return int(r)
+}
+
+// webView2Client is the Evergreen runtime's EdgeUpdate client id.
+const webView2Client = `{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`
+
+// webView2FromRegistry reports whether an Evergreen runtime is installed,
+// the same pv rule as the installer.
+func webView2FromRegistry() bool {
+	for _, root := range []registry.Key{registry.LOCAL_MACHINE, registry.CURRENT_USER} {
+		for _, path := range []string{
+			`SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\` + webView2Client,
+			`Software\Microsoft\EdgeUpdate\Clients\` + webView2Client,
+		} {
+			k, err := registry.OpenKey(root, path, registry.QUERY_VALUE|registry.WOW64_64KEY)
+			if err != nil {
+				k, err = registry.OpenKey(root, path, registry.QUERY_VALUE)
+			}
+			if err != nil {
+				continue
+			}
+			pv, _, err := k.GetStringValue("pv")
+			k.Close()
+			if err == nil && webView2PVInstalled(pv) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // webView2Dir is the profile folder WebView2 will use.

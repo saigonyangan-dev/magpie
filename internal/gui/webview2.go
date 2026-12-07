@@ -28,6 +28,19 @@ func webView2Missing(info map[string]any) bool {
 	return ok && fmt.Sprint(v) == ""
 }
 
+// webView2Absent is whether this process must not open a window. Wails'
+// "WebView2" of "" is a failed lookup. A key it never sets is absent only
+// when the Evergreen registry entries are absent too: a fixed-version
+// runtime Wails can still start is left to start, and a machine with
+// neither does not open a blank window.
+func webView2Absent(info map[string]any, registry bool) bool {
+	if webView2Missing(info) {
+		return true
+	}
+	_, ok := info["WebView2"]
+	return !ok && !registry
+}
+
 // webView2PVInstalled is whether a WebView2 EdgeUpdate "pv" value means the
 // runtime is there. The Relay Launcher installer uses the same rule: a
 // non-empty pv other than 0.0.0.0, from
