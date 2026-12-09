@@ -10,18 +10,20 @@ Log in once, then connect each app once. Requests go through the local gateway a
 
 [![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.18](https://img.shields.io/badge/release-v0.1.18--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.19](https://img.shields.io/badge/release-v0.1.19--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.18-relay**.
+The current Latest release is **v0.1.19-relay**.
 
 | | File | |
 | --- | --- | --- |
 | Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer. It installs WebView2 when that runtime is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip). Opening it installs WebView2 when the runtime is missing. |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | A universal binary (Apple silicon and Intel). Ad-hoc signature only. **Not** notarized by Apple. The first open may need Control-click → Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip). |
+
+In 0.1.19, buttons in the title area respond to clicks, and a WebView2 runtime older than 120 is upgraded silently in the background.
 
 The Windows packages are on [Latest](https://github.com/saigonyangan-dev/magpie/releases/latest). The macOS files remain on [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay).
 
