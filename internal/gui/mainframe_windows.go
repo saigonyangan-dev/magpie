@@ -32,11 +32,10 @@ import (
 // mainHwnd is the main window's handle once it is made; 0 before.
 var mainHwnd atomic.Uintptr
 
-// mainWindowMsg is the main window's close and its header drag
-// (appWndProc). Close hides the window; the process and the tray stay.
-// A point in the header, aside from the buttons on its right, is the
-// caption, so Windows drags the window. The height and the button strip
-// are the page's, in CSS pixels, scaled by the window's DPI.
+// mainWindowMsg is the main window's close (appWndProc). Close hides the
+// window; the process and the tray stay. The page is not a caption: a
+// native band there swallowed clicks on the header buttons. The header
+// drags from the page. Resize stays Windows' own frame.
 func mainWindowMsg(hwnd uintptr, msg uint32, _, lParam uintptr) (uintptr, bool) {
 	if hwnd == 0 || hwnd != mainHwnd.Load() {
 		return 0, false

@@ -64,6 +64,30 @@ func webView2PVInstalled(pv string) bool {
 	return pv != "" && pv != "0.0.0.0"
 }
 
+// webView2MinMajor is the oldest Evergreen runtime Relay Launcher keeps.
+// Older than this, clicks on a page that used app-region: drag were lost.
+const webView2MinMajor = 120
+
+// webView2Major is the first component of an EdgeUpdate pv, 0 when it
+// is not a version.
+func webView2Major(pv string) int {
+	pv = strings.TrimSpace(pv)
+	if i := strings.IndexByte(pv, '.'); i >= 0 {
+		pv = pv[:i]
+	}
+	n, err := strconv.Atoi(pv)
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
+}
+
+// webView2TooOld is a runtime that is installed and older than
+// webView2MinMajor. A missing runtime is not old: it is installed instead.
+func webView2TooOld(pv string) bool {
+	return webView2PVInstalled(pv) && webView2Major(pv) < webView2MinMajor
+}
+
 // webView2Notice is the box's title and text in lang (trayLang's), English
 // where it has none. It names the page and winget's package (#1806: ufec
 // asked for the winget way too), and asks whether to open the page; Yes

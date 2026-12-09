@@ -9,3 +9,5 @@ import "errors"
 func webView2AutoInstall() error {
 	return errors.New("WebView2 bootstrapper is not bundled")
 }
+
+func webView2UpgradeOld(string) {}

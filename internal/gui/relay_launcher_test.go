@@ -49,8 +49,8 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), "--wails-draggable: drag") || !strings.Contains(string(css), "app-region: drag") {
-		t.Fatal("the header is not a drag region")
+	if strings.Contains(string(css), "--wails-draggable: drag") || strings.Contains(string(css), "app-region: drag") || strings.Contains(string(css), "-webkit-app-region: drag") {
+		t.Fatal("the header is a native drag region, so WebView2 drops its clicks")
 	}
 	if !strings.Contains(string(css), "body.mac.window .rh-top") || !strings.Contains(string(css), "padding-left: calc(96px / var(--zoom, 1))") {
 		t.Fatal("the Mac header does not drag, or it sits under the traffic lights")
@@ -63,6 +63,9 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	}
 	if !strings.Contains(string(home), `postMessage("wails:drag")`) {
 		t.Fatal("a header press does not start a caption drag")
+	}
+	if !strings.Contains(string(home), `e.target.closest("button, a, input, label, .rh-tools, .rh-win")`) {
+		t.Fatal("a header press on a button, link or input starts a drag")
 	}
 	if !strings.Contains(string(css), ".rh-hlabel") || !strings.Contains(string(css), "max-width: 520px") || strings.Contains(string(css), "max-width: 780px") {
 		t.Fatal("button words hide too early for a 660px window")

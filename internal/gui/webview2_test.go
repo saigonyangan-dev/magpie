@@ -115,6 +115,24 @@ func TestWebView2PVInstalled(t *testing.T) {
 	}
 }
 
+func TestWebView2TooOld(t *testing.T) {
+	for _, c := range []struct {
+		pv   string
+		want bool
+	}{
+		{"", false},
+		{"0.0.0.0", false},
+		{"109.0.1518.78", true},
+		{"119.0.2151.97", true},
+		{"120.0.2210.91", false},
+		{"131.0.2903.112", false},
+	} {
+		if got := webView2TooOld(c.pv); got != c.want {
+			t.Errorf("%q too old = %v, want %v", c.pv, got, c.want)
+		}
+	}
+}
+
 func TestWebView2Folder(t *testing.T) {
 	if got := webView2Folder(`D:\p\webview2`, `C:\A`, `C:\x\magpie.exe`); got != `D:\p\webview2` {
 		t.Fatal(got)

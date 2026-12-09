@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -27,6 +28,14 @@ import (
 // thread Wails makes its windows on (ufec tried it in #1806).
 func webView2Check(app *application.App) bool {
 	if !webView2NeedsInstall(app.Env.Info().PlatformInfo, webView2FromRegistry()) {
+		// An old runtime still answers the registry, so the window opens.
+		// Upgrade it behind that window. A prompt or a progress window
+		// would block the clicks this is here to restore.
+		if productName() != "magpie" {
+			if pv := webView2RegisteredPV(); webView2TooOld(pv) {
+				go webView2UpgradeOld(pv)
+			}
+		}
 		return true
 	}
 	// Relay Launcher carries the bootstrapper and installs it. Stock magpie
@@ -91,6 +100,12 @@ const webView2Client = `{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`
 // webView2FromRegistry reports whether an Evergreen runtime is installed,
 // the same pv rule as the installer.
 func webView2FromRegistry() bool {
+	return webView2PVInstalled(webView2RegisteredPV())
+}
+
+// webView2RegisteredPV is the newest installed Evergreen pv, or "".
+func webView2RegisteredPV() string {
+	best := ""
 	for _, root := range []registry.Key{registry.LOCAL_MACHINE, registry.CURRENT_USER} {
 		for _, path := range []string{
 			`SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\` + webView2Client,
@@ -105,12 +120,15 @@ func webView2FromRegistry() bool {
 			}
 			pv, _, err := k.GetStringValue("pv")
 			k.Close()
-			if err == nil && webView2PVInstalled(pv) {
-				return true
+			if err != nil || !webView2PVInstalled(pv) {
+				continue
+			}
+			if best == "" || webView2Major(pv) > webView2Major(best) {
+				best = strings.TrimSpace(pv)
 			}
 		}
 	}
-	return false
+	return best
 }
 
 // webView2Dir is the profile folder WebView2 will use.

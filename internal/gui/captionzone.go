@@ -1,26 +1,17 @@
 package gui
 
-// captionDrag and captionButton are what captionZone returns for a point
-// in the header. 0 is outside the header.
+// captionDrag and captionButton are the old header hit results. The page
+// is not a native caption: a fixed band at the top covered Refresh and
+// Settings once DPI and the real header disagreed. 0 is a client click.
 const (
 	captionDrag   = 2
 	captionButton = 1
 )
 
-// captionZone is the header hit for a client point. dpi is the window's
-// DPI (96 when unknown). The header is 72 CSS pixels. The right-hand
-// strip is the header's own buttons plus minimise and close, and stays a
-// client click.
+// captionZone is the header hit for a client point. The page, including
+// the header and its buttons, is always a client click at every DPI.
+// Windows still resizes from the frame outside that area. The header
+// drags from the page (wails:drag), which ignores buttons, links and inputs.
 func captionZone(x, y, width, dpi int) int {
-	if dpi <= 0 {
-		dpi = 96
-	}
-	px := func(css int) int { return css * dpi / 96 }
-	if y < 0 || y >= px(72) || x < 0 || width <= 0 || x >= width {
-		return 0
-	}
-	if x >= width-px(46*2+240) {
-		return captionButton
-	}
-	return captionDrag
+	return 0
 }

@@ -2,17 +2,27 @@ package gui
 
 import "testing"
 
-func TestCaptionZoneScalesWithDPI(t *testing.T) {
-	for _, dpi := range []int{96, 120, 144, 192} {
+func TestCaptionZoneDoesNotCoverThePage(t *testing.T) {
+	// 96, 120 and 144 are 100%, 125% and 150%. The header buttons and the
+	// rows below them stay client clicks at each of those.
+	for _, dpi := range []int{0, 96, 120, 144, 192} {
 		px := func(css int) int { return css * dpi / 96 }
-		if got := captionZone(40, px(24), 800, dpi); got != captionDrag {
-			t.Errorf("dpi %d header: %d", dpi, got)
+		if dpi <= 0 {
+			px = func(css int) int { return css }
 		}
-		if got := captionZone(800-px(20), px(24), 800, dpi); got != captionButton {
-			t.Errorf("dpi %d button: %d", dpi, got)
+		width := px(660)
+		points := []struct{ x, y int }{
+			{px(40), px(24)},          // title
+			{width - px(20), px(24)},  // close
+			{width - px(180), px(24)}, // refresh / settings
+			{px(40), px(80)},          // first row
+			{px(40), px(400)},         // a bottom row
+			{width - px(30), px(520)}, // a button on a bottom row
 		}
-		if got := captionZone(40, px(80), 800, dpi); got != 0 {
-			t.Errorf("dpi %d below header: %d", dpi, got)
+		for _, p := range points {
+			if got := captionZone(p.x, p.y, width, dpi); got != 0 {
+				t.Errorf("dpi %d (%d,%d) hit %d, want a client click", dpi, p.x, p.y, got)
+			}
 		}
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"time"
 	"unsafe"
 
@@ -25,18 +26,11 @@ var webView2Bootstrap []byte
 // runtime is missing or broken, under a native progress window. The window
 // is Win32, not WebView2. It returns nil once the registry reports a runtime.
 func webView2AutoInstall() error {
-	if len(webView2Bootstrap) < 100000 || string(webView2Bootstrap[:2]) != "MZ" {
-		return fmt.Errorf("bundled WebView2 bootstrapper is missing")
-	}
-	dir, err := os.MkdirTemp("", "relay-webview2-")
+	dir, exe, err := writeWebView2Bootstrap()
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	exe := filepath.Join(dir, "MicrosoftEdgeWebview2Setup.exe")
-	if err := os.WriteFile(exe, webView2Bootstrap, 0o700); err != nil {
-		return err
-	}
 	lang := trayLang(settings.Shared().Lang, systemLang)
 	title, text := webView2ProgressText(lang)
 	hwnd := openWebView2Progress(title, text)
@@ -51,6 +45,50 @@ func webView2AutoInstall() error {
 	log.Printf("webview: Microsoft Edge WebView2 is installed")
 	return nil
 }
+
+func writeWebView2Bootstrap() (dir, exe string, err error) {
+	if len(webView2Bootstrap) < 100000 || string(webView2Bootstrap[:2]) != "MZ" {
+		return "", "", fmt.Errorf("bundled WebView2 bootstrapper is missing")
+	}
+	dir, err = os.MkdirTemp("", "relay-webview2-")
+	if err != nil {
+		return "", "", err
+	}
+	exe = filepath.Join(dir, "MicrosoftEdgeWebview2Setup.exe")
+	if err = os.WriteFile(exe, webView2Bootstrap, 0o700); err != nil {
+		os.RemoveAll(dir)
+		return "", "", err
+	}
+	return dir, exe, nil
+}
+
+// webView2UpgradeOld runs the bundled bootstrapper when the registered
+// runtime is older than webView2MinMajor. It does not show a window and
+// does not ask for permission. The caller starts it in the background.
+func webView2UpgradeOld(before string) {
+	webView2UpgradeOnce.Do(func() {
+		log.Printf("webview: runtime pv %s before upgrade", before)
+		dir, exe, err := writeWebView2Bootstrap()
+		if err != nil {
+			log.Printf("webview: upgrade: %v", err)
+			return
+		}
+		defer os.RemoveAll(dir)
+		cmd := exec.Command(exe, "/silent", "/install")
+		if err := cmd.Run(); err != nil {
+			log.Printf("webview: upgrade bootstrapper: %v", err)
+		}
+		deadline := time.Now().Add(3 * time.Minute)
+		after := webView2RegisteredPV()
+		for webView2TooOld(after) && time.Now().Before(deadline) {
+			time.Sleep(2 * time.Second)
+			after = webView2RegisteredPV()
+		}
+		log.Printf("webview: runtime pv %s after upgrade", after)
+	})
+}
+
+var webView2UpgradeOnce sync.Once
 
 func webView2ProgressText(lang string) (title, text string) {
 	title = productName()

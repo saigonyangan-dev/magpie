@@ -47,25 +47,13 @@ html.relay-on[data-theme="dark"] #relayShell {
   border-bottom: 1px solid var(--line); flex: none;
 }
 /* Windows' main window has no title bar (mainFrameless). The header is
-   that bar: Wails drags where --wails-draggable is drag, and WebView2
-   treats app-region: drag as HTCAPTION. On the Mac the title bar is
-   hidden and the traffic lights sit in this header (MacTitleBarHiddenInset);
-   the same drag mark is what moves the window, and the left padding keeps
-   the mark clear of the lights. Buttons opt out. The tray panel stays put. */
-html.win body.window .rh-top,
-body.mac.window .rh-top {
-  --wails-draggable: drag;
-  -webkit-app-region: drag;
-  app-region: drag;
-}
+   that bar, but it is not a native caption and not an app-region drag:
+   WebView2 delivered those as HTCAPTION and dropped the clicks. A press
+   on the header, outside its buttons, posts wails:drag. On the Mac the
+   title bar is hidden and the traffic lights sit in this header
+   (MacTitleBarHiddenInset); the left padding keeps the mark clear of them. */
 html.win body.window .rh-top { padding-right: 0; }
 body.mac.window .rh-top { padding-left: calc(96px / var(--zoom, 1)); }
-html.win body.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win),
-body.mac.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
-  --wails-draggable: no-drag;
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
-}
 .rh-mark {
   width: 28px; height: 28px; flex: none; display: block;
   object-fit: contain; background: none; border-radius: 0;
@@ -73,9 +61,9 @@ body.mac.window .rh-top :is(button, a, label, input, .rh-tools, .rh-win) {
 .rh-id { display: flex; align-items: baseline; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
 .rh-word { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .rh-ver { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
-.rh-tools { display: flex; gap: 2px; flex: none; -webkit-app-region: no-drag; app-region: no-drag; }
+.rh-tools { display: flex; gap: 2px; flex: none; }
 .rh-hbtn, .rh-go, .rh-back, .rh-line, .rh-seg label {
-  -webkit-app-region: no-drag; app-region: no-drag; white-space: nowrap; cursor: pointer; font: inherit;
+  white-space: nowrap; cursor: pointer; font: inherit;
 }
 /* Minimise goes to the taskbar. Close hides to the tray; Quit is the
    tray menu. They sit on the window's edge, the height of the header. */
