@@ -26,7 +26,7 @@ func TestArgsOf(t *testing.T) {
 }
 
 func TestOpensWindow(t *testing.T) {
-	for _, a := range [][]string{nil, {"app"}, {"gui"}, {"tray"}, {"panel"}, {"-Embedding"}, {"MAGPIE://open"}} {
+	for _, a := range [][]string{nil, {"app"}, {"gui"}, {"tray"}, {"panel"}, {"-Embedding"}, {schemePrefix() + "//open"}} {
 		if !opensWindow(a) {
 			t.Errorf("%q waited for as a terminal command", a)
 		}
@@ -48,7 +48,7 @@ func TestTargetName(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(append(append(append(body, 0), "magpie-windows-amd64 (1).exe"...), magic...))
+	write(append(append(append(body, 0), "magpie-windows-amd64 (1).exe"...), fileMagic()...))
 	if got := targetName(com); got != "magpie-windows-amd64 (1).exe" {
 		t.Fatalf("trailer's name: %q", got)
 	}
@@ -57,7 +57,7 @@ func TestTargetName(t *testing.T) {
 	if got := targetName(com); got != "magpie.exe" {
 		t.Fatalf("no trailer: %q", got)
 	}
-	write(append(append(append(body, 0), "../evil.exe"...), magic...))
+	write(append(append(append(body, 0), "../evil.exe"...), fileMagic()...))
 	if got := targetName(com); got != "magpie.exe" {
 		t.Fatalf("a path in the trailer: %q", got)
 	}

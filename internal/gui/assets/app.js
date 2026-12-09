@@ -4412,6 +4412,12 @@ function panelQuotasNow(again) {
 // pointer crossing into the window blanked the Usage chart each time.
 async function load(again) {
   again = again === true;
+  // Relay Launcher's main window shows #relayShell alone, and relayhome.js
+  // reads /api/relay/home and /api/x6/session itself. A state read here drew
+  // the hidden upstream pages from an answer that can take seconds (#1519);
+  // right after login it was most of what blocked the page until WebView2
+  // reloaded it (HANDOVER.md, P0 login freeze). relay.js sets relayHomeMain.
+  if (window.relayHomeMain) { load.done = true; load.at = performance.now(); return; }
   if (!load.done) renderAgentsLoading();
   // the gateway page too waits for the state first: its skeleton, not a
   // blank page, until then (#123)

@@ -7364,7 +7364,7 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	params := listedParams(p, model)
 	body = fitListedParams(model, body, params)
 	levels, known := listedEfforts(p, model)
-	body = applyListedEffort(body, params, levels, known)
+	body = applyListedEffort(to, body, params, levels, known)
 	if why := skipPair(pairAgent(ctx), model); why != "" {
 		return skippedPair(why), nil
 	}

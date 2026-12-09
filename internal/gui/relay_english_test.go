@@ -1,35 +1,19 @@
 package gui
 
 import (
-	"bytes"
-	"context"
-	"io"
-	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
-	"sync"
 	"testing"
-	"time"
 )
 
 // English with the server's default org name (默认组织) shows Default
 // organization. A renamed org is left as it is. The rendered main window
 // and Settings contain no Chinese except the language picker's own names.
 func TestEnglishDefaultOrgHasNoCJK(t *testing.T) {
-	chrome, err := exec.LookPath("google-chrome")
-	if err != nil {
-		chrome, err = exec.LookPath("google-chrome-stable")
-	}
-	if err != nil {
-		t.Skip("chrome is not installed")
-	}
+	chrome := findChrome(t)
 	js, err := filepath.Abs("assets/relayhome.js")
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	page := filepath.Join(dir, "page.html")
 	html := `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"></head><body>
 <script>
@@ -91,55 +75,7 @@ if (account !== version) lines.push("settings account padding " + account + " ve
 document.body.insertAdjacentHTML("beforeend", "<pre id=out>" + (lines.length ? lines.join("\n") : "OK") + "</pre>");
 </script>
 </body></html>`
-	if err := os.WriteFile(page, []byte(html), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--virtual-time-budget=2000", "--dump-dom", "file://"+page)
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	cmd.Stderr = io.Discard
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	var mu sync.Mutex
-	var buf bytes.Buffer
-	go func() {
-		b := make([]byte, 8192)
-		for {
-			n, rerr := stdout.Read(b)
-			if n > 0 {
-				mu.Lock()
-				buf.Write(b[:n])
-				mu.Unlock()
-			}
-			if rerr != nil {
-				return
-			}
-		}
-	}()
-	deadline := time.Now().Add(20 * time.Second)
-	var text string
-	for time.Now().Before(deadline) {
-		mu.Lock()
-		text = buf.String()
-		mu.Unlock()
-		if strings.Contains(text, "</pre>") {
-			break
-		}
-		time.Sleep(50 * time.Millisecond)
-	}
-	_ = cmd.Process.Kill()
-	_, _ = cmd.Process.Wait()
-	i := strings.Index(text, `<pre id="out">`)
-	if i < 0 {
-		t.Fatalf("chrome: %v\n%s", err, text)
-	}
-	j := strings.Index(text[i:], "</pre>")
-	got := text[i+len(`<pre id="out">`) : i+j]
+	got := chromeDom(t, chrome, html, "--virtual-time-budget=2000", "--dump-dom")
 	if got != "OK" {
 		t.Fatal(got)
 	}

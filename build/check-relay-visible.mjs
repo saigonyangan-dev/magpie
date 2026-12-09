@@ -8,9 +8,12 @@
 // fails. Pass a built exe as the first argument to include it.
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const credit = "Built on magpie (MIT)";
-const root = new URL("..", import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: pathname keeps %20 and the /C: form,
+// so a checkout under a folder with spaces was unreadable
+const root = fileURLToPath(new URL("..", import.meta.url));
 const hits = [];
 
 function note(where, text) {

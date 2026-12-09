@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -103,6 +104,128 @@ func TestLinesStayPaired(t *testing.T) {
 	}
 }
 
+// redirectOpen answers a login's authorize step the way the browser does:
+// it takes the callback with the state Begin chose.
+func redirectOpen(t *testing.T) func(raw string) error {
+	t.Helper()
+	return func(raw string) error {
+		u, err := url.Parse(raw)
+		if err != nil {
+			return err
+		}
+		if u.Query().Get("code_challenge_method") != "S256" {
+			t.Fatal(u.RawQuery)
+		}
+		red := u.Query().Get("redirect_uri")
+		if err := CheckRedirect(red); err != nil {
+			t.Fatal(err)
+		}
+		cb, _ := url.Parse(red)
+		q := cb.Query()
+		q.Set("code", "once")
+		q.Set("state", u.Query().Get("state"))
+		cb.RawQuery = q.Encode()
+		res, err := http.Get(cb.String())
+		if err != nil {
+			return err
+		}
+		io.Copy(io.Discard, res.Body)
+		res.Body.Close()
+		return nil
+	}
+}
+
+// Login answers once the device key is saved; a model list that takes long
+// settles behind it, and the page's connect waits on Status' busy.
+func TestLoginAnswersBeforeTheModelList(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /harness/v1/auth/token", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Tokens{AccessToken: "access", RefreshToken: "refresh-1", ExpiresIn: 900, TokenType: "Bearer"})
+	})
+	mux.HandleFunc("POST /harness/v1/devices/credential", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Credential{Created: true, Secret: "sk-test-secret", KeyPrefix: "sk-test"})
+	})
+	mux.HandleFunc("GET /harness/v1/wallet", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Wallet{Name: "Default", AvailableBalance: "9.00", Currency: "USD"})
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	line := Line{ID: "cn", Harness: srv.URL, Data: "https://api.x6.ai", Console: "https://console.x6.ai"}
+
+	oldApply, oldUnwire := ApplyKey, Unwire
+	ApplyKey = func(Line, string) (int, error) {
+		close(started)
+		<-release
+		return 5, nil
+	}
+	Unwire = func() error { return nil }
+	t.Cleanup(func() { ApplyKey, Unwire = oldApply, oldUnwire })
+
+	dir := t.TempDir()
+	app := &App{Dir: dir, Client: &Client{HTTP: srv.Client()}, Resolve: func(id string) (Line, error) {
+		if id != "cn" {
+			t.Errorf("line %s", id)
+		}
+		return line, nil
+	}}
+	defer app.Stop()
+
+	began := time.Now()
+	st, err := app.Login(context.Background(), "cn", "Relay Launcher test", "en-US", redirectOpen(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(began); took > 2*time.Second {
+		t.Fatalf("Login waited %s on the model list", took)
+	}
+	if !st.LoggedIn || !st.Busy {
+		t.Fatalf("answer %+v", st)
+	}
+	if s, err := Load(dir); err != nil || s.APIKey != "sk-test-secret" {
+		t.Fatalf("the key is not saved when the answer is: %+v %v", s, err)
+	}
+
+	<-started
+	close(release)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		sts := app.Status()
+		if !sts.Busy && sts.Models == 5 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("settle did not finish: %+v", sts)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if s, err := Load(dir); err != nil || s.Balance != "9.00" {
+		t.Fatalf("wallet not kept: %+v %v", s, err)
+	}
+	if sts := app.Status(); sts.Balance != "9.00" {
+		t.Fatalf("status %+v", sts)
+	}
+}
+
+// A settle left behind by a logout or a newer login stops at its gen check
+// and leaves the newer login's busy alone.
+func TestStaleSettleKeepsBusy(t *testing.T) {
+	dir := t.TempDir()
+	if err := Write(dir, Saved{DeviceID: "d", Line: "cn", APIKey: "sk"}); err != nil {
+		t.Fatal(err)
+	}
+	app := &App{Dir: dir}
+	app.mu.Lock()
+	app.gen = 2
+	app.busy = true
+	app.mu.Unlock()
+	app.settle(1, Line{}, "old-key", "access")
+	if st := app.Status(); !st.Busy {
+		t.Fatal("a stale settle cleared the newer login's busy")
+	}
+}
+
 func TestLoginSavesSecretOnce(t *testing.T) {
 	var gotVerifier string
 	mux := http.NewServeMux()
@@ -163,44 +286,37 @@ func TestLoginSavesSecretOnce(t *testing.T) {
 	}}
 	defer app.Stop()
 
-	st, err := app.Login(context.Background(), "cn", "Relay Launcher test", "en-US", func(raw string) error {
-		u, err := url.Parse(raw)
-		if err != nil {
-			return err
-		}
-		if u.Query().Get("code_challenge_method") != "S256" {
-			t.Fatal(u.RawQuery)
-		}
-		red := u.Query().Get("redirect_uri")
-		if err := CheckRedirect(red); err != nil {
-			t.Fatal(err)
-		}
-		cb, _ := url.Parse(red)
-		q := cb.Query()
-		q.Set("code", "once")
-		q.Set("state", u.Query().Get("state"))
-		cb.RawQuery = q.Encode()
-		res, err := http.Get(cb.String())
-		if err != nil {
-			return err
-		}
-		io.Copy(io.Discard, res.Body)
-		res.Body.Close()
-		return nil
-	})
+	st, err := app.Login(context.Background(), "cn", "Relay Launcher test", "en-US", redirectOpen(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.Models != 3 || st.Balance != "12.34" || st.Points != "70" || !st.LoggedIn {
+	if !st.LoggedIn {
 		t.Fatalf("%+v", st)
+	}
+	// the model list and the wallet land behind the answer (settle): wait
+	// for both before reading the files below
+	settled := time.Now().Add(5 * time.Second)
+	for {
+		saved, lerr := Load(dir)
+		sts := app.Status()
+		if lerr == nil && sts.Models == 3 && saved.Balance == "12.34" && saved.Points == "70" {
+			break
+		}
+		if time.Now().After(settled) {
+			t.Fatalf("login did not settle: %+v %+v %v", sts, saved, lerr)
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 	saved, err := Load(dir)
 	if err != nil || saved.APIKey != "sk-test-secret" || saved.RefreshToken != "refresh-1" || saved.DeviceID == "" || saved.Balance != "12.34" || saved.Currency != "USD" {
 		t.Fatalf("%+v %v", saved, err)
 	}
-	info, err := os.Stat(dir + "/" + File)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatal(info.Mode(), err)
+	// Windows has ACLs, not modes: its Stat reports 0666 for a 0600 file.
+	if runtime.GOOS != "windows" {
+		info, err := os.Stat(dir + "/" + File)
+		if err != nil || info.Mode().Perm() != 0o600 {
+			t.Fatal(info.Mode(), err)
+		}
 	}
 	if gotVerifier == "" {
 		t.Fatal("verifier was not sent")
@@ -350,4 +466,61 @@ func writeErr(w http.ResponseWriter, status int, code, msg string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(map[string]any{"code": code, "message": msg, "data": nil, "timestamp": 1})
+}
+
+// The device key's secret is handed out once. An install that lost its key
+// (a logout, an older build) can never get it back for that device, so the
+// login registers a new device and takes that key.
+func TestLoginTakesANewDeviceWhenTheKeyIsGone(t *testing.T) {
+	const oldDevice = "11111111-2222-4333-8444-555555555555"
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /harness/v1/auth/token", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Tokens{AccessToken: "access", RefreshToken: "refresh-1", ExpiresIn: 900, TokenType: "Bearer"})
+	})
+	var asked []string
+	mux.HandleFunc("POST /harness/v1/devices/credential", func(w http.ResponseWriter, r *http.Request) {
+		var m map[string]string
+		json.NewDecoder(r.Body).Decode(&m)
+		asked = append(asked, m["device_id"])
+		if m["device_id"] == oldDevice {
+			writeOK(w, Credential{Created: false, KeyPrefix: "sk-old", APIKeyID: "id-old"})
+			return
+		}
+		writeOK(w, Credential{Created: true, Secret: "sk-new-secret", KeyPrefix: "sk-new"})
+	})
+	mux.HandleFunc("GET /harness/v1/wallet", func(w http.ResponseWriter, r *http.Request) {
+		writeOK(w, Wallet{Name: "Default", AvailableBalance: "1.00", Currency: "USD"})
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	line := Line{ID: "cn", Harness: srv.URL, Data: "https://api.x6.ai", Console: "https://console.x6.ai"}
+
+	oldApply, oldUnwire := ApplyKey, Unwire
+	ApplyKey = func(Line, string) (int, error) { return 2, nil }
+	Unwire = func() error { return nil }
+	t.Cleanup(func() { ApplyKey, Unwire = oldApply, oldUnwire })
+
+	dir := t.TempDir()
+	if err := Write(dir, Saved{DeviceID: oldDevice, Line: "cn"}); err != nil {
+		t.Fatal(err)
+	}
+	app := &App{Dir: dir, Client: &Client{HTTP: srv.Client()}, Resolve: func(id string) (Line, error) {
+		return line, nil
+	}}
+	defer app.Stop()
+
+	st, err := app.Login(context.Background(), "cn", "Relay Launcher test", "en-US", redirectOpen(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !st.LoggedIn {
+		t.Fatalf("%+v", st)
+	}
+	saved, err := Load(dir)
+	if err != nil || saved.APIKey != "sk-new-secret" || saved.DeviceID == "" || saved.DeviceID == oldDevice {
+		t.Fatalf("%+v %v", saved, err)
+	}
+	if len(asked) != 2 || asked[0] != oldDevice || asked[1] == oldDevice {
+		t.Fatalf("credential calls %v", asked)
+	}
 }

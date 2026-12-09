@@ -98,6 +98,48 @@ func TestRelayNavHidesInScriptOnly(t *testing.T) {
 	}
 }
 
+// The main window's screen is relayhome.js's; the upstream pages behind it
+// are hidden for good, so neither load() nor x6Sync() may read and draw
+// them there: right after login that was most of what blocked the page
+// until WebView2 reloaded it (HANDOVER.md, P0 login freeze).
+func TestRelayMainWindowSkipsUpstreamPages(t *testing.T) {
+	js, err := os.ReadFile("assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	relay, err := os.ReadFile("assets/plugins/relay/relay.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(relay), `window.relayHomeMain = document.body.classList.contains("window")`) {
+		t.Fatal("relay.js does not mark the main window")
+	}
+	s := string(js)
+	if !strings.Contains(s, "if (window.relayHomeMain) { load.done = true;") {
+		t.Fatal("load() still reads the state in the Relay Launcher main window")
+	}
+	r := string(relay)
+	if !strings.Contains(r, `if (!main) asks.push(api("providers")`) {
+		t.Fatal("x6Sync still polls the providers list in the main window")
+	}
+	if !strings.Contains(r, "if (!main && logged && was !== true") {
+		t.Fatal("x6Sync still reads the state in the main window")
+	}
+}
+
+// A session read that failed is not a logout: taking the saved key down on
+// it locked an install out of X6 for good, since the key's secret is handed
+// out once.
+func TestRelaySyncKeepsTheKeyWhenTheSessionReadFails(t *testing.T) {
+	relay, err := os.ReadFile("assets/plugins/relay/relay.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(relay), "var no = sOk && !s.loggedIn && !s.error &&") {
+		t.Fatal("x6Sync treats a failed session read as logged out")
+	}
+}
+
 // A saved X6 key is replaced from the same API key field. The field is
 // not gated on an empty key list, and Save is in scope when the relay
 // bar is built: it is a function declaration, and the button it updates

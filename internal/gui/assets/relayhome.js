@@ -168,7 +168,9 @@
     return msg;
   }
 
-  function row(c) {
+  // busy (the login still loading its model list behind the answer): a
+  // connect that needs them waits disabled, then pullSession draws it on.
+  function row(c, busy) {
     var status, kind = "", label = "", act = "";
     if (!c.installed) {
       status = say("missing");
@@ -190,7 +192,8 @@
     var btn = "";
     if (label) {
       if (act === "dl") btn = '<a class="rh-go quiet" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + label + '</a>';
-      else btn = '<button class="rh-go ' + kind + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '">' + label + '</button>';
+      else btn = '<button class="rh-go ' + kind + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '"'
+        + (busy && (act === "connect" || act === "reapply") ? " disabled" : "") + '>' + label + '</button>';
     }
     return '<div class="rh-card' + (c.installed ? "" : " miss") + '">'
       + '<div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div>'
@@ -205,6 +208,7 @@
     if (page === "settings") return drawSettings();
     var s = home.session || {};
     var logged = !!s.loggedIn;
+    var busy = !!s.busy;
     var top = header(logged);
     if (!logged) {
       var fail = err ? '<p class="rh-live" role="alert"><b>' + say("loginFail") + '</b> ' + say("loginWhy") + '</p>' : "";
@@ -223,12 +227,12 @@
     var again = s.needsLogin ? '<div class="rh-live" role="alert">' + esc(say("relogin")) + ' <button class="rh-go secondary" id="rhRelogin" type="button">' + say("login") + '</button></div>' : "";
     var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
     var narrow = '<div class="rh-acctline">' + accountHTML(s) + '</div>'
-      + '<div class="rh-body rh-rows">' + live + again + banner + cards.map(row).join("") + '</div>';
+      + '<div class="rh-body rh-rows">' + live + again + banner + cards.map(function (c) { return row(c, busy); }).join("") + '</div>';
     var wide = '<div class="rh-wide">' + live + again + banner
       + '<section class="rh-account"><div><div class="rh-org">' + accountHTML(s) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
       + '<div class="rh-bal"><div class="rh-k">' + say("balance") + '</div><div class="rh-num">' + esc(s.balance || "—") + '<span>' + esc(s.currency || "USD") + '</span></div>'
       + '<a class="rh-go primary" id="rhPayCard" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + '</a></div></section>'
-      + '<div class="rh-sec">' + say("installed") + '</div><div class="rh-grid">' + installed.map(row).join("") + '</div>'
+      + '<div class="rh-sec">' + say("installed") + '</div><div class="rh-grid">' + installed.map(function (c) { return row(c, busy); }).join("") + '</div>'
       + (missing.length ? '<div class="rh-sec">' + say("missing") + '</div><div class="rh-missing">' + missing.map(function (c) {
           return '<div class="rh-chip"><div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div><span>' + esc(c.name) + '</span>'
             + '<a class="rh-go quiet" data-dl="' + esc(c.download) + '" href="' + esc(c.download) + '">' + say("download") + '</a></div>';
@@ -358,7 +362,7 @@
 
   function sessionKey(s) {
     s = s || {};
-    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin].join("\n");
+    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin, s.busy].join("\n");
   }
 
   function refreshHome() {

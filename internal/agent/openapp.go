@@ -3,18 +3,27 @@ package agent
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"github.com/yetone/magpie/internal/proc"
 )
 
 // OpenInstalledApp opens the desktop app for id. Codex uses OpenCodexApp
-// where that app is installed. Other apps are started from the folder
-// their installer registered, the same places HasApp looks. It does not
-// change any config.
+// where that app is installed. ZCode and WorkBuddy have no desktopApp
+// entry, so they are opened from the places their main screen cards count
+// them installed by (openZCode, openWorkBuddy). Other apps are started from
+// the folder their installer registered, the same places HasApp looks. It
+// does not change any config.
 func OpenInstalledApp(ctx context.Context, id string) error {
 	if id == "codex" && CodexAppInstalled() {
 		return OpenCodexApp(ctx)
+	}
+	if id == "zcode" {
+		return openZCode(ctx)
+	}
+	if id == "workbuddy" || id == "workbuddy-ai" {
+		return openWorkBuddy(ctx, id)
 	}
 	app, ok := desktopApps[id]
 	if !ok {
@@ -33,6 +42,62 @@ func OpenInstalledApp(ctx context.Context, id string) error {
 	}
 	if last != nil {
 		return last
+	}
+	return fmt.Errorf("%s is not installed", id)
+}
+
+// openZCode opens Zhipu's ZCode app: on Windows its per-user installer's
+// %LOCALAPPDATA%\Programs\ZCode\ZCode.exe, on a Mac ZCode.app in an app
+// folder, the same places relayhome's card counts it installed (it has no
+// bundle id there, so the app's name is what finds it).
+func openZCode(ctx context.Context) error {
+	if restartOnWindows {
+		for _, dir := range appFolders() {
+			if exe := filepath.Join(dir, "ZCode", "ZCode.exe"); isFile(exe) {
+				return winLaunch(winProc{image: exe})
+			}
+		}
+	}
+	if restartOnMac {
+		for _, bundle := range inAppFolders(appFolders(), "ZCode.app") {
+			if st, err := os.Stat(bundle); err == nil && st.IsDir() {
+				return appOpen(ctx, bundle)
+			}
+		}
+	}
+	return fmt.Errorf("zcode is not installed")
+}
+
+// openWorkBuddy opens one of WorkBuddy's builds: on Windows WorkBuddy 5.6
+// where its installer puts it (%LOCALAPPDATA%\Programs\WorkBuddy, or
+// C:\Program Files\WorkBuddy), on a Mac its own bundle by id. WorkBuddy
+// AI's Windows build isn't known (as in apprestart), so it opens on a Mac
+// only.
+func openWorkBuddy(ctx context.Context, id string) error {
+	app := workbuddyApp
+	if id == "workbuddy-ai" {
+		app = workbuddyAIApp
+	}
+	if restartOnMac {
+		for _, bundle := range macBundles(app) {
+			if info, ok := bundleInfo(bundle); ok && info.hasID && info.id == app.id {
+				return appOpen(ctx, bundle)
+			}
+		}
+	}
+	if restartOnWindows && id == "workbuddy" {
+		var exes []string
+		for _, dir := range appFolders() {
+			exes = append(exes, filepath.Join(dir, "WorkBuddy", "WorkBuddy.exe"))
+		}
+		if pf := os.Getenv("ProgramFiles"); pf != "" {
+			exes = append(exes, filepath.Join(pf, "WorkBuddy", "WorkBuddy.exe"))
+		}
+		for _, exe := range exes {
+			if isFile(exe) {
+				return winLaunch(winProc{image: exe})
+			}
+		}
 	}
 	return fmt.Errorf("%s is not installed", id)
 }

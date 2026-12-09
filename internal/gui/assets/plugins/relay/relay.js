@@ -41,6 +41,13 @@ var relay = {
   // Before app.js paints: the Magpie window stays out of sight. The main
   // screen is #relayShell, drawn by relayhome.js.
   document.documentElement.classList.add("relay-on");
+  // The main window shows #relayShell alone (relayhome.js); the upstream
+  // pages behind it are never seen. app.js's load() and x6Sync() below stay
+  // out of them here: reading /api/state and drawing the hidden Agents page
+  // from a many-second answer was most of what blocked the page just as
+  // login finished, until WebView2 reloaded it (HANDOVER.md, P0 login
+  // freeze). The tray panel (body.panel) keeps both.
+  window.relayHomeMain = document.body.classList.contains("window");
   // Windows zh-* (simplified or traditional) stays Chinese. Every other
   // system language is English. A saved zh, zh-TW or en still wins.
   if (typeof sysLocale === "function") {
@@ -113,7 +120,7 @@ var relay = {
         credit.parentElement.appendChild(z);
       }
     }
-    try { x6Chrome(); x6Apply(); } catch (e) {}
+    try { if (!window.relayHomeMain) { x6Chrome(); x6Apply(); } } catch (e) {}
     document.querySelectorAll("#addSheet .row-head, #addSheet .find").forEach(function (n) { n.hidden = true; });
     document.querySelectorAll("button").forEach(function (b) {
       var label = (b.textContent || "").replace(/\s+/g, "");
@@ -175,10 +182,13 @@ var relay = {
   function x6Sync() {
     if (typeof api !== "function" || window.x6Syncing) return;
     window.x6Syncing = true;
-    Promise.all([
-      api("x6/session").catch(function () { return null; }),
-      api("providers").catch(function () { return null; }),
-    ]).then(function (rs) {
+    var main = !!window.relayHomeMain;
+    // The main window never shows the providers page, and its full list
+    // every second was weight it did not need (the tray panel still reads
+    // both). Only the session is watched there, for x6Apply's account bits.
+    var asks = [api("x6/session").catch(function () { return null; })];
+    if (!main) asks.push(api("providers").catch(function () { return null; }));
+    Promise.all(asks).then(function (rs) {
       var s = rs[0], p = rs[1];
       // A failed read is unknown. Only a session and a provider list that
       // both arrived can say logged out; either one saying yes is enough.
@@ -186,7 +196,10 @@ var relay = {
       var pOk = !!(p && Array.isArray(p.providers));
       if (!sOk && !pOk) return;
       var yes = (sOk && s.loggedIn) || (pOk && p.providers.length > 0);
-      var no = sOk && !s.loggedIn && pOk && p.providers.length === 0;
+      // the main window asks no providers list: its session alone answers
+      // a session read that failed says nothing, and must not take the saved
+      // key down with it
+      var no = sOk && !s.loggedIn && !s.error && (main || (pOk && p.providers.length === 0));
       if (!yes && !no) return;
       var logged = yes;
       var was = window.x6Logged;
@@ -197,9 +210,11 @@ var relay = {
       var relayOn = document.documentElement.classList.contains("relay-on");
       // The key is already saved when login returns. The Agents page still
       // holds the list it read before that, and would say there is nothing
-      // to connect until the next read. Read it now, before any page shows.
+      // to connect until the next read. Read it now, before any page shows;
+      // the main window has no Agents page to correct (relayhome.js draws
+      // its own cards from /api/relay/home).
       var fresh = Promise.resolve();
-      if (logged && was !== true && typeof api === "function") {
+      if (!main && logged && was !== true && typeof api === "function") {
         fresh = api("state").then(function (st) {
           if (st && typeof state !== "undefined") {
             state = st;

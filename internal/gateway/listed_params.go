@@ -145,9 +145,12 @@ func listedEfforts(p provider.Provider, model string) (levels []string, known bo
 // names that field, fitted to the levels the list gave (reasoning_efforts).
 // A list that named no levels leaves the asked level. A list that named
 // none drops the field. A model whose list doesn't name reasoning_effort
-// is left as it was.
-func applyListedEffort(body []byte, params, levels []string, known bool) []byte {
-	if !slices.Contains(params, "reasoning_effort") || !json.Valid(body) {
+// is left as it was. An Anthropic body says its effort in fields of its
+// own (output_config.effort, a thinking budget), and a relay's Anthropic
+// endpoint turns the extra field away (X6's Claude models: "reasoning_effort:
+// Extra inputs are not permitted"), so it is left as it was.
+func applyListedEffort(to provider.Protocol, body []byte, params, levels []string, known bool) []byte {
+	if to == provider.Anthropic || !slices.Contains(params, "reasoning_effort") || !json.Valid(body) {
 		return body
 	}
 	level := strings.ToLower(strings.TrimSpace(gjson.GetBytes(body, "output_config.effort").String()))

@@ -40,6 +40,10 @@ type App struct {
 	err     string
 	stop    chan struct{}
 	poll    bool
+	// gen counts logins and logouts: a settle left behind by a logout or
+	// a newer login stops instead of writing after them.
+	gen    uint64
+	models int
 }
 
 func (a *App) dir() string {
@@ -70,6 +74,7 @@ func (a *App) Status() Status {
 		st.Line = CN.ID
 	}
 	st.LoggedIn = s.APIKey != ""
+	st.Models = a.models
 	st.Org = s.OrgName
 	// Disk is the balance the account line shows, including right after a
 	// restart. A wallet call replaces it. An empty in-memory wallet must
@@ -98,8 +103,17 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 	}
 	a.busy = true
 	a.err = ""
+	a.gen++
+	gen := a.gen
+	a.models = 0
 	a.mu.Unlock()
+	// busy stays true until settle is done, so a second login waits for the
+	// model list too; a login that fails here clears it as it returns.
+	handed := false
 	defer func() {
+		if handed {
+			return
+		}
 		a.mu.Lock()
 		a.busy = false
 		a.mu.Unlock()
@@ -154,6 +168,19 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 	if err != nil {
 		return Status{}, err
 	}
+	if !cred.Created && s.APIKey == "" {
+		// The secret is handed out once, so an install that lost its key (a
+		// logout, an older build) could never sign in again on this device.
+		// A new device id is a new key, and that one comes with its secret.
+		id, err := newUUID()
+		if err != nil {
+			return Status{}, err
+		}
+		s.DeviceID = id
+		if cred, err = a.client().Credential(ctx, line, tokens.AccessToken, s.DeviceID, deviceName); err != nil {
+			return Status{}, err
+		}
+	}
 	if cred.Created {
 		if cred.Secret == "" {
 			return Status{}, errors.New("the X6 device key was created without a secret")
@@ -166,18 +193,74 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 	if err := Write(a.dir(), s); err != nil {
 		return Status{}, err
 	}
-	n, listErr := ApplyKey(line, s.APIKey)
-	w, werr := a.client().Wallet(ctx, line, tokens.AccessToken, s.DeviceID)
-	if werr == nil {
-		s = a.keepWallet(s, w)
-	}
-	a.startPoll()
+	// The device key is saved: the page can show its agents now. The model
+	// list (up to 45 s) and the wallet used to hold this answer until they
+	// were done, while the page read a state that drew them nowhere
+	// (HANDOVER.md, P0 login freeze). They settle behind; the request's ctx
+	// is over when the answer is, and settle times its own calls.
+	handed = true
+	go a.settle(gen, line, s.APIKey, tokens.AccessToken)
 	st := a.Status()
-	st.Models = n
-	if listErr != nil {
-		st.Error = listErr.Error()
-	}
 	return st, nil
+}
+
+// settle loads the model list and the wallet behind an answer already given.
+// gen says which login it belongs to: a logout or a newer login meanwhile
+// stops it, and a logout is not left with a provider it saved.
+func (a *App) settle(gen uint64, line Line, apiKey, access string) {
+	defer func() {
+		a.mu.Lock()
+		if a.gen == gen {
+			// a settle left behind by a logout or a newer login must not
+			// clear the busy of the one now running
+			a.busy = false
+		}
+		a.mu.Unlock()
+	}()
+	if !a.sameLogin(gen, apiKey) {
+		return
+	}
+	n, err := ApplyKey(line, apiKey)
+	a.mu.Lock()
+	stale := a.gen != gen
+	if !stale {
+		a.models = n
+		if err != nil {
+			a.err = err.Error()
+		}
+	}
+	a.mu.Unlock()
+	if stale {
+		// logged out meanwhile: the key is gone, so is its provider
+		if s, e := Load(a.dir()); e == nil && s.APIKey == "" {
+			_ = DropKey()
+		}
+		return
+	}
+	s, err := Load(a.dir())
+	if err != nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if w, werr := a.client().Wallet(ctx, line, access, s.DeviceID); werr == nil && a.sameLogin(gen, apiKey) {
+		a.keepWallet(s, w)
+	}
+	if a.sameLogin(gen, apiKey) {
+		a.startPoll()
+	}
+}
+
+// sameLogin: the login that started settle is still the install's.
+func (a *App) sameLogin(gen uint64, apiKey string) bool {
+	a.mu.Lock()
+	same := a.gen == gen
+	a.mu.Unlock()
+	if !same {
+		return false
+	}
+	s, err := Load(a.dir())
+	return err == nil && s.APIKey == apiKey
 }
 
 func (a *App) pick(ctx context.Context, id string) (Line, error) {
@@ -204,6 +287,13 @@ func (a *App) pick(ctx context.Context, id string) (Line, error) {
 // Logout revokes the harness session and deletes the local key. The
 // device id is kept.
 func (a *App) Logout(ctx context.Context) error {
+	// stops a settle still running behind the login: gen moves on, and the
+	// empty key below keeps it from saving its provider again
+	a.mu.Lock()
+	a.gen++
+	a.models = 0
+	a.busy = false
+	a.mu.Unlock()
 	s, err := Load(a.dir())
 	if err != nil {
 		return err
