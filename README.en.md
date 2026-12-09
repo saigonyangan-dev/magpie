@@ -10,20 +10,20 @@ Log in once, then connect each app once. Requests go through the local gateway a
 
 [![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.19](https://img.shields.io/badge/release-v0.1.19--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.23](https://img.shields.io/badge/release-v0.1.23--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.19-relay**.
+The current Latest release is **v0.1.23-relay**.
 
 | | File | |
 | --- | --- | --- |
 | Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer. It installs WebView2 when that runtime is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip). Opening it installs WebView2 when the runtime is missing. |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | A universal binary (Apple silicon and Intel). Ad-hoc signature only. **Not** notarized by Apple. The first open may need Control-click → Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip). |
 
-In 0.1.19, buttons in the title area respond to clicks, and a WebView2 runtime older than 120 is upgraded silently in the background.
+In 0.1.23, four cards are added — Cline, Qoder, Qwen Code and Droid — together with every fix since v0.1.19: the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
 
 The Windows packages are on [Latest](https://github.com/saigonyangan-dev/magpie/releases/latest). The macOS files remain on [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay).
 
@@ -47,7 +47,7 @@ Closing the window does not quit. On Windows, close hides to the tray. On macOS,
 
 ## Apps with one-click connect
 
-These 13 cards are the whole main screen, in the program's order. Each one connects in one click, except Cherry Studio: that card opens an import link and does not write the database.
+These 17 cards are the whole main screen, in the program's order. Each one connects in one click, except Cherry Studio: that card opens an import link and does not write the database.
 
 No card is detect-only.
 
@@ -68,6 +68,10 @@ The shared steps are: install the app, open Relay Launcher, sign in to x6, then 
 | Cherry Studio | This card is always shown. On macOS the app is `Cherry Studio.app`. Connect does not wait until an install is found. | **Does not write the database.** Opens Cherry Studio's own provider link, `cherrystudio://providers/api-keys`. Disconnect does not restore a database. |
 | Grok Build | Windows and macOS: `grok` under `~/.grok/bin`, or that command on `PATH`. This is not the Grok chat app. | Writes `~/.grok/config.toml`. |
 | ZCode | Windows: `%LOCALAPPDATA%\Programs\ZCode\ZCode.exe`. macOS: `ZCode.app` in `/Applications` or `~/Applications` (the executable is `Contents/MacOS/ZCode`). After it has written config, `~/.zcode` also counts as installed. | Writes both `~/.zcode/v2/config.json` and `provider_config.json`. |
+| Cline | Windows and macOS: the `cline` command on `PATH`, data folder `~/.cline`. | Writes `~/.cline/data/settings/providers.json` and a `models.json` beside it. |
+| Qoder | Windows and macOS: the Qoder command on `PATH`, or `~/.qoder` (the CN build uses `~/.qoder-cn`). | Writes `~/.qoder/settings.json`. |
+| Qwen Code | Windows and macOS: the `qwen` command on `PATH` (a Gemini CLI fork). | Writes `~/.qwen/settings.json`. |
+| Droid | Windows and macOS: the `droid` command on `PATH` (Factory CLI). | Writes `~/.factory/settings.json`. |
 
 The two Codex cards do not both appear for no reason. Only the desktop app is shown when only that is installed, only the CLI when only that is installed, both when both are installed, and only the desktop card (as not installed) when neither is.
 

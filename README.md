@@ -10,20 +10,20 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.19](https://img.shields.io/badge/release-v0.1.19--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.23](https://img.shields.io/badge/release-v0.1.23--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.19-relay**。
+当前 Latest 版本是 **v0.1.23-relay**。
 
 | | 文件 | |
 | --- | --- | --- |
 | Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | 安装包。缺少 WebView2 时会自动安装。便携包是 [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip)，打开时也会自动安装。 |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | 通用二进制（Apple 芯片和 Intel）。只有临时签名，**没有** Apple 公证。第一次打开请按住 Control 点按，再选「打开」。应用压缩包是 [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip)。 |
 
-0.1.19 里，标题栏上的按钮可以点了；已安装但低于 120 的 WebView2 会在后台静默升级。
+0.1.23 新增 Cline、Qoder、Qwen Code、Droid 四张卡片，并带上自 v0.1.19 以来的全部修复：登录后窗口卡死、退出后无法重登、ZCode/WorkBuddy 打不开、Claude 切推理强度报 400。
 
 Windows 安装包在 [Latest](https://github.com/saigonyangan-dev/magpie/releases/latest)。macOS 文件仍在 [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay)。
 
@@ -47,7 +47,7 @@ v0.1.17 的主窗口。已安装的应用可以连接；没安装的给出厂商
 
 ## 一键连接的应用
 
-下面这 13 张卡片就是主界面的全部名单，顺序与程序一致。每一张都能一键连接，Cherry Studio 除外：它打开的是导入链接，不写数据库。
+下面这 17 张卡片就是主界面的全部名单，顺序与程序一致。每一张都能一键连接，Cherry Studio 除外：它打开的是导入链接，不写数据库。
 
 没有单独的「只检测、还不能连接」的卡片。
 
@@ -68,6 +68,10 @@ v0.1.17 的主窗口。已安装的应用可以连接；没安装的给出厂商
 | Cherry Studio | 这张卡片一直显示。macOS 上的应用是 `Cherry Studio.app`。连接不依赖先找到安装包。 | **不写数据库。** 打开 Cherry Studio 自己的供应商导入链接 `cherrystudio://providers/api-keys`。断开不会把数据库还原。 |
 | Grok Build | Windows 和 macOS：`~/.grok/bin` 里的 `grok`，或 PATH 上的这个命令。这不是 Grok 聊天应用。 | 写入 `~/.grok/config.toml`。 |
 | ZCode | Windows：`%LOCALAPPDATA%\Programs\ZCode\ZCode.exe`。macOS：`/Applications` 或 `~/Applications` 里的 `ZCode.app`（可执行文件是 `Contents/MacOS/ZCode`）。写过配置之后，`~/.zcode` 也算已安装。 | 同时写入 `~/.zcode/v2/config.json` 和 `provider_config.json`。 |
+| Cline | Windows 和 macOS：PATH 上的 `cline` 命令，数据目录 `~/.cline`。 | 写入 `~/.cline/data/settings/providers.json`，并在旁边写 `models.json`。 |
+| Qoder | Windows 和 macOS：PATH 上的 Qoder 命令，或 `~/.qoder`（CN 版用 `~/.qoder-cn`）。 | 写入 `~/.qoder/settings.json`。 |
+| Qwen Code | Windows 和 macOS：PATH 上的 `qwen` 命令（Gemini CLI 的分支）。 | 写入 `~/.qwen/settings.json`。 |
+| Droid | Windows 和 macOS：PATH 上的 `droid` 命令（Factory CLI）。 | 写入 `~/.factory/settings.json`。 |
 
 Codex 的两张卡片不会无故叠在一起：只装了桌面版就只显示桌面版，只装了命令行就只显示命令行，两个都在就两张都显示，两个都没有就只留桌面版那张「未安装」。
 
