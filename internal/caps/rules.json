@@ -2,7 +2,7 @@
   "version": 1,
   "revision": "2026-12-04",
   "derivedFrom": {
-    "zcode": "zai-org/ZCode config/provider/zcode-builtin.json revision 44",
+    "zcode": "zai-org/ZCode config/provider/zcode-builtin.json revision 53",
     "license": "Apache-2.0",
     "changes": "Unanchored .* patterns are anchored to the model id, so the broad glm-5 rule no longer matches glm-5.4. Where an anchored ZCode rule and a vendor guide both match, ZCode wins. Guides and the relay list fill models ZCode does not name."
   },
@@ -2119,43 +2119,8 @@
       "context": 1000000,
       "maxOutput": 64000,
       "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:step-3.7-flash)(?:-discount)?$",
-      "zcodeMatch": "step-3.7-flash",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high"
-      ],
-      "context": 262144,
-      "maxOutput": 128000,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:step-5-preview)(?:-discount)?$",
-      "zcodeMatch": "step-5-preview",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high"
-      ],
-      "context": 1000000,
-      "maxOutput": 64000,
-      "vision": true,
-      "tools": true
+      "tools": true,
+      "note": "ZCode r53 stepfun template says image and no video. StepFun's guide also accepts video (MP4 under 128 MB, under 5 minutes recommended). Live probe pending."
     },
     {
       "match": "^(?:step-3.7-flash)(?:-discount)?$",
@@ -2556,12 +2521,15 @@
       ],
       "api": null,
       "efforts": [
+        "low",
+        "high",
         "max"
       ],
       "context": 1048576,
       "maxOutput": 131072,
       "vision": true,
-      "tools": true
+      "tools": true,
+      "note": "ZCode r53 moonshot-kimi template lists low, high, and max. The earlier row listed max only."
     },
     {
       "match": "^(?:MiniMax-M3.1-Flash)(?:-discount)?$",
@@ -2700,6 +2668,67 @@
       "effortField": "reasoning_effort",
       "outputField": "max_tokens",
       "note": "none and minimal skip thinking; low and medium are mapped to high; xhigh is mapped to max."
+    },
+    {
+      "match": "^(?:qwen4-max)(?:-discount)?$",
+      "zcodeMatch": "qwen4-max",
+      "layer": "modelRules",
+      "sources": [
+        "docs:https://docs.qwencloud.com/developer-guides/getting-started/latest-model"
+      ],
+      "api": "openai-chat-completions",
+      "efforts": [
+        "low",
+        "high",
+        "xhigh"
+      ],
+      "context": 1000000,
+      "maxOutput": 131072,
+      "vision": true,
+      "tools": true,
+      "note": "ZCode r53 has no qwen4-max, so this is Qwen's guide, not the qwen3.8-max rule. Video input is supported, up to 2 hours or 2 GB. Non-thinking output is 131072 tokens; thinking plus the answer can be 262144. reasoning_effort is low, high, or xhigh; medium is mapped to high and max to xhigh. Live probe pending."
+    },
+    {
+      "match": "^(?:MiniMax-M4)(?:-discount)?$",
+      "zcodeMatch": "MiniMax-M4",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 262144,
+      "vision": true,
+      "tools": true,
+      "note": "ZCode r53 minimax template. Video input is supported there and in MiniMax's guide (up to 30 minutes). Live probe pending."
+    },
+    {
+      "match": "^(?:minimax-m4)(?:-discount)?$",
+      "zcodeMatch": "minimax-m4",
+      "layer": "modelRules",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json"
+      ],
+      "api": "anthropic-messages",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1000000,
+      "maxOutput": 262144,
+      "vision": true,
+      "tools": true,
+      "note": "Same ZCode r53 figures as MiniMax-M4. Video input is supported (MiniMax's guide: up to 30 minutes). Live probe pending."
     },
     {
       "match": "^claude\\-fable\\-5\\-1(?:-discount|-default)?$",
@@ -3182,6 +3211,46 @@
         "responses",
         "chat"
       ]
+    },
+    {
+      "match": "^qwen4\\-max(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "docs:https://docs.qwencloud.com/developer-guides/getting-started/latest-model"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses",
+        "anthropic"
+      ],
+      "note": "Live probe pending. Native API is Chat Completions. Responses and Anthropic Messages are documented fallbacks."
+    },
+    {
+      "match": "^minimax\\-m4(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json",
+        "docs:https://platform.minimax.io/docs/guides/text-generation"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat",
+        "responses"
+      ],
+      "note": "Live probe pending. Native API is Anthropic Messages. Chat Completions and Responses are documented fallbacks. Also matches MiniMax-M4."
+    },
+    {
+      "match": "^step\\-5\\-preview(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "zcode:config/provider/zcode-builtin.json",
+        "docs:https://platform.stepfun.ai/docs/en/guides/models/step-5-preview"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "anthropic"
+      ],
+      "note": "Live probe pending. Native API is Chat Completions. The Messages API is the documented fallback."
     }
   ]
 }
