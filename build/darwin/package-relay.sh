@@ -12,8 +12,8 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
-VER=v0.1.18-relay
-SHORT=0.1.18
+VER=v0.1.23-relay
+SHORT=0.1.23
 ROOT="$(pwd)"
 WORK="$ROOT/dist/relay-macos"
 APP="$WORK/Relay Launcher.app"

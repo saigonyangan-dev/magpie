@@ -52,6 +52,14 @@ func Specs() []Spec {
 			Download: "https://x.ai/cli", Config: "fields"},
 		{ID: "zcode", Name: "ZCode", Icon: "zcode.png", Kind: "app",
 			Download: "https://zcode.z.ai", Config: "fields"},
+		{ID: "cline", Name: "Cline", Icon: "cline", Kind: "cli",
+			Download: "https://cline.bot", Config: "fields"},
+		{ID: "qoder", Name: "Qoder", Icon: "qoder", Kind: "cli",
+			Download: "https://qoder.com/download", Config: "fields"},
+		{ID: "qwen", Name: "Qwen Code", Icon: "qwen-color", Kind: "cli",
+			Download: "https://github.com/QwenLM/qwen-code", Config: "fields"},
+		{ID: "droid", Name: "Droid", Icon: "factory", Kind: "cli",
+			Download: "https://factory.ai/product/cli", Config: "fields"},
 	}
 }
 

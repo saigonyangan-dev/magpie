@@ -11,7 +11,7 @@ func TestSpecsAreTheTeamoList(t *testing.T) {
 	want := []string{
 		"codex-app", "claude-desktop", "claude", "codex", "antigravity",
 		"workbuddy", "dsh", "gemini", "kimi", "opencode", "cherrystudio",
-		"grok", "zcode",
+		"grok", "zcode", "cline", "qoder", "qwen", "droid",
 	}
 	got := Specs()
 	if len(got) != len(want) {
