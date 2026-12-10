@@ -5,16 +5,20 @@ name: Relay Launcher release
 # Release under the tag given. The in-app updater does not read this
 # release directly: the publisher signs relay/update.json (on the
 # relay-release branch) with the release key, naming these files and
-# their SHA-256. Only workflow_dispatch starts it.
+# their SHA-256.
 #
 # This is not .github/workflows/release.yml, which publishes upstream
 # magpie. Do not run that workflow.
 
 on:
+  # a tag relay-v<version> starts it (never v*: that is upstream's
+  # release.yml and docker.yml)
+  push:
+    tags: ['relay-v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v0.1.24d-relay"
+        description: "Release tag, for example relay-v0.1.25"
         required: true
 
 permissions:
@@ -76,7 +80,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
           ls -l out

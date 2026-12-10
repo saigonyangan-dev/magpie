@@ -3,7 +3,7 @@
 // read to update themselves (internal/relayupdate).
 //
 //	go run ./cmd/relay-release -key <private-key-file> -version 0.1.25 \
-//	  -tag v0.1.25-relay -windows dist/RelayLauncher-Setup.exe \
+//	  -tag relay-v0.1.25 -windows dist/RelayLauncher-Setup.exe \
 //	  -darwin dist/RelayLauncher-macos.zip -notes-zh "…" -notes-en "…"
 //
 // The private key is a file the publisher keeps; it is never in the
@@ -31,7 +31,7 @@ const downloads = "https://github.com/saigonyangan-dev/magpie/releases/download/
 func main() {
 	key := flag.String("key", "", "ed25519 private key file (64 raw bytes)")
 	ver := flag.String("version", "", "version, for example 0.1.25")
-	tag := flag.String("tag", "", "release tag, for example v0.1.25-relay")
+	tag := flag.String("tag", "", "release tag, for example relay-v0.1.25")
 	win := flag.String("windows", "", "Windows setup file")
 	mac := flag.String("darwin", "", "macOS zip file")
 	zh := flag.String("notes-zh", "", "release notes, Chinese")
