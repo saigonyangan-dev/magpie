@@ -79,7 +79,7 @@ func Start(version, how string) (string, error) {
 		was.Close()
 	}
 	current.Store(&path)
-	log.Printf("magpie %s started (%s, pid %d, %s/%s); this log: %s", version, how, os.Getpid(), runtime.GOOS, runtime.GOARCH, path)
+	log.Printf("%s %s started (%s, pid %d, %s/%s); this log: %s", startedName(), version, how, os.Getpid(), runtime.GOOS, runtime.GOARCH, path)
 	// a run before that ended without a word is said so (run.go)
 	dir, self := filepath.Dir(path), os.Getpid()
 	mineMu.Lock()

@@ -219,6 +219,9 @@ var (
 
 // presets are ordered as they appear in the picker.
 var presets = []PresetDef{
+	{ID: "x6-relay", Name: "X6 Relay", Icon: "x6", Kind: KindRelay,
+		Chat: "https://api.x6.ai/v1", Responses: "https://api.x6.ai/v1", Anthropic: "https://api.x6.ai",
+		Note: "your relay's fixed endpoint"},
 	{ID: "anthropic", Name: "Anthropic", Icon: "claude-color", Kind: KindVendor, Catalog: "anthropic",
 		Anthropic: "https://api.anthropic.com",
 		Website:   "https://console.anthropic.com", KeysURL: "https://console.anthropic.com/settings/keys",
@@ -949,17 +952,27 @@ func mantleRegions(ids ...string) []Region {
 func Presets() []PresetDef {
 	out := make([]PresetDef, 0, len(presets))
 	for _, p := range presets {
+		if relayPresetOnly() && p.ID != "x6-relay" {
+			continue
+		}
 		if p.Sponsored {
 			out = append(out, p)
 		}
 	}
 	for _, p := range presets {
+		if relayPresetOnly() && p.ID != "x6-relay" {
+			continue
+		}
 		if !p.Sponsored {
 			out = append(out, p)
 		}
 	}
 	return out
 }
+
+// relayPresetOnly is true only in a customer build (-tags relayonly):
+// Presets then lists x6-relay alone. Tests omit the tag and keep the
+// full upstream table. See relay_preset.go.
 
 // presetAliases are ids presets carried before, each the preset since and
 // the region it is (none: the preset's default): qianfan's first day's

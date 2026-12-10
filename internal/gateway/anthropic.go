@@ -26,12 +26,7 @@ type aBlock struct {
 	// text
 	Text string `json:"text,omitempty"`
 	// image
-	Source *struct {
-		Type      string `json:"type"`
-		MediaType string `json:"media_type,omitempty"`
-		Data      string `json:"data,omitempty"`
-		URL       string `json:"url,omitempty"`
-	} `json:"source,omitempty"`
+	Source *blockSource `json:"source,omitempty"`
 	// tool_use
 	ID    string          `json:"id,omitempty"`
 	Name  string          `json:"name,omitempty"`
@@ -212,8 +207,9 @@ func readAdvised(body []byte, clientMarks, facts, advised bool) (*Request, error
 				case "text":
 					msg.Parts = append(msg.Parts, Part{Kind: Text, Text: b.Text, block: true})
 				case "image":
-					if b.Source != nil {
-						msg.Parts = append(msg.Parts, Part{Kind: Image, MediaType: b.Source.MediaType, Data: b.Source.Data, URL: b.Source.URL, block: true})
+					if p, ok := imageFromSource(b.Source, true); ok {
+						p.block = true
+						msg.Parts = append(msg.Parts, p)
 					}
 				case "video":
 					// MiniMax's Anthropic endpoint takes a video in the image
@@ -229,15 +225,26 @@ func readAdvised(body []byte, clientMarks, facts, advised bool) (*Request, error
 					// a PDF, say, as the client sent it: dropped whole
 					// before, it reached the model only when the request
 					// was relayed as sent (#5452). A text source carries
-					// the document's words, not base64: they go as text
+					// the document's words, not base64: they go as text.
+					// Claude Desktop pastes a screenshot as a document
+					// whose media type is image/*, and Chat then told the
+					// model "[attachment image/png]" (or the bytes as
+					// text) instead of a picture.
 					switch {
 					case b.Source == nil:
 					case b.Source.Type == "text":
 						msg.Parts = append(msg.Parts, Part{Kind: Text, Text: b.Source.Data, block: true})
-					case b.Source.Type == "base64" && b.Source.Data != "":
-						msg.Parts = append(msg.Parts, Part{Kind: File, MediaType: b.Source.MediaType, Data: b.Source.Data, block: true})
-					case b.Source.URL != "":
-						msg.Parts = append(msg.Parts, Part{Kind: File, MediaType: b.Source.MediaType, URL: b.Source.URL, block: true})
+					default:
+						if p, ok := imageFromSource(b.Source, false); ok && strings.HasPrefix(p.MediaType, "image/") {
+							p.block = true
+							msg.Parts = append(msg.Parts, p)
+							break
+						}
+						if b.Source.Type == "base64" && b.Source.Data != "" {
+							msg.Parts = append(msg.Parts, Part{Kind: File, MediaType: b.Source.MediaType, Data: b.Source.Data, block: true})
+						} else if b.Source.URL != "" {
+							msg.Parts = append(msg.Parts, Part{Kind: File, MediaType: b.Source.MediaType, URL: b.Source.URL, block: true})
+						}
 					}
 				case "tool_use":
 					msg.Parts = append(msg.Parts, Part{Kind: ToolCall, ID: anthropicInID(b.ID), Name: b.Name, Args: b.Input, block: true})
@@ -963,7 +970,7 @@ func AdaptiveWithEffort(model string) bool { return glmOutputEffort.MatchString(
 // pi-ai still sends thinking disabled for reasoning off with the switch on,
 // so a model that can stop thinking still does.
 func AsksAdaptively(model string) bool {
-	return adaptiveOnly(model) || AdaptiveWithEffort(model) || geminiGeneration(strings.ToLower(model)) >= 3
+	return adaptiveOnly(model) || AdaptiveWithEffort(model) || geminiGeneration(strings.ToLower(model)) >= 3 || provider.ForcesAdaptive(model)
 }
 
 // glmOutputEffort is effortInOutputConfig's Z.ai half.
@@ -989,15 +996,120 @@ func withOutputEffort(body []byte, levels []string) []byte {
 	return withFields(body, map[string]any{"output_config": oc})
 }
 
+// promoteDesktopImages turns a document whose media type is an image
+// into an image block, including inside a tool_result. The Messages body
+// is otherwise forwarded as the client wrote it when the upstream speaks
+// Messages, so a screenshot left as a document is stored as a file.
+func promoteDesktopImages(body []byte) []byte {
+	var root map[string]any
+	if json.Unmarshal(body, &root) != nil {
+		return body
+	}
+	changed := false
+	if msgs, ok := root["messages"].([]any); ok {
+		for _, m := range msgs {
+			msg, _ := m.(map[string]any)
+			if walkDesktopImages(msg["content"]) {
+				changed = true
+			}
+		}
+	}
+	if !changed {
+		return body
+	}
+	out, err := json.Marshal(root)
+	if err != nil {
+		return body
+	}
+	return out
+}
+
+func walkDesktopImages(raw any) bool {
+	blocks, ok := raw.([]any)
+	if !ok {
+		return false
+	}
+	changed := false
+	for _, b := range blocks {
+		block, _ := b.(map[string]any)
+		if block == nil {
+			continue
+		}
+		switch block["type"] {
+		case "document":
+			src, _ := block["source"].(map[string]any)
+			mt, _ := src["media_type"].(string)
+			if strings.HasPrefix(mt, "image/") {
+				block["type"] = "image"
+				delete(block, "title")
+				changed = true
+			}
+		case "tool_result":
+			if walkDesktopImages(block["content"]) {
+				changed = true
+			}
+		}
+	}
+	return changed
+}
+
+// blockSource is an Anthropic image or document source. FileID is the
+// Files API id (source.type "file"). The gateway keeps those uploads
+// and fills the bytes in before a model is asked.
+type blockSource struct {
+	Type      string `json:"type"`
+	MediaType string `json:"media_type,omitempty"`
+	Data      string `json:"data,omitempty"`
+	URL       string `json:"url,omitempty"`
+	FileID    string `json:"file_id,omitempty"`
+}
+
+// imageFromSource is an image a client named in an image or document
+// source. A file id this process uploaded is the picture. A file id it
+// does not have is not one: an empty data URL is what a model reads back
+// as garbled text. A data URL stuffed into the base64 field is split so
+// the upstream is given the bytes, not the URL as words.
+func imageFromSource(s *blockSource, imageBlock bool) (Part, bool) {
+	if s == nil {
+		return Part{}, false
+	}
+	mt, data, url := s.MediaType, s.Data, s.URL
+	if rest, ok := strings.CutPrefix(data, "data:"); ok {
+		if head, raw, ok := strings.Cut(rest, ","); ok && raw != "" {
+			mt = strings.TrimSuffix(head, ";base64")
+			data = raw
+		}
+	}
+	if url == "" && data == "" && s.FileID != "" {
+		if mime, raw, ok := uploadedImage(s.FileID); ok {
+			if mt == "" {
+				mt = mime
+			}
+			data = raw
+		}
+	}
+	if url == "" && data == "" {
+		return Part{}, false
+	}
+	if mt == "" && imageBlock {
+		mt = "image/png"
+	}
+	if !strings.HasPrefix(mt, "image/") {
+		return Part{}, false
+	}
+	if url != "" && data == "" {
+		return Part{Kind: Image, MediaType: mt, URL: url}, true
+	}
+	if data == "" {
+		return Part{}, false
+	}
+	return Part{Kind: Image, MediaType: mt, Data: data}, true
+}
+
 // imageBlock is an image as an Anthropic block: inline, or by its URL.
 func imageBlock(p Part) aBlock {
 	b := aBlock{Type: "image"}
-	b.Source = &struct {
-		Type      string `json:"type"`
-		MediaType string `json:"media_type,omitempty"`
-		Data      string `json:"data,omitempty"`
-		URL       string `json:"url,omitempty"`
-	}{}
+	b.Source = &blockSource{}
 	if p.URL != "" && p.Data == "" {
 		b.Source.Type, b.Source.URL = "url", p.URL
 	} else {
@@ -1071,12 +1183,7 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 					// the file itself, in Messages' own tongue (#5452): a
 					// base64 document takes a PDF only, so any other file
 					// is still told of rather than turned away with a 400
-					rest = append(rest, aBlock{Type: "document", Source: &struct {
-						Type      string `json:"type"`
-						MediaType string `json:"media_type,omitempty"`
-						Data      string `json:"data,omitempty"`
-						URL       string `json:"url,omitempty"`
-					}{Type: "base64", MediaType: p.MediaType, Data: p.Data}})
+					rest = append(rest, aBlock{Type: "document", Source: &blockSource{Type: "base64", MediaType: p.MediaType, Data: p.Data}})
 				} else {
 					rest = append(rest, aBlock{Type: "text", Text: attachmentText(p)})
 				}
@@ -1116,6 +1223,18 @@ func anthropicBody(r *Request, model, host string, replay bool) []byte {
 		role := m.Role
 		if role != "assistant" {
 			role = "user"
+		}
+		// A user turn whose only text is whitespace was dropped. X6 then
+		// drops a whitespace-only text block and rejects the empty
+		// content array (400, "expected array to have >=1 items"). A
+		// single "." keeps the turn.
+		if len(results) == 0 && len(rest) == 0 && role == "user" {
+			for _, p := range m.Parts {
+				if p.Kind == Text && strings.TrimSpace(p.Text) == "" && p.Text != "" {
+					rest = append(rest, aBlock{Type: "text", Text: "."})
+					break
+				}
+			}
 		}
 		push(role, append(results, rest...))
 	}

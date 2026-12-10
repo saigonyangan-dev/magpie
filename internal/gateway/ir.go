@@ -1139,12 +1139,8 @@ func stringOrText(raw json.RawMessage) string {
 func toolOutput(raw json.RawMessage) (string, []Part, []Part) {
 	text := stringOrText(raw)
 	var blocks []struct {
-		Type   string `json:"type"`
-		Source *struct {
-			MediaType string `json:"media_type"`
-			Data      string `json:"data"`
-			URL       string `json:"url"`
-		} `json:"source"`
+		Type       string          `json:"type"`
+		Source     *blockSource    `json:"source"`
 		ImageURL   json.RawMessage `json:"image_url"`
 		Detail     string          `json:"detail"` // a Responses input_image's
 		InputAudio struct {
@@ -1158,11 +1154,9 @@ func toolOutput(raw json.RawMessage) (string, []Part, []Part) {
 	var images, audio []Part
 	for _, b := range blocks {
 		switch b.Type {
-		case "image":
-			if s := b.Source; s != nil && s.Data != "" {
-				images = append(images, Part{Kind: Image, MediaType: s.MediaType, Data: s.Data})
-			} else if s != nil && s.URL != "" {
-				images = append(images, Part{Kind: Image, URL: s.URL})
+		case "image", "document":
+			if p, ok := imageFromSource(b.Source, b.Type == "image"); ok {
+				images = append(images, p)
 			}
 		case "input_image", "image_url":
 			var u string

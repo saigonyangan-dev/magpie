@@ -133,7 +133,7 @@ func geminiIn(at place) *Agent {
 			if routed() {
 				return nil
 			}
-			return fmt.Errorf("pick a model via magpie instead; that routes Gemini CLI through the gateway")
+			return fmt.Errorf("pick a model via %s instead; that routes Gemini CLI through the gateway", productWord())
 		}
 		// an auth it doesn't know is refused before magpie is taken out:
 		// `magpie gemini <a model it has no option for>` comes here, and
@@ -245,7 +245,7 @@ func geminiIn(at place) *Agent {
 					case "custom":
 						out = append(out, Option{Value: "custom", Note: hostOf(base()) + " (from .env)"})
 					case magpieID:
-						out = append(out, Option{Value: magpieID, Label: "magpie", Note: "the local gateway · every provider's models"})
+						out = append(out, Option{Value: magpieID, Label: productWord(), Note: "the local gateway · every provider's models"})
 					}
 					return out
 				},

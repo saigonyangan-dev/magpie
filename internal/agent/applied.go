@@ -444,7 +444,7 @@ func magpieValueIn(a *Agent, f Field, v string, vals map[string]string, opts fie
 	if !one || a.Spelled != nil && !a.Spelled(v) {
 		return false
 	}
-	if isMagpie(v) {
+	if isMagpie(v) || gateway.RelayAsked(v) {
 		return true
 	}
 	// spelled as magpie's provider in the agent's own config (OpenCode's
@@ -922,6 +922,15 @@ func (a *Agent) connect() (Connection, error) {
 		// only routing groups are shown it (its models hidden, or its own
 		// account's alone beside them): the first group (#939)
 		pick = group
+	}
+	if a.ID == "claude" && how == "first" {
+		// Claude Code 2.1.335 refuses a custom id that is not a Claude
+		// model (unrecognized_model) and never calls the gateway. The X6
+		// relay lists another vendor's model first, so that is what
+		// "first" would write.
+		if better := claudeFirstCall(pick, opts); better != "" {
+			pick = better
+		}
 	}
 	if pick == "" {
 		return Connection{}, fmt.Errorf("magpie has no models %s can use: add a subscription or a provider first", a.Name)

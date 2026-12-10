@@ -181,7 +181,7 @@ func oiProviderJSON(v1 string) any {
 		ms[m.ID] = e
 	}
 	// an api the user set in place of openai-completions stays (protocolKept)
-	return map[string]any{"name": "magpie", "api": "openai-completions", "base_url": v1, "models": ms}
+	return map[string]any{"name": productWord(), "api": "openai-completions", "base_url": v1, "models": ms}
 }
 
 // what oi says after a change (notice.go)

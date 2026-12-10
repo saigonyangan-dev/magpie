@@ -173,7 +173,7 @@ func copilotJetBrainsAt(path string, installed func() bool) *Agent {
 				return copilotJBWrite(path)
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in Copilot Chat's model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in Copilot Chat's model picker"}}
 			},
 		}},
 	}, path)

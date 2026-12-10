@@ -7,7 +7,7 @@
      repaints light pages dark (Chrome's Auto Dark Theme, Safari's Adaptive
      Dark Mode) leaves it alone (xjp on X); app.css says the same -->
 <meta name="color-scheme" content="light dark">
-<title>magpie</title>
+<title>Relay Launcher</title>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <!-- added to a phone's home screen, magpie web opens as an app of its own,
      with no browser bars (ninja_s6114 on Discord); webGuard serves these
@@ -36,6 +36,29 @@
 <link rel="stylesheet" href="omarchy.css">
 </head>
 <body>
+<div id="relayFail" hidden style="position:fixed;inset:0;z-index:200;box-sizing:border-box;margin:0;padding:32px 28px;background:#f6f5f3;color:#1c1917;font:16px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif">
+  <h1 style="font-size:22px;margin:0 0 12px">Relay Launcher</h1>
+  <p id="relayFailText" style="margin:0 0 12px">This window did not finish loading.</p>
+  <p style="margin:0 0 12px">Close Relay Launcher and open it again. If Windows asked for permission, approve it. This PC has to be Windows 10 or later.</p>
+  <p style="margin:0">请关闭 Relay Launcher 后重新打开。如果 Windows 请求了权限，请允许。系统需要是 Windows 10 或更高版本。</p>
+</div>
+<script>
+setTimeout(function () {
+  if (!window.bootPrefs || bootPrefs.product !== "Relay Launcher") return;
+  var shell = document.getElementById("relayShell");
+  if (shell && (shell.textContent || "").replace(/\s/g, "")) return;
+  var box = document.getElementById("relayFail");
+  if (box) box.hidden = false;
+}, 8000);
+window.addEventListener("error", function (e) {
+  if (!window.bootPrefs || bootPrefs.product !== "Relay Launcher") return;
+  var box = document.getElementById("relayFail");
+  if (!box) return;
+  box.hidden = false;
+  var t = document.getElementById("relayFailText");
+  if (t && e && e.message) t.textContent = "This window did not finish loading. " + e.message;
+});
+</script>
 <script src="compat.js"></script>
 <script src="webzoom.js"></script>
 <script src="layout.js"></script>
@@ -755,7 +778,9 @@
 <script src="plugins/redact/client.js"></script>
 <script src="plugins/otel/i18n.js"></script>
 <script src="purposes.js"></script>
+<script src="plugins/relay/relay.js"></script>
 <script src="app.js"></script>
+<script src="relayhome.js"></script>
 <script src="plugins.js"></script>
 <script src="pluginpages.js"></script>
 <script src="context.js"></script>

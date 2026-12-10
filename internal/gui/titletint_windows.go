@@ -39,7 +39,11 @@ func windowChrome(theme string) (application.WindowsWindow, application.RGBA) {
 	dark := theme == "dark" || theme != "light" && w32.IsCurrentlyDarkMode()
 	light, night := application.NewRGBPtr(0xf4, 0xf4, 0xf6), application.NewRGBPtr(0x1a, 0x1a, 0x1e)
 	opts := application.WindowsWindow{
-		Theme: application.Light,
+		// Non-client regions are off. WebView2 then treats app-region: drag
+		// as the caption and, on older runtimes, as the whole page, so
+		// clicks never arrive. The header drags from the page instead.
+		NonClientRegionSupport: false,
+		Theme:                  application.Light,
 		CustomTheme: application.ThemeSettings{
 			LightModeActive:   &application.WindowTheme{TitleBarColour: light},
 			LightModeInactive: &application.WindowTheme{TitleBarColour: light},

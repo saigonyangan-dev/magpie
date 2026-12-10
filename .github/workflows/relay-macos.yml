@@ -1,0 +1,42 @@
+name: Relay Launcher macOS
+
+# Builds Relay Launcher as a real Mac app on a GitHub-hosted Mac.
+# The package version is v0.1.23-relay. This workflow does not upload:
+# v0.1.23-relay is not published yet, and these files must not be
+# attached to v0.1.17-relay.
+#
+# This is not .github/workflows/release.yml. Do not run that workflow.
+# It dispatches to yetone/magpie-releases and publishes upstream magpie.
+# There is no push trigger, so editing this file does not start a build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: package (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build the app, the disk image and the zip
+        run: sh build/darwin/package-relay.sh
+
+      - name: Leave the package unpublished
+        run: |
+          set -eu
+          echo "Built v0.1.23-relay. Not uploaded. v0.1.17-relay is left as it is."
+          ls -l dist/RelayLauncher-macos.dmg dist/RelayLauncher-macos.zip dist/RelayLauncher-macos-SHA256SUMS.txt

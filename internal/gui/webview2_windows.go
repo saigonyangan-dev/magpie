@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 // webView2Check says whether app's windows can be made. Without the
@@ -25,8 +27,30 @@ import (
 // makes no window. The box can't come from ErrorHandler, which runs on the
 // thread Wails makes its windows on (ufec tried it in #1806).
 func webView2Check(app *application.App) bool {
-	if !webView2Missing(app.Env.Info().PlatformInfo) {
+	if !webView2NeedsInstall(app.Env.Info().PlatformInfo, webView2FromRegistry()) {
+		// An old runtime still answers the registry, so the window opens.
+		// Upgrade it behind that window. A prompt or a progress window
+		// would block the clicks this is here to restore.
+		if productName() != "magpie" {
+			if pv := webView2RegisteredPV(); webView2TooOld(pv) {
+				go webView2UpgradeOld(pv)
+			}
+		}
 		return true
+	}
+	// Relay Launcher carries the bootstrapper and installs it. Stock magpie
+	// keeps the download box: it does not embed the bootstrapper.
+	if productName() != "magpie" {
+		log.Printf("webview: Microsoft Edge WebView2 is missing or broken; installing it")
+		if err := webView2AutoInstall(); err != nil {
+			log.Printf("webview: %v", err)
+		}
+		if webView2FromRegistry() {
+			return true
+		}
+		title, body := webView2InstallFailedNotice(trayLang(settings.Shared().Lang, systemLang))
+		webView2BoxOK(title, body)
+		return false
 	}
 	log.Printf("magpie: no Microsoft Edge WebView2 Runtime, which magpie's windows need; install it from %s, or use magpie web / magpie tui", webView2Page)
 	title, body := webView2Notice(trayLang(settings.Shared().Lang, systemLang))
@@ -37,6 +61,10 @@ func webView2Check(app *application.App) bool {
 	}
 	return false
 }
+
+// webView2RepairEnv is set on the relaunch after an automatic repair, so a
+// runtime that still will not start is not installed again in a loop.
+const webView2RepairEnv = "MAGPIE_WV2_REPAIR"
 
 const (
 	mbYesNo          = 0x00000004
@@ -49,6 +77,14 @@ const (
 
 var procMessageBoxW = windows.NewLazySystemDLL("user32.dll").NewProc("MessageBoxW")
 
+// webView2BoxOK is a native error box with only OK. It does not offer a download.
+func webView2BoxOK(title, body string) {
+	procMessageBoxW.Call(0,
+		uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(body))),
+		uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(title))),
+		uintptr(mbIconError|mbSetForeground|mbTopmost))
+}
+
 // webView2Box is Windows' own message box, answering the button pressed.
 func webView2Box(title, body string) int {
 	r, _, _ := procMessageBoxW.Call(0,
@@ -56,6 +92,43 @@ func webView2Box(title, body string) int {
 		uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(title))),
 		webView2BoxStyle)
 	return int(r)
+}
+
+// webView2Client is the Evergreen runtime's EdgeUpdate client id.
+const webView2Client = `{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`
+
+// webView2FromRegistry reports whether an Evergreen runtime is installed,
+// the same pv rule as the installer.
+func webView2FromRegistry() bool {
+	return webView2PVInstalled(webView2RegisteredPV())
+}
+
+// webView2RegisteredPV is the newest installed Evergreen pv, or "".
+func webView2RegisteredPV() string {
+	best := ""
+	for _, root := range []registry.Key{registry.LOCAL_MACHINE, registry.CURRENT_USER} {
+		for _, path := range []string{
+			`SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\` + webView2Client,
+			`Software\Microsoft\EdgeUpdate\Clients\` + webView2Client,
+		} {
+			k, err := registry.OpenKey(root, path, registry.QUERY_VALUE|registry.WOW64_64KEY)
+			if err != nil {
+				k, err = registry.OpenKey(root, path, registry.QUERY_VALUE)
+			}
+			if err != nil {
+				continue
+			}
+			pv, _, err := k.GetStringValue("pv")
+			k.Close()
+			if err != nil || !webView2PVInstalled(pv) {
+				continue
+			}
+			if best == "" || webView2Major(pv) > webView2Major(best) {
+				best = strings.TrimSpace(pv)
+			}
+		}
+	}
+	return best
 }
 
 // webView2Dir is the profile folder WebView2 will use.
@@ -138,6 +211,17 @@ func webView2Failed(app *application.App, err error) {
 	log.Printf("magpie: %v (WebView2 runtime %q, profile folder %s, held by another process: %t)", err, ver, dir, !webView2Free(dir))
 	if !webView2Failure(err) {
 		return
+	}
+	if productName() != "magpie" && os.Getenv(webView2RepairEnv) == "" {
+		log.Printf("webview: repairing Microsoft Edge WebView2 after %v", err)
+		if ierr := webView2AutoInstall(); ierr != nil {
+			log.Printf("webview: repair: %v", ierr)
+		}
+		if rerr := update.Respawn(webView2RepairEnv + "=1"); rerr != nil {
+			log.Println("webview: starting again after repair:", rerr)
+		} else {
+			return
+		}
 	}
 	try := webView2Try(os.Getenv(webView2TryEnv)) + 1
 	if try < webView2Tries {

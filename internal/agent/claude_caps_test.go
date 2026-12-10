@@ -10,6 +10,49 @@ import (
 	"github.com/yetone/magpie/internal/provider"
 )
 
+// A relay model whose id contains a Claude name Claude Code shortens
+// (claude-sonnet-4-5) is told that short name's effort from the vendor's
+// list, not from Claude Code's table for the name, which says Sonnet 4.5
+// takes none. A level the list doesn't have is not invented.
+func TestClaudeCapabilitiesFollowTheVendorList(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	if err := provider.Save(provider.Provider{ID: "relay", Name: "Relay", Chat: "http://127.0.0.1:1/v1", Key: "k",
+		Models: []string{"anthropic/claude-sonnet-4-5-discount", "openai/gpt-6.2-sol-discount", "plain"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := provider.SetModelEfforts("relay/anthropic/claude-sonnet-4-5-discount", []string{"low", "high", "max"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := provider.SetModelEfforts("relay/openai/gpt-6.2-sol-discount", []string{"low", "medium", "high", "xhigh", "max"}); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(home, ".claude", "settings.json")
+	writeFile(t, path, `{}`)
+	if err := claude(home).Field("model").Set("relay/openai/gpt-6.2-sol-discount"); err != nil {
+		t.Fatal(err)
+	}
+	caps, _ := edit.GetJSON(path, "env."+claudeCapsEnv)
+	segs := map[string]string{}
+	for _, s := range strings.Split(caps, ";") {
+		if k, v, ok := strings.Cut(s, "="); ok {
+			segs[k] = v
+		}
+	}
+	if segs["relay/anthropic/claude-sonnet-4-5-discount"] != "effort,max_effort" || segs["claude-sonnet-4-5"] != "effort,max_effort" {
+		t.Fatalf("sonnet: %s", caps)
+	}
+	if segs["relay/openai/gpt-6.2-sol-discount"] != "effort,xhigh_effort,max_effort" {
+		t.Fatalf("gpt: %s", caps)
+	}
+	if _, ok := segs["relay/plain"]; ok || segs["plain"] != "" {
+		t.Fatalf("a model with no levels was given effort: %s", caps)
+	}
+}
+
 // TestClaudeModelCapabilities: Claude Code on a gateway (Claude Desktop's
 // Code tab) takes no model it doesn't know for one with xhigh, so
 // "ultracode": true did nothing on magpie's models (#430). magpie tells it
@@ -73,9 +116,10 @@ func TestClaudeModelCapabilities(t *testing.T) {
 		"v/deep":            "effort,xhigh_effort,max_effort",
 		"v/mid":             "effort",
 		"group/both":        "effort",
-		"v/claude-opus-4-6": "effort,max_effort",
-		"v/glm":             "effort,xhigh_effort,max_effort",
-		"v/top":             "effort,xhigh_effort,max_effort",
+		"v/claude-opus-4-6": "effort,xhigh_effort,max_effort",
+		"claude-opus-4-6":   "effort,xhigh_effort,max_effort",
+		"v/glm":             "effort,max_effort",
+		"v/top":             "effort,max_effort",
 	} {
 		if got[id] != want {
 			t.Errorf("%s: %q, want %q (%s)", id, got[id], want, caps())
@@ -182,7 +226,7 @@ func TestClaudeCapabilitiesSync(t *testing.T) {
 	if err := a.Sync(); err != nil {
 		t.Fatal(err)
 	}
-	if caps() != "v/a=effort,xhigh_effort;w/b=effort,xhigh_effort,max_effort" {
+	if caps() != "v/a=effort,xhigh_effort;w/b=effort,max_effort" {
 		t.Fatalf("after w/b was added: %q", caps())
 	}
 }

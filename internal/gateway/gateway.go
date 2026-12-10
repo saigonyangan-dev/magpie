@@ -45,13 +45,10 @@ import (
 	"github.com/yetone/magpie/internal/usage"
 )
 
-// DefaultAddr is where the gateway listens unless Settings' port or
-// MAGPIE_ADDR says otherwise.
-const DefaultAddr = "127.0.0.1:3425"
-
-// Token is the bearer token agents are told to use. The gateway only
-// listens on loopback and accepts anything, but agents insist on one.
-const Token = "magpie"
+// DefaultAddr is where the gateway listens unless Settings' port or the
+// address variable says otherwise (addr.go). Token is the bearer token
+// agents are told to use. The gateway only listens on loopback and
+// accepts anything, but agents insist on one.
 
 // TokenFor is the token an agent that says nothing of itself in its
 // User-Agent is told to use, so the gateway still knows it: Alma's requests
@@ -1058,6 +1055,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	// and an edit of providers.json made by hand reaches the agents' own
 	// model lists, as a save in the window does (sarosaka1023 on X)
 	bg.Go("provider.FollowEdits", provider.FollowEdits(freshCtx, filememo.OthersEvery))
+	bg.Go("keepRules", func() { keepRules(freshCtx) })
 	// and the MCP hub's servers that the Library no longer gives are ended
 	// It reads MCPHub, which a test swaps, so the gateway's end waits for
 	// it: once ListenAndServe has returned, nothing it started still looks.
@@ -1363,6 +1361,10 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("GET /v1/responses", s.responsesOverHTTP)
 	mux.HandleFunc("GET /responses", s.responsesOverHTTP)
 	mux.HandleFunc("POST /v1/messages", keepsSignIn(s.handle(provider.Anthropic)))
+	// Claude Desktop uploads a pasted screenshot here, then names the id
+	// in the message. The chat page has its own copy of these routes.
+	mux.HandleFunc("POST /v1/files", keepsSignIn(s.chatFileUpload))
+	mux.HandleFunc("DELETE /v1/files/{id}", keepsSignIn(s.chatFileDelete))
 	mux.HandleFunc("POST /messages", keepsSignIn(s.handle(provider.Anthropic)))
 	mux.HandleFunc("POST /v1/systemone", s.serveSystemOne)
 	// Codex's web.run tool (anton on Discord)
@@ -1440,7 +1442,7 @@ func (s *Server) routes() *routeMux {
 	mux.HandleFunc("GET /v1beta/models", s.geminiModels)
 	mux.HandleFunc("POST /v1beta/models/{call...}", s.gemini)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		writeError(w, provider.Chat, http.StatusNotFound, "magpie serves /v1/chat/completions, /v1/responses, /v1/messages, /v1/systemone, /v1/images/generations, /v1/images/edits, /v1/videos, /v1/embeddings, /v1/rerank, /v1/decisions, /v1/audio/transcriptions, /v1/audio/translations, /v1/audio/speech, /v1/realtime (WebSocket) and /v1beta/models/*")
+		writeError(w, provider.Chat, http.StatusNotFound, who()+" serves /v1/chat/completions, /v1/responses, /v1/messages, /v1/systemone, /v1/images/generations, /v1/images/edits, /v1/videos, /v1/embeddings, /v1/rerank, /v1/decisions, /v1/audio/transcriptions, /v1/audio/translations, /v1/audio/speech, /v1/realtime (WebSocket) and /v1beta/models/*")
 	})
 	return mux
 }
@@ -2491,6 +2493,21 @@ func unprefixed(id string) string {
 	return rest
 }
 
+// pinOutputEffort sets output_config.effort to level, keeping any other
+// output_config fields. A Desktop effort row is "<alias>:<level>" and the
+// request itself names no effort.
+func pinOutputEffort(body []byte, level string) []byte {
+	if level == "" || !json.Valid(body) {
+		return body
+	}
+	oc := map[string]any{}
+	if raw := gjson.GetBytes(body, "output_config"); raw.Exists() && raw.IsObject() {
+		_ = json.Unmarshal([]byte(raw.Raw), &oc)
+	}
+	oc["effort"] = level
+	return withFields(body, map[string]any{"output_config": oc})
+}
+
 // askedAt splits a model asked for at an effort of its own,
 // "<model>:<level>" (before a [1m] mark) — a Claude Code tier magpie set one
 // on (#536) — into the model and the level, "" for none. As a routing
@@ -2799,6 +2816,13 @@ func (s *Server) handle(from provider.Protocol) http.HandlerFunc {
 			writeError(w, from, 400, err.Error())
 			return
 		}
+		if from == provider.Anthropic {
+			// Claude Desktop pastes a screenshot as a document. An
+			// Anthropic-speaking upstream is given that body with the
+			// model renamed, so the document has to already be an image
+			// or the relay stores it as a file and refuses image/png.
+			body = promoteDesktopImages(body)
+		}
 		noteAsked(r.Context(), model)
 		// service_tier "fast", Codex's older word for its Fast, in the
 		// word Codex sends it in (fastTier, Archivemylife on X)
@@ -3074,6 +3098,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	if askedEffort != "" {
 		body = rewriteModel(body, asked)
 		plain = rewriteModel(plain, asked)
+		// "<alias>:<level>" is a Desktop row the customer picked. The body
+		// often names no effort (the Gateway menu has no control), so the
+		// level in the id is written onto the request before it is fitted
+		// to the model's own list.
+		if from == provider.Anthropic {
+			body = pinOutputEffort(body, askedEffort)
+			plain = pinOutputEffort(plain, askedEffort)
+		}
 	}
 	// the body as the agent wrote it is rarely the one read (requestModel,
 	// spawnAgentModels and the Lite lift each write a new one), and its
@@ -3091,6 +3123,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	// on from for a remote magpie's request; agent the one that sent it,
 	// which what is done with it goes by
 	who, agent := callerOf(r), agentOf(r)
+	r = r.WithContext(withPairAgent(r.Context(), agent))
 	metadata := requestSessionMetadata(r.Header, body)
 	r = r.WithContext(withCodexPluginSubagent(r.Context(), codexPluginSubagent(cmp.Or(who.agent, agent), r.Header, body)))
 	var clientResponseID string // only a reply released to the client owns this ID
@@ -3649,19 +3682,25 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 	}
 	if imageInput != nil && !*imageInput {
 		var currentImage bool
-		if see, ok := seeing(); ok && hasImage(from, body) {
-			seen, err := s.seenBody(withDescribeFor(r.Context(), call.Agent, call.Model, sessionOf(r.Header), unknownSight), from, body, see)
-			if err != nil {
-				call.Status, call.Error = 502, "image not described"
-				if r.Context().Err() != nil {
-					call.Status, call.Error = canceled(r.Context())
+		// A relay model whose list said text-only stays text-only. Describing
+		// the picture with another model would hide that.
+		if describeTextOnly() {
+			if see, ok := seeing(); ok && hasImage(from, body) {
+				seen, err := s.seenBody(withDescribeFor(r.Context(), call.Agent, call.Model, sessionOf(r.Header), unknownSight), from, body, see)
+				if err != nil {
+					call.Status, call.Error = 502, "image not described"
+					if r.Context().Err() != nil {
+						call.Status, call.Error = canceled(r.Context())
+					}
+					s.notDescribed(r, &call, start)
+					writeError(w, from, 502, fmt.Sprintf("model %q can't see images, and %s couldn't describe the image for it: %v%s%s", call.Model, see, err, missingSeerNote(), autoSeerNote(see)))
+					turnedAway()
+					return
 				}
-				s.notDescribed(r, &call, start)
-				writeError(w, from, 502, fmt.Sprintf("model %q can't see images, and %s couldn't describe the image for it: %v%s%s", call.Model, see, err, missingSeerNote(), autoSeerNote(see)))
-				turnedAway()
-				return
+				body = seen
+			} else {
+				body, currentImage = textOnlyBody(from, body)
 			}
-			body = seen
 		} else {
 			body, currentImage = textOnlyBody(from, body)
 		}
@@ -3671,6 +3710,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 					currentImage = true
 					break
 				}
+			}
+		}
+		if currentImage && noteTextOnlyImages() {
+			if noted, ok := noteEveryImage(from, body); ok {
+				body, currentImage = noted, false
 			}
 		}
 		if currentImage {
@@ -7028,6 +7072,12 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 	if relay && from != provider.Anthropic && p.OnMessages(model) && slices.Contains(s.usable(p, model), provider.Anthropic) {
 		relay = false
 	}
+	// the model's own upstream, when the agent spoke a different one:
+	// a chat client is translated onto Responses for a model the relay
+	// only answers there
+	if relay && preferredElsewhere(model, from) {
+		relay = false
+	}
 	// a web search offered is done by the provider, or by magpie for it,
 	// which a relayed request can't. The request is translated on the
 	// client's own API all the same, not on Chat: Codex offers web_search
@@ -7212,7 +7262,17 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 // from at p, which usable puts first: Responses for an OpenAI model on
 // OpenAI's API, Messages for a Claude model where it is served.
 func firstElsewhere(p provider.Provider, model string, from provider.Protocol) bool {
+	if pref := upstreamOrder(model); len(pref) > 0 && pref[0] != from {
+		return true
+	}
 	return p.ResponsesFirst(model) && from != provider.Responses || p.MessagesFirst(model) && from != provider.Anthropic
+}
+
+// preferredElsewhere is whether the signed rules ask model on an API
+// other than the one the agent spoke.
+func preferredElsewhere(model string, from provider.Protocol) bool {
+	pref := upstreamOrder(model)
+	return len(pref) > 0 && pref[0] != from
 }
 
 // autoPicks is whether c is Copilot's Auto, which picks the model itself.
@@ -7301,6 +7361,19 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 	}
 	// the reply limit a vendor turned a larger one away over (maxoutput.go)
 	body = s.withinOutputCap(p, to, model, path, body)
+	params := listedParams(p, model)
+	body = fitListedParams(model, body, params)
+	levels, known := listedEfforts(p, model)
+	body = applyListedEffort(to, body, params, levels, known)
+	if why := skipPair(pairAgent(ctx), model); why != "" {
+		return skippedPair(why), nil
+	}
+	body = adaptPair(pairAgent(ctx), model, string(to), body)
+	body = prepareRelay(p, to, body)
+	body = clampRelayOutput(p, to, model, body)
+	if eff := gjson.GetBytes(body, "reasoning_effort").String(); eff != "" || gjson.GetBytes(body, "output_config.effort").Exists() || gjson.GetBytes(body, "thinking.type").Exists() {
+		log.Printf("gateway: %s thinking=%s output_config.effort=%s reasoning_effort=%s", model, gjson.GetBytes(body, "thinking.type").String(), gjson.GetBytes(body, "output_config.effort").String(), eff)
+	}
 	res, err = s.forwardOnce(ctx, p, to, path, body, in)
 	if err != nil {
 		// a Remote magpie whose computer came back at another address
@@ -9017,6 +9090,12 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 	if !wholeHold {
 		w.WriteHeader(res.StatusCode)
 	}
+	var usageOut *usageFill
+	if relayFillsUsage(p) {
+		usageOut = &usageFill{w: w, proto: proto, sse: sse, inTok: estimateTokens(body)}
+		w = usageOut
+		defer usageOut.finish()
+	}
 	f, _ := w.(http.Flusher)
 	sniff := newSniffer(proto, res.Header.Get("Content-Type"))
 	if sse && gather == nil && endsAtProbeCap(proto, capped, true) {
@@ -9798,6 +9877,22 @@ func (s *Server) usable(p provider.Provider, model string) []provider.Protocol {
 		// client's request as it was sent, and are no default
 		own := apis[0]
 		sort.SliceStable(out, func(i, j int) bool { return out[i] == own && out[j] != own })
+	}
+	if pref := upstreamOrder(model); len(pref) > 0 {
+		speaks := p.Speaks()
+		var next []provider.Protocol
+		for _, proto := range pref {
+			if !s.fits(p.ID, model, proto) || !s.fits(p.ID, apiRefused, proto) {
+				continue
+			}
+			if !slices.Contains(speaks, proto) {
+				continue
+			}
+			next = append(next, proto)
+		}
+		if len(next) > 0 {
+			return next
+		}
 	}
 	return out
 }
@@ -13127,7 +13222,16 @@ func saysBusy(status int, msg string) string {
 
 // writeError answers in the client's own error shape.
 func writeError(w http.ResponseWriter, proto provider.Protocol, status int, msg string) int {
-	return writeErrorSaid(w, proto, status, msg, nil, nil)
+	return writeErrorSaid(w, proto, status, speak(msg), nil, nil)
+}
+
+// speak is the error text a client reads. A relay build names itself,
+// and leaves the About credit's "magpie" as it is.
+func speak(msg string) string {
+	if who() == "magpie" || strings.Contains(msg, "Built on magpie (MIT)") {
+		return msg
+	}
+	return strings.ReplaceAll(msg, "magpie", who())
 }
 
 // writeVendorError answers a vendor's error status in the client's own

@@ -1,11 +1,13 @@
 package shortcut
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"unicode/utf16"
 
 	ole "github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
@@ -17,7 +19,7 @@ import (
 
 // appPath is where Win+R and `start magpie` look magpie.exe up: the user's
 // own, no administrator needed. A var so the test writes a key of its own.
-var appPath = `Software\Microsoft\Windows\CurrentVersion\App Paths\magpie.exe`
+var appPath = defaultAppPath
 
 func registerAppPath(exe string) {
 	if k, _, err := registry.CreateKey(registry.CURRENT_USER, appPath, registry.SET_VALUE); err == nil {
@@ -26,6 +28,7 @@ func registerAppPath(exe string) {
 		k.Close()
 	}
 	registerUninstall(exe)
+	dropLegacy(exe)
 }
 
 // uninstallKey is magpie's entry in Settings › Apps › Installed apps (and
@@ -35,7 +38,7 @@ func registerAppPath(exe string) {
 // gateway that was gone (Jevik_AI on X). Its Uninstall runs magpie's own
 // (UninstallCommand), which puts every agent back first. A var so the
 // test writes a key of its own.
-var uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\magpie`
+var uninstallKey = defaultUninstallKey
 
 // registerUninstall writes the entry for exe, at every start, so it
 // follows an exe that was moved.
@@ -48,10 +51,10 @@ func registerUninstall(exe string) {
 	for name, v := range map[string]string{
 		"DisplayName":     Name,
 		"DisplayIcon":     exe + ",0",
-		"Publisher":       Name,
+		"Publisher":       publisher,
 		"InstallLocation": filepath.Dir(exe),
 		"UninstallString": UninstallCommand(exe),
-		"URLInfoAbout":    "https://usemagpie.ai",
+		"URLInfoAbout":    aboutURL,
 	} {
 		_ = k.SetStringValue(name, v)
 	}
@@ -85,6 +88,86 @@ func registeredAppPath() bool {
 	}
 	k.Close()
 	return true
+}
+
+// dropLegacy removes a previous build's Magpie Start menu shortcut and
+// Installed apps entry when they point at this exe or its folder. A
+// magpie installed beside this one, with its own folder, is left.
+func dropLegacy(exe string) {
+	if legacyName == "" {
+		return
+	}
+	if dir, err := programs(); err == nil {
+		lnk := filepath.Join(dir, legacyName+".lnk")
+		if linkPointsAt(lnk, exe) {
+			_ = os.Remove(lnk)
+		}
+	}
+	dropKeyPointingAt(legacyUninstallKey, exe, "DisplayIcon", "InstallLocation", "UninstallString")
+	dropKeyPointingAt(legacyAppPath, exe, "")
+}
+
+func linkPointsAt(lnk, exe string) bool {
+	b, err := os.ReadFile(lnk)
+	if err != nil {
+		return false
+	}
+	dir := filepath.Clean(filepath.Dir(exe))
+	for _, s := range []string{exe, dir} {
+		if bytes.Contains(b, utf16LE(s)) {
+			return true
+		}
+	}
+	return false
+}
+
+func utf16LE(s string) []byte {
+	u := utf16.Encode([]rune(s))
+	b := make([]byte, len(u)*2)
+	for i, r := range u {
+		b[i*2] = byte(r)
+		b[i*2+1] = byte(r >> 8)
+	}
+	return b
+}
+
+func dropKeyPointingAt(key, exe string, names ...string) {
+	if key == "" {
+		return
+	}
+	k, err := registry.OpenKey(registry.CURRENT_USER, key, registry.QUERY_VALUE)
+	if err != nil {
+		return
+	}
+	var vals []string
+	if len(names) == 1 && names[0] == "" {
+		v, _, _ := k.GetStringValue("")
+		vals = []string{v}
+	} else {
+		for _, name := range names {
+			v, _, err := k.GetStringValue(name)
+			if err == nil {
+				vals = append(vals, v)
+			}
+		}
+	}
+	k.Close()
+	for _, v := range vals {
+		if pointsAt(v, exe) {
+			_ = registry.DeleteKey(registry.CURRENT_USER, key)
+			return
+		}
+	}
+}
+
+func pointsAt(value, exe string) bool {
+	value = strings.Trim(value, `"`)
+	value = strings.TrimSuffix(value, ",0")
+	if i := strings.Index(strings.ToLower(value), ".exe"); i >= 0 {
+		value = value[:i+4]
+	}
+	value = filepath.Clean(value)
+	return strings.EqualFold(value, filepath.Clean(exe)) || strings.EqualFold(value, filepath.Clean(filepath.Dir(exe)))
 }
 
 func startMenuLink() (string, error) {

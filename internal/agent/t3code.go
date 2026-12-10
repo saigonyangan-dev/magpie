@@ -237,7 +237,7 @@ func t3code(home string) *Agent {
 				return t3CodexPut(path, gateway.URL())
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in T3 Code twice: magpie on Claude Code, magpie · Codex on Codex; pick one in T3's model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in T3 Code twice: magpie on Claude Code, magpie · Codex on Codex; pick one in T3's model picker"}}
 			},
 		}},
 	}
@@ -407,7 +407,7 @@ var t3EffortLabels = map[string]string{"low": "Low", "medium": "Medium", "high":
 func t3Capabilities(id string, efforts []string) map[string]any {
 	var descriptors []map[string]any
 	var options []map[string]any
-	for _, l := range claudeEffortsFor(id) {
+	for _, l := range claudeEfforts {
 		if contains(efforts, l) {
 			options = append(options, map[string]any{"id": l, "label": t3EffortLabels[l]})
 		}

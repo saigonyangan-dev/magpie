@@ -209,7 +209,7 @@ func openMausBot(home string) *Agent {
 				return ombMoveBotsIdle(path, dir)
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model under OpenMausBot's magpie engine; pick it for a bot"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model under OpenMausBot's magpie engine; pick it for a bot"}}
 			},
 		}},
 	}, path)

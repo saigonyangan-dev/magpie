@@ -13,12 +13,16 @@ func registerScheme() error {
 	if err != nil {
 		return err
 	}
-	k, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\magpie`, registry.SET_VALUE)
+	scheme := "magpie"
+	if productName() != "magpie" {
+		scheme = "relay-launcher"
+	}
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\`+scheme, registry.SET_VALUE)
 	if err != nil {
 		return err
 	}
 	defer k.Close()
-	_ = k.SetStringValue("", "URL:magpie")
+	_ = k.SetStringValue("", "URL:"+scheme)
 	_ = k.SetStringValue("URL Protocol", "")
 	icon, _, err := registry.CreateKey(k, `DefaultIcon`, registry.SET_VALUE)
 	if err == nil {

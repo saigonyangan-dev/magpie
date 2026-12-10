@@ -173,7 +173,7 @@ func obsidian(home, cfg string) *Agent {
 			},
 			Set: func(v string) error { return write(v != "") },
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in Copilot for Obsidian, in each vault that has it"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in Copilot for Obsidian, in each vault that has it"}}
 			},
 		}},
 	}, paths...)
@@ -400,7 +400,7 @@ func obsCopilotWire(path, gw string) error {
 		return fmt.Errorf("%s: Copilot has a provider of its own named magpie, at another address — rename it in Copilot's settings, and magpie adds its own", path)
 	}
 	want := obsCopilotProvider{
-		ProviderID: obsCopilotMagpie, ProviderType: "openai-compatible", DisplayName: "magpie",
+		ProviderID: obsCopilotMagpie, ProviderType: "openai-compatible", DisplayName: productWord(),
 		BaseURL: gateway.AgentURL(gw, "obsidian") + "/v1", RequiresAPIKey: false,
 		Origin: json.RawMessage(`{"kind":"byok"}`), AddedAt: now,
 	}

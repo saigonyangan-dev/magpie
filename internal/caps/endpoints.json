@@ -1,0 +1,6 @@
+{
+  "primary": "https://raw.githubusercontent.com/saigonyangan-dev/magpie/cursor/relay-launcher-82fa/rules/relay-rules.json",
+  "mirrors": [
+    "https://x6.ai/relay/rules.json"
+  ]
+}

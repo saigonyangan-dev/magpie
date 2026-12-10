@@ -35,7 +35,7 @@ const codexProfileFile = magpieID + ".config.toml"
 // the bearer key.
 func codexProviderTable(v1, token string) []edit.KV {
 	return []edit.KV{
-		{Path: "name", Value: "magpie"},
+		{Path: "name", Value: productWord()},
 		{Path: "base_url", Value: v1},
 		{Path: "wire_api", Value: "responses"},
 		{Path: "experimental_bearer_token", Value: token},
@@ -51,7 +51,7 @@ func codexProviderTable(v1, token string) []edit.KV {
 		// gets the header set there, the user's others kept; written
 		// inline beside that table it defined http_headers twice and
 		// every model switch failed (wztlink1013 on Discord).
-		{Path: "http_headers", Value: edit.Inline{{Path: "x-openai-actor-authorization", Value: "magpie"}}},
+		{Path: "http_headers", Value: edit.Inline{{Path: "x-openai-actor-authorization", Value: actorHeader()}}},
 	}
 }
 
@@ -148,8 +148,9 @@ func codexConnectOn(b *Agent, was map[string]string) error {
 // codexProfileIn is Codex wired by its profile alone.
 func codexProfileIn(at place) *Agent {
 	dir := at.codexHome()
+	migrateCodexCatalog(dir)
 	path := filepath.Join(dir, codexProfileFile)
-	catalogPath := filepath.Join(dir, "magpie-models.json")
+	catalogPath := filepath.Join(dir, codexModelsFile())
 	table := "model_providers." + magpieID
 	get := func(k string) string { v, _ := edit.GetTOMLTop(path, k); return v }
 	// the catalog as Codex reads it from this file: beside it, so by name

@@ -238,6 +238,7 @@ var (
 // Main runs magpie with os.Args, at the version the build was stamped with.
 func Main(v string) {
 	version = v
+	defer flushVisible()
 	if coderun.Helping() {
 		// internal: a run_code script, in a process of its own; it reads
 		// and writes no file of magpie's
@@ -273,7 +274,7 @@ func Main(v string) {
 		if len(os.Args) > 1 {
 			switch os.Args[1] {
 			case "-v", "--version", "version":
-				fmt.Println("magpie", version)
+				fmt.Println(cmdName(), version)
 				return
 			case "-h", "--help", "help":
 				fmt.Print(usage)
@@ -400,6 +401,14 @@ func servesPages(args []string) bool {
 }
 
 func run(args []string) error {
+	// Hidden window diagnostic. It talks to the window already open and
+	// returns before anything else starts.
+	if action, ok, err := diagWindowArgs(args); ok {
+		if err != nil {
+			return err
+		}
+		return diagWindow(action)
+	}
 	// a command that saved a provider or a group ends with the agents'
 	// files written, which its save no longer waits for; and a test's run
 	// leaves catalog.Changed as it found it
@@ -440,7 +449,7 @@ func run(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "-v", "--version", "version":
-			fmt.Println("magpie", version)
+			fmt.Println(cmdName(), version)
 			return nil
 		case "licenses":
 			fmt.Print(notices.Text)

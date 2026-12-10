@@ -2606,9 +2606,8 @@ func CheckProxy(p string) error {
 	return nil
 }
 
-// DefaultPort is the gateway's port unless Settings or MAGPIE_ADDR say
-// another.
-const DefaultPort = 3425
+// DefaultPort is the gateway's port unless Settings or the address
+// variable say another (port_default.go).
 
 // CheckPort says what is wrong with a port for the gateway: one from 1024
 // to 65535 (below that a system wants an administrator to listen on it),
@@ -2620,11 +2619,11 @@ func CheckPort(p int) error {
 	return nil
 }
 
-// GatewayAddr is where the gateway listens: MAGPIE_ADDR when it is set,
-// else the port Settings has, on loopback (Magic_zero on Discord: 3425 was
-// taken, and a port of one's own is easier to tell apart).
+// GatewayAddr is where the gateway listens: the address variable when it
+// is set (MAGPIE_ADDR, or RELAY_LAUNCHER_ADDR for a relay build), else the
+// port Settings has, on loopback.
 func GatewayAddr() string {
-	if a := os.Getenv("MAGPIE_ADDR"); a != "" {
+	if a := os.Getenv(gatewayAddrEnv()); a != "" {
 		return a
 	}
 	return SavedAddr()

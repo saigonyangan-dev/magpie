@@ -137,7 +137,7 @@ func TestCodexMarkedLines(t *testing.T) {
 	got := string(b)
 	for _, want := range []string{
 		"# magpie: Codex on magpie's local gateway; Disconnect in magpie or `magpie uninstall` undoes it, or delete this line and the model line\nmodel_provider = \"magpie\"\n",
-		"# magpie: magpie's model list for Codex; " + undo + ", or delete this line\nmodel_catalog_json = ",
+		"# magpie: magpie's model list for Codex; " + undoNote() + ", or delete this line\nmodel_catalog_json = ",
 		"# magpie: for Codex threads started on magpie; unused while model_provider doesn't name magpie\nbase_url = \"" + gateway.URL() + "/v1\"\n",
 	} {
 		if !strings.Contains(got, want) {

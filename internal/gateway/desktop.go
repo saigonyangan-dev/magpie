@@ -132,7 +132,7 @@ func aliasNumber(id string) string {
 	return fmt.Sprintf("%010d", h.Sum64()%1e10)
 }
 
-func aliasFor(id string) string { return desktopAlias + aliasNumber(id) }
+func aliasFor(id string) string { return shownAlias(id, false) }
 
 // claudeModel is the Claude model an entry is, lowercased and without a
 // date or a vendor's "anthropic/" in front, or "" when it is none. A version
@@ -163,10 +163,10 @@ func claudeModel(e provider.Entry) string {
 // the group's own name.
 func claudeLooking(e provider.Entry) string {
 	if len(e.Efforts) > 0 {
-		if m := claudeModel(e); m != "" && e.Group == "" {
+		if m := claudeModel(e); m != "" && e.Group == "" && claudeShapedAlias() {
 			return "magpie-" + aliasNumber(e.ID) + desktopClaudeInfix + m
 		}
-		return desktopEffortAlias + aliasNumber(e.ID)
+		return shownAlias(e.ID, true)
 	}
 	if desktopAccepts(e.ID) && !strings.HasPrefix(e.ID, desktopAlias) {
 		// its Code tab hands it to Claude Code, which reads a dotted
@@ -252,9 +252,48 @@ func desktopModels(entries []provider.Entry, knowsMythos bool) []map[string]any 
 		if t := tierOf[e.ID]; t != "" {
 			m["anthropic_family_tier"], m["is_family_default"] = t, true
 		}
+		// A row per reasoning level (relay build only; effortVariants is
+		// empty otherwise). Desktop 18's chat menu shows display_name and
+		// does not offer its effort control for a third-party id, so the
+		// choice is which row is picked. The id is "<alias>:<level>", which
+		// askedAt already reads as that model at that level.
+		if levels := effortVariants(e); len(levels) > 1 {
+			base := aliasFor(e.ID)
+			marked := ""
+			if desktopListed1M(e, longest) {
+				marked = "[1m]"
+			}
+			for _, level := range levels {
+				row := cloneMap(m)
+				row["id"] = base + ":" + level + marked
+				row["display_name"] = names[i] + " · " + effortTitle(level)
+				data = append(data, row)
+			}
+			continue
+		}
 		data = append(data, m)
 	}
 	return data
+}
+
+func cloneMap(m map[string]any) map[string]any {
+	out := make(map[string]any, len(m))
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+func effortTitle(level string) string {
+	switch strings.ToLower(level) {
+	case "xhigh":
+		return "xHigh"
+	case "":
+		return ""
+	default:
+		s := strings.ToLower(level)
+		return strings.ToUpper(s[:1]) + s[1:]
+	}
 }
 
 // desktop1M is the max_input_tokens from which Claude Desktop adds a 1M
@@ -521,6 +560,9 @@ func desktopNames(agent string, entries []provider.Entry) []string {
 // or without Claude Code's "[1m]"; or Claude Science's,
 // claude-magpie-<number>.
 func aliased(id string) (string, bool) {
+	if real, ok := relayAliasLookup(id); ok {
+		return real, true
+	}
 	number := aliasDigits(id)
 	if len(number) != 10 {
 		return "", false
@@ -585,6 +627,14 @@ func magpieAliasAsked(id string) bool {
 // with or without Claude Code's "[1m]"), "" when id has none of the forms.
 func aliasDigits(id string) string {
 	id = strings.TrimSuffix(id, "[1m]")
+	// mythos-x6- and anthropic/x6- are the relay build's aliases: the
+	// mythos- prefix is what Claude Desktop's gateway effort check matches
+	// (UFt), and neither name is magpie.
+	for _, p := range []string{"mythos-x6-", "anthropic/x6-"} {
+		if n, ok := strings.CutPrefix(id, p); ok && len(n) == 10 && strings.Trim(n, "0123456789") == "" {
+			return n
+		}
+	}
 	if n, ok := strings.CutPrefix(id, desktopAlias); ok {
 		return n
 	} else if n, ok := strings.CutPrefix(id, desktopEffortAlias); ok {
@@ -600,12 +650,23 @@ func aliasDigits(id string) string {
 	return ""
 }
 
-// isClaudeDesktop is a request from Claude Desktop's own gateway client: its
-// Electron session's User-Agent ("Mozilla/5.0 … Claude/2.7032.0 Chrome/…"),
-// which says nothing of it before the first slash.
+// isClaudeDesktop is a request from Claude Desktop's own gateway client.
+// Older builds put " Claude/<version>" in the Electron user agent. Desktop
+// 18.19841.1's model list is session.fetch on the custom3p-probe partition
+// (dYn in index.chunk-CLOnYsav.js): that session's user agent is Electron's
+// own, which has no " Claude/", and the call always sends anthropic-version.
+// Claude Code's claude-cli/ user agent is not this, and neither is a GET
+// with no anthropic-version.
 func isClaudeDesktop(r *http.Request) bool {
 	ua := r.Header.Get("User-Agent")
-	return strings.HasPrefix(ua, "Mozilla/") && strings.Contains(ua, " Claude/")
+	if strings.HasPrefix(ua, "Mozilla/") && strings.Contains(ua, " Claude/") {
+		return true
+	}
+	if r.Header.Get("anthropic-version") == "" || claudeCodeUA(ua) {
+		return false
+	}
+	low := strings.ToLower(ua)
+	return ua == "" || strings.HasPrefix(ua, "Mozilla/") || strings.Contains(low, "electron/")
 }
 
 // Claude Desktop sends some requests on a model of its own choosing rather

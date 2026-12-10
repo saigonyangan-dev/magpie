@@ -587,7 +587,7 @@ func kiroCrew(home string) *Agent {
 				if pinned() && on() == "" {
 					note = kiroCrewPinnedNote
 				}
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: note}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: note}}
 			},
 		}, {
 			Key: "harness", Label: "harness", Quiet: true,

@@ -56,7 +56,8 @@ func syncCodexCatalogIn(dir string) error {
 	if edit.UnmarshalTOML(edit.TOMLWithout(data, "projects"), &cfg) != nil || cfg.Profile != "" {
 		return nil
 	}
-	name := "magpie-desktop-models.json"
+	name := codexDesktopModelsFile()
+	legacy := "magpie-desktop-models.json"
 	switch cfg.Provider {
 	case "", "openai":
 		if strings.TrimSuffix(cfg.BaseURL, "/") != gateway.URL()+gateway.CodexPath {
@@ -67,7 +68,8 @@ func syncCodexCatalogIn(dir string) error {
 		if strings.TrimSuffix(p.BaseURL, "/") != gateway.URL()+"/v1" || !ourKey(p.Token) {
 			return nil
 		}
-		name = "magpie-models.json"
+		name = codexModelsFile()
+		legacy = "magpie-models.json"
 	default:
 		return nil
 	}
@@ -75,14 +77,15 @@ func syncCodexCatalogIn(dir string) error {
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(dir, path)
 	}
-	if filepath.Clean(path) != filepath.Join(dir, name) {
+	base := filepath.Base(filepath.Clean(path))
+	if base != name && base != legacy {
 		return nil
 	}
 	// A home may have aliases; a catalog redirected out of it is another
 	// owner's file. Never create a missing catalog in a secondary home.
 	realDir, dirErr := filepath.EvalSymlinks(dir)
 	realPath, pathErr := filepath.EvalSymlinks(path)
-	if dirErr != nil || pathErr != nil || realPath != filepath.Join(realDir, name) || edit.IsHardLink(path) {
+	if dirErr != nil || pathErr != nil || realPath != filepath.Join(realDir, base) || edit.IsHardLink(path) {
 		return nil
 	}
 	cur, err := edit.Read(path)
@@ -105,7 +108,7 @@ func syncCodexCatalogIn(dir string) error {
 		}
 	}
 	var b []byte
-	if name == "magpie-models.json" {
+	if name == codexModelsFile() {
 		b = codexcat.CatalogUsed(magpieModels("codex"), cfg.Effort, []string{cfg.Model})
 	} else {
 		// The default home's live backend list belongs to its account.

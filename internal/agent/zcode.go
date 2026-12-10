@@ -128,7 +128,7 @@ func zcode(home string) *Agent {
 				return edit.SetJSON(path, edit.KV{Path: key, Value: zcodeProviderJSON(path, false)})
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in ZCode's picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in ZCode's picker"}}
 			},
 		}, {
 			// general-purpose's and Explore's model (#8609), which ZCode
@@ -182,7 +182,7 @@ func zcodeProviderJSON(path string, keep bool) any {
 	if keep {
 		base, token = zcodeKept(filepath.Dir(path))
 	}
-	return map[string]any{"name": "magpie", "kind": zcodeKinds[format], "enabled": on, "source": "custom",
+	return map[string]any{"name": productWord(), "kind": zcodeKinds[format], "enabled": on, "source": "custom",
 		"options": map[string]any{"apiKey": token, "baseURL": base}, "models": ms}
 }
 
@@ -667,7 +667,7 @@ func zcodeRules(path string, on, keep bool) error {
 		if keep {
 			base, token = zcodeKept(filepath.Dir(path))
 		}
-		rule := map[string]any{"providerId": magpieID, "providerName": "magpie", "enabled": true,
+		rule := map[string]any{"providerId": magpieID, "providerName": productWord(), "enabled": true,
 			"config": map[string]any{
 				"group":            "standard-personal",
 				"access":           map[string]any{"type": "api-key", "apiKey": token},

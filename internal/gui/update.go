@@ -206,6 +206,13 @@ type updateJSON struct {
 
 var updates = &updater{}
 
+// relayUpdateJSON is the update answer when this build does not take the
+// feed: the version it is, and no offer. "fixed" is not a state the page
+// treats as an update.
+func relayUpdateJSON() updateJSON {
+	return updateJSON{State: "fixed", Current: Version}
+}
+
 // updateDue is whether the feed is asked by itself now, the last time it
 // was asked at last: never with automatic updates off, otherwise once the
 // settings' interval is up. The settings are read again each minute, so
@@ -215,6 +222,9 @@ func updateDue(s settings.Settings, last, now time.Time) bool {
 }
 
 func (u *updater) start() {
+	if updatesOff() {
+		return
+	}
 	u.behind = update.ReadBehind(Version)
 	u.place(runtime.GOOS, update.GUI)
 	gateway.SetRestarter(u.restartBesideAsked) // magpie update in a terminal
@@ -366,6 +376,9 @@ type packagedJSON struct {
 
 // check asks the feed and, when it can, stages the new version.
 func (u *updater) check() {
+	if updatesOff() {
+		return
+	}
 	if u.begin() {
 		u.run()
 	} else {
@@ -566,6 +579,9 @@ func (u *updater) begin() bool {
 var checkWait = 10 * time.Minute
 
 func (u *updater) run() {
+	if updatesOff() {
+		return
+	}
 	ctx := context.Background()
 	cctx, cancel := context.WithTimeout(ctx, checkWait)
 	defer cancel()
@@ -741,6 +757,9 @@ func (u *updater) run() {
 // and a folder that needs one waits for the next restart. A failure keeps
 // the staged version, so the restart can be tried again.
 func (u *updater) install(ask bool) bool {
+	if updatesOff() {
+		return false
+	}
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if u.replaced() {
@@ -1010,6 +1029,10 @@ func updateRoutes(mux *http.ServeMux, w Windows) {
 		rw.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("GET /api/update", func(rw http.ResponseWriter, r *http.Request) {
+		if updatesOff() {
+			writeJSON(rw, relayUpdateJSON())
+			return
+		}
 		if r.URL.Query().Get("fresh") == "1" { // the Version row
 			updates.refreshLatest(settings.Load())
 		}
@@ -1025,6 +1048,12 @@ func updateRoutes(mux *http.ServeMux, w Windows) {
 	// is the one the dialog names (latest) and starts downloading, and the
 	// restart waits for it, as one after a recheck does.
 	mux.HandleFunc("GET /api/update/notes", func(rw http.ResponseWriter, r *http.Request) {
+		if updatesOff() {
+			writeJSON(rw, struct {
+				Releases []update.Note `json:"releases"`
+			}{Releases: []update.Note{}})
+			return
+		}
 		updates.inLang(askedLang(r))
 		updates.freshen()
 		j := updates.jsonIn(askedLang(r))
@@ -1053,6 +1082,10 @@ func updateRoutes(mux *http.ServeMux, w Windows) {
 		writeJSON(rw, out)
 	})
 	mux.HandleFunc("POST /api/update/check", func(rw http.ResponseWriter, r *http.Request) {
+		if updatesOff() {
+			writeJSON(rw, relayUpdateJSON())
+			return
+		}
 		lang := askedLang(r)
 		updates.inLang(lang) // the check's notes are in the page's language
 		updates.check()
@@ -1063,6 +1096,10 @@ func updateRoutes(mux *http.ServeMux, w Windows) {
 	// that can't replace itself is sent to the release page.
 	// The window's page names the tab it is on, to come back to it.
 	mux.HandleFunc("POST /api/update/install", func(rw http.ResponseWriter, r *http.Request) {
+		if updatesOff() {
+			writeJSON(rw, relayUpdateJSON())
+			return
+		}
 		var in struct {
 			View string `json:"view"`
 			// When: "now" restarts whatever is in flight, "cancel" stops

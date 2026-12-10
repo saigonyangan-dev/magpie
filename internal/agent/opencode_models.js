@@ -6,7 +6,10 @@
 // user's: its fields win over magpie's, and one magpie doesn't list stays.
 // With magpie not answering, the list magpie had when it wrote this file.
 const M = __MAGPIE__
-const ID = "magpie"
+// This build's provider id. Upstream magpie writes "magpie"; the relay
+// launcher writes "relay-launcher", and looking up the other name leaves
+// the provider with no models (OpenCode then says the model was not found).
+const ID = __ID__
 
 const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 

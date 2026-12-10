@@ -25,18 +25,18 @@ func unknownModel(r *http.Request, asked, what string) string {
 	if provider.GoneAutoGroup(asked) {
 		// a conversation saved on a group magpie found whose model no
 		// provider serves now (canlee886 on X): what to do, not every id
-		msg := fmt.Sprintf("magpie no longer serves %q%s: it was the routing group magpie found for a model, and no provider in magpie serves that model now", asked, what)
+		msg := fmt.Sprintf("%s no longer serves %q%s: it was the routing group %s found for a model, and no provider in %s serves that model now", who(), asked, what, who(), who())
 		if near := provider.ClosestIn(es, asked, 3); len(near) > 0 {
 			msg += " (nearest now: " + strings.Join(near, ", ") + ")"
 		}
 		return msg + "; pick another model for this conversation in the agent (in Codex, the model menu under the message box), or add back a provider that serves it"
 	}
-	msg := fmt.Sprintf("magpie knows no model %q%s", asked, what)
+	msg := fmt.Sprintf("%s knows no model %q%s", who(), asked, what)
 	if near := provider.ClosestIn(es, asked, 3); len(near) > 0 {
 		msg += "; did you mean " + strings.Join(near, ", ") + "?"
 	}
 	msg += " Name a model as provider/model (as /v1/models lists it), a routing group's id or name, or a bare model id" +
-		" (one served by several providers goes to the group magpie found for it, else to the first of them in the Providers order)"
+		" (one served by several providers goes to the group " + who() + " found for it, else to the first of them in the Providers order)"
 	ids := make([]string, 0, len(es))
 	for _, e := range es {
 		ids = append(ids, e.ID)
@@ -46,11 +46,11 @@ func unknownModel(r *http.Request, asked, what string) string {
 	case held && len(ids) > 0:
 		msg += "; this gateway key may use " + strings.Join(ids, ", ")
 	case held:
-		msg += "; this gateway key may use none of magpie's models now"
+		msg += "; this gateway key may use none of " + who() + "'s models now"
 	case len(ids) > 0:
 		msg += "; it has " + strings.Join(ids, ", ")
 	default:
-		msg += "; add a provider in magpie first"
+		msg += "; add a provider in " + who() + " first"
 	}
 	return msg
 }

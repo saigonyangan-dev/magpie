@@ -186,6 +186,23 @@ func TestCodexWindowsStoreAppVersion(t *testing.T) {
 	}
 }
 
+func TestClaudeStorePackageAndLaunchID(t *testing.T) {
+	pkgs := []string{
+		"Claude_18.19841.1.0_x64__pzs8sxrjxfjjc",
+		"Claude_18.19841.1.0_neutral_split.scale-100_pzs8sxrjxfjjc",
+	}
+	pkg, ver := storeAppPackage(pkgs, "Claude", "pzs8sxrjxfjjc")
+	if pkg != pkgs[0] || ver != "18.19841.1.0" {
+		t.Fatalf("package %q version %q", pkg, ver)
+	}
+	if got := storeAUMID(desktopApps["claude-desktop"]); got != "Claude_pzs8sxrjxfjjc!Claude" {
+		t.Fatalf("launch id %q", got)
+	}
+	if got := storeAUMID(desktopApps["codex"]); got != "OpenAI.Codex_2p2nqsd0c76g0!App" {
+		t.Fatalf("codex launch id %q", got)
+	}
+}
+
 // A test binary testenv isolated never reads the machine's Store apps, in
 // whatever package it is: on a Windows machine with the Codex app installed,
 // library's tests saw it and codex's CLI was never gone (#2254, ggbdpq).

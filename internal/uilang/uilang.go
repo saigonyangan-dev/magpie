@@ -9,8 +9,9 @@ import "strings"
 // Pick is the language for the setting pref: pref itself when it names
 // one, else, with "system" (or none), the system's: Traditional Chinese
 // for Taiwan, Hong Kong, Macau and any zh-Hant (zh_TW.UTF-8, zh-Hant-TW),
-// Simplified for any other zh, Japanese for any ja, German for any de,
-// English for the rest.
+// Simplified for any other zh, then extraSystem (Japanese and German in
+// stock magpie; nothing in a relay build, so every other language is
+// English). A saved zh, zh-TW, en, ja or de still wins over the system.
 func Pick(pref string, system func() string) string {
 	switch pref {
 	case "en", "zh", "zh-TW", "ja", "de":
@@ -21,10 +22,10 @@ func Pick(pref string, system func() string) string {
 		return "zh-TW"
 	case strings.HasPrefix(sys, "zh"):
 		return "zh"
-	case strings.HasPrefix(sys, "ja"):
-		return "ja"
-	case strings.HasPrefix(sys, "de"):
-		return "de"
+	default:
+		if lang, ok := extraSystem(sys); ok {
+			return lang
+		}
 	}
 	return "en"
 }

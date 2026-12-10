@@ -147,7 +147,7 @@ func popAgent(home string) *Agent {
 				return write(v != "")
 			},
 			Options: func(map[string]string) []Option {
-				return []Option{{Value: magpieID, Label: "magpie", Icon: "magpie", Note: "every magpie model in PopAgent's model picker"}}
+				return []Option{{Value: magpieID, Label: productWord(), Icon: "magpie", Note: "every magpie model in PopAgent's model picker"}}
 			},
 		}},
 	}
@@ -194,7 +194,7 @@ type popAgentInstance struct {
 // completions at the address that names PopAgent, no key, and the models
 // picked for it, each once.
 func popAgentInstanceFor(gw string) popAgentInstance {
-	e := popAgentInstance{SourceID: "custom", ID: popAgentID, DisplayName: "magpie",
+	e := popAgentInstance{SourceID: "custom", ID: popAgentID, DisplayName: productWord(),
 		BaseURL: gateway.AgentURL(gw, "popagent") + "/v1", AuthKind: "none", ModelIDs: []string{},
 		ModelAliases: map[string]string{}, ThinkingSupport: "automatic", ImageSupport: "automatic", IsEnabled: true}
 	seen := map[string]bool{}

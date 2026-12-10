@@ -43,7 +43,7 @@ func runValue(t *testing.T) string {
 		t.Fatal(err)
 	}
 	defer k.Close()
-	v, _, err := k.GetStringValue(name)
+	v, _, err := k.GetStringValue(runName())
 	if errors.Is(err, registry.ErrNotExist) {
 		return ""
 	}
@@ -60,7 +60,7 @@ func setRunValue(t *testing.T, v string) {
 		t.Fatal(err)
 	}
 	defer k.Close()
-	if err := k.SetStringValue(name, v); err != nil {
+	if err := k.SetStringValue(runName(), v); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -178,7 +178,7 @@ func TestRefreshRepairsATerminalBuildsRunValue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := a.SetBinaryValue(name, []byte{3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}); err != nil {
+	if err := a.SetBinaryValue(runName(), []byte{3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}); err != nil {
 		t.Fatal(err)
 	}
 	a.Close()

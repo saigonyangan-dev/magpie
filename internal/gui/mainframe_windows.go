@@ -9,6 +9,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/w32"
+	"golang.org/x/sys/windows"
 )
 
 // The frameless main window (mainFrameless) keeps Windows' own resize
@@ -30,6 +31,46 @@ import (
 
 // mainHwnd is the main window's handle once it is made; 0 before.
 var mainHwnd atomic.Uintptr
+
+// mainWindowMsg is the main window's close (appWndProc). Close hides the
+// window; the process and the tray stay. The page is not a caption: a
+// native band there swallowed clicks on the header buttons. The header
+// drags from the page. Resize stays Windows' own frame.
+func mainWindowMsg(hwnd uintptr, msg uint32, _, lParam uintptr) (uintptr, bool) {
+	if hwnd == 0 || hwnd != mainHwnd.Load() {
+		return 0, false
+	}
+	switch msg {
+	case w32.WM_CLOSE:
+		w32.ShowWindow(hwnd, w32.SW_HIDE)
+		return 0, true
+	case w32.WM_NCLBUTTONDBLCLK:
+		// A double-click on the caption would maximise. This window stays
+		// the size the user left it.
+		return 0, true
+	case w32.WM_NCHITTEST:
+		x := int(int16(lParam & 0xffff))
+		y := int(int16((lParam >> 16) & 0xffff))
+		cx, cy, ok := w32.ScreenToClient(hwnd, x, y)
+		if !ok {
+			return 0, false
+		}
+		cr := w32.GetClientRect(hwnd)
+		if cr == nil {
+			return 0, false
+		}
+		dpi := int(w32.GetDpiForWindow(hwnd))
+		switch captionZone(cx, cy, int(cr.Right-cr.Left), dpi) {
+		case captionDrag:
+			return w32.HTCAPTION, true
+		case captionButton:
+			return w32.HTCLIENT, true
+		default:
+			return 0, false
+		}
+	}
+	return 0, false
+}
 
 // mainFrameCalc answers WM_NCCALCSIZE for the main window (appWndProc).
 func mainFrameCalc(hwnd uintptr, msg uint32, wParam, lParam uintptr) (uintptr, bool) {
@@ -58,6 +99,18 @@ func keepResizeFrame(w *application.WebviewWindow) {
 				return
 			}
 			w32.SetWindowPos(p, 0, 0, 0, 0, 0, w32.SWP_NOMOVE|w32.SWP_NOSIZE|w32.SWP_NOZORDER|w32.SWP_NOACTIVATE|w32.SWP_FRAMECHANGED)
+			// The bottom resize border is outside the webview. DWM draws it
+			// black unless told the page's colour, a dark strip under the
+			// off-white window.
+			paintFrame(p, 0x00f3f5f6) // #f6f5f3
 		})
 	})
+}
+
+// paintFrame sets the Windows 11 border to c (COLORREF). Older Windows
+// ignore the attribute.
+func paintFrame(hwnd uintptr, c uint32) {
+	proc := windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	// DWMWA_BORDER_COLOR is 34.
+	proc.Call(hwnd, 34, uintptr(unsafe.Pointer(&c)), 4)
 }

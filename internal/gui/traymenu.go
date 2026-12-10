@@ -228,12 +228,12 @@ type trayLabels struct{ open, pause, version, restart, quit string }
 // waiting for a restart, if there is one; paused, the gateway is.
 func trayMenuLabels(lang, version, update string, paused bool) trayLabels {
 	l := trayLabels{
-		open:    trayText(lang, "Open magpie"),
+		open:    productText(trayText(lang, "Open magpie")),
 		pause:   trayText(lang, "Pause Gateway"),
 		version: trayText(lang, "Version %s", version),
 		// no update waiting: magpie restarts as it is (restart.go)
-		restart: trayText(lang, "Restart magpie"),
-		quit:    trayText(lang, "Quit magpie"),
+		restart: productText(trayText(lang, "Restart magpie")),
+		quit:    productText(trayText(lang, "Quit magpie")),
 	}
 	if update != "" {
 		l.restart = trayText(lang, "Restart to Update to %s", update)

@@ -28,5 +28,5 @@ func repoint(from, to string) error {
 	if !ok {
 		return nil
 	}
-	return k.SetStringValue(name, nv)
+	return k.SetStringValue(runName(), nv)
 }

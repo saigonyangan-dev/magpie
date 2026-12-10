@@ -23,9 +23,9 @@ import (
 // of a line for the value, but skips a line that starts with #.
 var Mark func(table, key, value string) string
 
-// MarkTag starts every note: a comment line that starts with it is
-// magpie's, and is written again, or taken out, with the line under it.
-const MarkTag = "magpie: "
+// MarkTag starts every note (mark_tag.go). A comment line that starts
+// with it is this build's, and is written again, or taken out, with the
+// line under it.
 
 const markComment = "# " + MarkTag
 
