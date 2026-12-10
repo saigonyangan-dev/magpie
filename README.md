@@ -10,18 +10,20 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.23](https://img.shields.io/badge/release-v0.1.23--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.24](https://img.shields.io/badge/release-v0.1.24--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.23-relay**。
+当前 Latest 版本是 **v0.1.24-relay**。
 
 | | 文件 | |
 | --- | --- | --- |
 | Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | 安装包。缺少 WebView2 时会自动安装。便携包是 [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip)，打开时也会自动安装。 |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | 通用二进制（Apple 芯片和 Intel）。只有临时签名，**没有** Apple 公证。第一次打开请按住 Control 点按，再选「打开」。应用压缩包是 [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip)。 |
+
+0.1.24 新增 Qoder CN CLI、Hermes Agent、Pi 三张卡片，每张卡都标明是 CLI 还是桌面应用；只装了 Qoder CN 桌面客户端也算已安装；Grok Build CLI 只有配置、没有程序时不再显示“已连接”，打开失败时说明缺的是哪个命令。界面换成液态玻璃风格。
 
 0.1.23 新增 Cline、Qoder、Qwen Code、Droid 四张卡片，并带上自 v0.1.19 以来的全部修复：登录后窗口卡死、退出后无法重登、ZCode/WorkBuddy 打不开、Claude 切推理强度报 400。
 

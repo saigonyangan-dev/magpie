@@ -1,22 +1,35 @@
-/* Relay Launcher. Tray is the narrow window. The main window is the
-   same screen once it is wider than 720px. */
-html.relay-on { background: #f6f5f3; color-scheme: light; }
-html.relay-on body { background: #f6f5f3; margin: 0; }
-html.relay-on body > *:not(#relayShell):not(#rhMenu):not(#relayFail):not(script) { display: none !important; }
+/* Relay Launcher, liquid glass. A slow field of X6 colour sits behind
+   every screen; the header, the balance, each group of apps and each
+   group of settings are panes of glass over it. Tray is the narrow
+   window; the main window is the same screen, wider. */
+html.relay-on { background: #f4efe4; color-scheme: light; }
+html.relay-on body { background: #f4efe4; margin: 0; }
+html.relay-on body > *:not(#relayShell):not(#relayBg):not(#rhMenu):not(#relayFail):not(script) { display: none !important; }
 #relayFail[hidden] { display: none !important; }
-html.relay-on[data-theme="dark"] { background: #141210; color-scheme: dark; }
-html.relay-on[data-theme="dark"] body { background: #141210; }
+html.relay-on[data-theme="dark"] { background: #120f0c; color-scheme: dark; }
+html.relay-on[data-theme="dark"] body { background: #120f0c; }
 
 #relayShell {
-  --paper: #f6f5f3;
-  --card: #fff;
-  --ink: #1c1917;
-  --quiet: #57534e;
-  --faint: #a8a29e;
-  --line: #e7e5e4;
+  --paper: #f4efe4;
+  --glass: rgba(255, 255, 255, .42);
+  --glass-hi: rgba(255, 255, 255, .78);
+  --glass-edge: rgba(255, 255, 255, .62);
+  --glass-shade: 0 12px 32px rgba(84, 58, 0, .07);
+  --hover: rgba(255, 255, 255, .55);
+  --seg: rgba(28, 25, 23, .07);
+  --ink: #1a1918;
+  --quiet: #4f4a44;
+  --faint: #7d766d;
+  --line: rgba(28, 25, 23, .09);
   --x6: #f5c400;
-  --ok: #15803d;
-  --warn: #b45309;
+  --blob1: #ffd21f;
+  --blob2: #ff9f1c;
+  --blob3: #ffb3a1;
+  --blob4: #a9cfff;
+  --ok: #18794a;
+  --warn: #a14a06;
+  --danger: #b4400f;
+  --pad: 16px;
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -24,160 +37,299 @@ html.relay-on[data-theme="dark"] body { background: #141210; }
   flex-direction: column;
   container: relay / inline-size;
   overflow: hidden;
-  background: var(--paper);
+  isolation: isolate;
+  background: transparent;
   color: var(--ink);
-  font: 15px/1.45 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font: 14px/1.45 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
 }
 html.relay-on[data-theme="dark"] #relayShell {
-  --paper: #141210;
-  --card: #1c1917;
+  --paper: #120f0c;
+  --glass: rgba(30, 27, 24, .5);
+  --glass-hi: rgba(60, 54, 48, .7);
+  --glass-edge: rgba(255, 255, 255, .10);
+  --glass-shade: 0 10px 30px rgba(0, 0, 0, .35);
+  --hover: rgba(255, 255, 255, .07);
+  --seg: rgba(255, 255, 255, .08);
   --ink: #f5f5f4;
   --quiet: #d6d3d1;
-  --faint: #a8a29e;
-  --line: #44403c;
+  --faint: #a19b95;
+  --line: rgba(255, 255, 255, .08);
+  --blob1: #8a6a00;
+  --blob2: #7a3d00;
+  --blob3: #5a2a33;
+  --blob4: #1d3a66;
   --ok: #4ade80;
   --warn: #fdba74;
+  --danger: #fb923c;
 }
 #relayShell[hidden] { display: none; }
+#relayShell svg { flex: none; }
 
-.rh-top {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 10px; background: var(--card);
-  border-bottom: 1px solid var(--line); flex: none;
+/* The colour behind the glass: four soft lights on warm paper. They
+   drift once a minute; a still frame reads the same. */
+#relayBg {
+  position: fixed; inset: 0; z-index: 79; overflow: hidden; pointer-events: none;
+  background: #f5f3ef;
 }
-/* Windows' main window has no title bar (mainFrameless). The header is
-   that bar, but it is not a native caption and not an app-region drag:
-   WebView2 delivered those as HTCAPTION and dropped the clicks. A press
-   on the header, outside its buttons, posts wails:drag. On the Mac the
-   title bar is hidden and the traffic lights sit in this header
-   (MacTitleBarHiddenInset); the left padding keeps the mark clear of them. */
+#relayBg i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+  animation: rh-drift 60s ease-in-out infinite alternate;
+}
+/* One colour, quietly: a soft X6 yellow from the top left, a warm sand
+   from the bottom right. Enough for the glass to show, never loud. */
+#relayBg i:nth-child(1) { left: -24vmax; top: -34vmax; background: radial-gradient(closest-side, rgba(255, 214, 51, .55), rgba(255, 214, 51, 0)); }
+#relayBg i:nth-child(2) { right: -30vmax; bottom: -38vmax; background: radial-gradient(closest-side, rgba(232, 205, 160, .55), rgba(232, 205, 160, 0)); animation-delay: -30s; }
+#relayBg i:nth-child(n+3) { display: none; }
+html.relay-on[data-theme="dark"] #relayBg { background: #121110; }
+html.relay-on[data-theme="dark"] #relayBg i { opacity: .28; }
+@keyframes rh-drift { to { transform: translate(6vmax, 4vmax); } }
+
+/* A pane of glass: a light tint, the colour behind it blurred and lifted,
+   a bright top edge where light catches it. */
+.rh-top, .rh-panel, .rh-card-login {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shade);
+}
+
+/* Header. Windows' main window has no title bar (mainFrameless). The
+   header is that bar, but it is not a native caption and not an
+   app-region drag: WebView2 delivered those as HTCAPTION and dropped the
+   clicks. A press on the header, outside its buttons, posts wails:drag.
+   On the Mac the title bar is hidden and the traffic lights sit in this
+   header (MacTitleBarHiddenInset); the left padding keeps the mark clear.
+   Content scrolls under it. */
+.rh-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  display: flex; align-items: center; gap: 2px;
+  height: 48px; padding: 0 8px 0 calc(var(--pad) + 8px); box-sizing: border-box;
+  border-width: 0 0 1px; border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
 html.win body.window .rh-top { padding-right: 0; }
 body.mac.window .rh-top { padding-left: calc(96px / var(--zoom, 1)); }
 .rh-mark {
-  width: 28px; height: 28px; flex: none; display: block;
-  object-fit: contain; background: none; border-radius: 0;
+  width: 20px; height: 20px; flex: none; display: block; margin-right: 8px;
+  object-fit: contain; background: none; border-radius: 5px;
 }
-.rh-id { display: flex; align-items: baseline; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
-.rh-word { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.rh-ver { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.rh-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
+.rh-word { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.rh-ver { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
 .rh-tools { display: flex; gap: 2px; flex: none; }
-.rh-hbtn, .rh-go, .rh-back, .rh-line, .rh-seg label {
+.rh-hbtn, .rh-go, .rh-back, .rh-seg label {
   white-space: nowrap; cursor: pointer; font: inherit;
+}
+/* Header buttons are icons; the word is the tooltip and the label a
+   screen reader reads. */
+.rh-hbtn {
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: var(--quiet);
+  display: inline-grid; place-items: center; text-decoration: none;
+  transition: background-color .12s;
+}
+.rh-hbtn:hover { background: var(--hover); color: var(--ink); }
+.rh-hbtn[aria-busy="true"] svg { animation: rh-spin .8s linear infinite; }
+@keyframes rh-spin { to { transform: rotate(360deg); } }
+.rh-hlabel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
 }
 /* Minimise goes to the taskbar. Close hides to the tray; Quit is the
    tray menu. They sit on the window's edge, the height of the header. */
-.rh-win { display: none; align-self: stretch; margin: -8px 0 -8px 4px; flex: none; }
+.rh-win { display: none; align-self: stretch; margin-left: 6px; padding-left: 6px; flex: none; position: relative; }
+.rh-win::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--line); }
 html.win body.window .rh-win { display: flex; }
 .rh-cap {
-  width: 36px; border: 0; border-radius: 0; background: transparent; color: var(--ink);
-  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+  width: 44px; border: 0; border-radius: 0; background: transparent; color: var(--quiet);
   display: grid; place-items: center; cursor: default; padding: 0;
+  transition: background-color .12s;
 }
-.rh-cap:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.rh-cap:active { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.rh-cap:hover { background: var(--hover); color: var(--ink); }
 .rh-cap-close:hover { background: #c42b1c; color: #fff; }
 .rh-cap-close:active { background: color-mix(in srgb, #c42b1c 90%, transparent); color: rgba(255, 255, 255, .7); }
-.rh-hbtn, .rh-back {
-  min-height: 32px; padding: 0 4px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  font-size: 12px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+.rh-back {
+  height: 32px; margin-left: -10px; padding: 0 8px 0 4px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink); font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 4px;
 }
-.rh-hbtn svg { flex: none; }
-.rh-acct, .rh-acctline {
+.rh-back:hover { background: var(--hover); }
+.rh-back + .rh-id { visibility: hidden; }
+
+/* The scrolling page under the header. Panes share one left and right edge. */
+.rh-body { flex: 1; min-height: 0; overflow: auto; padding: 60px var(--pad) var(--pad); box-sizing: border-box; }
+.rh-body > * + * { margin-top: 12px; }
+.rh-panel { border-radius: 18px; }
+
+/* Balance: the one bold moment, straight on the colour, no pane. */
+.rh-account {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  padding: 16px 20px 18px;
+}
+.rh-num {
+  font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rh-num .rh-cur { font-size: 14px; font-weight: 400; color: var(--faint); margin-right: 8px; letter-spacing: 0; }
+.rh-num .rh-dec { color: var(--faint); }
+.rh-acct {
   display: flex; align-items: baseline; gap: 8px; min-width: 0;
-  white-space: nowrap; overflow: hidden;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums;
 }
-.rh-acctline {
-  padding: 8px 16px 0; color: var(--quiet); font-size: 13px;
-}
-.rh-org { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.rh-account .rh-acct { margin-top: 10px; font-size: 12px; color: var(--faint); }
 .rh-orgtext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rh-baltext { flex: none; color: var(--ink); font-weight: 700; }
-.rh-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 16px; }
-.rh-live, .rh-note { color: var(--warn); font-size: 14px; margin: 8px 4px; }
-.rh-banner { color: var(--ok); font-weight: 700; margin: 4px 4px 8px; }
-.rh-row, .rh-card {
-  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 10px; align-items: center; padding: 8px;
+.rh-pay {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 32px; padding: 0 12px 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: #1c1917; text-decoration: none; white-space: nowrap;
+  background: var(--x6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 4px 14px rgba(245, 196, 0, .35);
+  transition: filter .12s;
 }
-.rh-logo {
-  width: 32px; height: 32px; background: center/contain no-repeat;
+.rh-pay:hover { filter: brightness(.96); }
+
+.rh-live { color: var(--warn); font-size: 13px; padding: 0 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Apps: one sheet of glass, its groups parted by a hairline. */
+.rh-sheet { padding: 6px; }
+.rh-group-apps + .rh-group-apps { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.rh-sec {
+  display: flex; justify-content: space-between;
+  padding: 10px 14px 6px; font-size: 12px; color: var(--faint); white-space: nowrap;
 }
-.rh-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rh-name .rh-ver { font-weight: 400; margin-left: 8px; }
-.rh-st { display: flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 13px; margin-top: 2px; white-space: nowrap; }
-.rh-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--faint); flex: none; }
-.rh-dot.on { background: var(--ok); }
-.rh-dot.warn { background: var(--warn); }
+.rh-sec b { color: var(--quiet); }
+.rh-row {
+  height: 48px; display: flex; align-items: center; gap: 12px;
+  padding: 0 8px 0 14px; border-radius: 11px;
+  transition: background-color .12s;
+}
+.rh-row:hover { background: var(--hover); }
+.rh-row.rh-new { animation: rh-in .2s ease-out; }
+@keyframes rh-in { from { opacity: 0; transform: translateY(6px); } }
+.rh-logo { width: 24px; height: 24px; flex: none; background: center/contain no-repeat; }
+.rh-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+/* CLI or desktop app: a quiet hairline label that sits with the name. */
+.rh-kind {
+  flex: none; margin-left: -6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px;
+  font-size: 11px; line-height: 16px; font-weight: 400; color: var(--faint); white-space: nowrap; letter-spacing: 0;
+}
+.rh-meta { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1000 auto; }
+.rh-meta.ok { color: var(--ok); }
+.rh-meta.warn { color: var(--warn); }
+.rh-fill { flex: 1; }
 .rh-go {
-  min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent;
-  font-size: 14px; font-weight: 700; text-decoration: none;
-  display: inline-grid; place-items: center;
+  height: 30px; min-width: 64px; padding: 0 14px; border-radius: 999px; border: 1px solid transparent; flex: none;
+  font-size: 13px; font-weight: 700; text-decoration: none; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: transparent; color: var(--ink);
+  transition: background-color .12s, border-color .12s, box-shadow .12s;
 }
-.rh-go.primary { background: var(--x6); color: #1c1917; }
-.rh-go.secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
-.rh-go.quiet { background: transparent; color: var(--quiet); border-color: var(--line); }
-.rh-wide { display: none; }
-.rh-login { padding: 20px 16px; max-width: 560px; }
-.rh-login p { color: var(--quiet); }
-.rh-field { font-size: 13px; color: var(--quiet); margin: 14px 0 6px; }
-.rh-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.rh-go:disabled { opacity: .5; cursor: default; }
+.rh-go.primary {
+  background: var(--x6); color: #1c1917;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 4px 12px rgba(245, 196, 0, .32);
+}
+.rh-go.primary:hover { filter: brightness(.96); }
+/* Open and Download are buttons too: a quiet outlined pill, never yellow. */
+.rh-go.secondary {
+  color: var(--ink); background: var(--glass-hi); border-color: var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 2px rgba(28, 25, 23, .05);
+}
+.rh-go.secondary:hover { border-color: rgba(28, 25, 23, .18); }
+.rh-go.quiet { color: var(--quiet); font-weight: 600; background: transparent; border-color: var(--line); }
+.rh-go.quiet:hover, .rh-row:hover .rh-go.quiet { color: var(--ink); background: var(--glass-hi); border-color: rgba(28, 25, 23, .18); }
+html.relay-on[data-theme="dark"] .rh-go.secondary { box-shadow: none; border-color: rgba(255, 255, 255, .12); }
+html.relay-on[data-theme="dark"] .rh-go.secondary:hover,
+html.relay-on[data-theme="dark"] .rh-go.quiet:hover,
+html.relay-on[data-theme="dark"] .rh-row:hover .rh-go.quiet { border-color: rgba(255, 255, 255, .22); }
+
+/* Signed out: one pane in the middle of the colour. */
+.rh-body.rh-center { display: grid; place-items: center; padding-bottom: 48px; }
+.rh-card-login {
+  width: min(360px, 100%); box-sizing: border-box; border-radius: 22px;
+  padding: 32px 28px 28px; text-align: center;
+}
+.rh-card-login .rh-bigmark { width: 48px; height: 48px; border-radius: 12px; display: block; margin: 0 auto 16px; box-shadow: 0 6px 18px rgba(245, 196, 0, .35); }
+.rh-card-login h1 { font-size: 20px; font-weight: 700; margin: 0 0 8px; }
+.rh-card-login p { color: var(--quiet); font-size: 13px; margin: 0 0 24px; text-wrap: balance; }
+.rh-card-login .rh-live { display: block; text-align: left; padding: 0; margin: -8px 0 16px; }
+.rh-field { font-size: 12px; color: var(--faint); margin: 0 0 8px; text-align: left; }
+.rh-card-login .rh-seg { display: flex; }
+.rh-card-login .rh-seg label { flex: 1; justify-content: center; }
+.rh-card-login .rh-go { width: 100%; height: 40px; margin-top: 20px; font-size: 14px; }
+
+/* Segmented control, for the route and the language. */
+.rh-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--seg); }
 .rh-seg label {
-  position: relative; min-height: 44px; padding: 8px 14px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--card);
-  display: inline-grid; place-items: center;
+  position: relative; height: 28px; padding: 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; font-size: 13px; color: var(--quiet);
+  transition: background-color .12s;
 }
-.rh-seg input { position: absolute; inset: -1px; margin: 0; opacity: 0; }
-.rh-seg .on { background: var(--x6); color: #1c1917; border-color: var(--x6); font-weight: 700; }
-.rh-set { padding: 8px 20px 24px; max-width: 640px; }
-.rh-set h1 { font-size: 20px; margin: 8px 0; }
-.rh-block { border-bottom: 1px solid var(--line); padding: 12px 0; }
-.rh-k { color: var(--quiet); font-size: 13px; }
-.rh-v { margin-top: 4px; font-variant-numeric: tabular-nums; }
-.rh-credit { color: var(--quiet); margin-top: 6px; }
+.rh-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.rh-seg .on { background: var(--glass-hi); color: var(--ink); font-weight: 700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 4px rgba(0, 0, 0, .10); }
+
+/* Settings: label and value rows, one pane per group. */
+.rh-set > * + * { margin-top: 12px; }
+.rh-set .rh-sheet { padding: 0; }
+.rh-group + .rh-group { border-top: 1px solid var(--line); }
+.rh-set h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rh-group { padding: 14px 20px 12px; }
+.rh-group h2 { font-size: 12px; font-weight: 700; color: var(--faint); margin: 0 0 4px; }
+.rh-block { display: flex; align-items: center; gap: 16px; min-height: 40px; }
+.rh-k { width: 72px; flex: none; font-size: 13px; color: var(--quiet); white-space: nowrap; }
+.rh-v { flex: 1; min-width: 0; padding-left: 0; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rh-credit { font-size: 12px; color: var(--faint); margin: 2px 0 4px 88px; }
+.rh-out {
+  height: 28px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--danger); white-space: nowrap;
+}
+.rh-out:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rh-foot { padding: 8px 20px 0; font-size: 12px; color: var(--faint); line-height: 1.8; }
+.rh-foot .rh-credit { margin: 0; }
+
 #rhMenu {
   position: fixed; z-index: 90; min-width: 200px; max-height: 320px; overflow: auto;
-  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  background: var(--glass, #fff); color: var(--ink, #1a1918); border: 1px solid rgba(0, 0, 0, .08); border-radius: 12px;
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
   padding: 6px;
 }
-#rhMenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; min-height: 36px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+#rhMenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; min-height: 36px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* 150% of this window is about 440 CSS px once text size is 110.
-   Button words stay at 100% and 125% (about 600–660 CSS px). */
-@container relay (max-width: 520px) {
-  .rh-hlabel { display: none; }
-  .rh-hbtn { padding: 0 8px; }
+/* Black marks read white on the dark theme. */
+html.relay-on[data-theme="dark"] .rh-logo.mono { filter: invert(1); }
+
+/* No backdrop filter: a solid pane, still readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rh-top, .rh-panel, .rh-card-login { background: color-mix(in srgb, var(--paper) 92%, #fff); }
 }
-@container relay (min-width: 720px) {
-  .rh-pay { display: none; }
-  .rh-rows, .rh-acctline { display: none; }
-  .rh-wide { display: block; padding: 16px 20px 24px; }
-  .rh-account {
-    display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--x6);
-    border-radius: 14px; padding: 16px 18px;
-  }
-  .rh-org { font-size: 16px; font-weight: 700; }
-  .rh-route { color: var(--quiet); font-size: 13px; margin-top: 4px; }
-  .rh-bal { text-align: right; }
-  .rh-num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .rh-num span { font-size: 13px; font-weight: 600; color: var(--quiet); margin-left: 4px; }
-  .rh-sec { margin: 18px 0 8px; font-size: 13px; color: var(--quiet); font-weight: 700; }
-  .rh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .rh-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-  }
-  .rh-card .rh-logo { width: 36px; height: 36px; }
-  .rh-missing { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rh-chip {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
-    padding: 6px 10px 6px 8px;
-  }
-  .rh-chip .rh-logo { width: 22px; height: 22px; }
+@media (prefers-reduced-motion: reduce) {
+  #relayShell *, #relayBg i, #relayShell *::before { animation: none !important; transition: none !important; }
+}
+
+/* The tray, and 150% of the main window (about 440 CSS px). */
+@container relay (max-width: 520px) {
+  #relayShell { --pad: 10px; }
+  .rh-num { font-size: 28px; }
+  .rh-account { padding: 18px 16px 16px; }
+  .rh-ver { display: none; }
+  .rh-meta { display: none; }
+  .rh-meta.ok, .rh-meta.warn { display: inline; }
+  /* The name keeps the room: Download narrows to its own width. */
+  .rh-row { gap: 10px; }
+  .rh-kind { margin-left: -4px; }
+  .rh-go.quiet { min-width: 0; padding: 0 10px; }
+  .rh-group { padding: 12px 16px 10px; }
+  .rh-k { width: 56px; }
+  .rh-credit { margin-left: 72px; }
+  .rh-block:has(.rh-seg) { flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+}
+/* A wide main window keeps one readable column. */
+@container relay (min-width: 760px) {
+  .rh-body > *, .rh-set > * { max-width: 720px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  .rh-body > .rh-set { max-width: none; }
 }

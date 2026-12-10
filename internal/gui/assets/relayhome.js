@@ -8,16 +8,27 @@
   css.href = "relayhome.css";
   document.head.appendChild(css);
   document.documentElement.classList.add("relay-on");
+  // The real liquid glass (plugins/relay/glass.js) lays itself under the
+  // panes and buttons after each draw. Until it loads, and without WebGL2,
+  // the CSS look stands in. Headless tests draw without it.
+  if (!window.relayFixture || window.relayGlassPreview) {
+    var glassJS = document.createElement("script");
+    glassJS.src = "plugins/relay/glass.js";
+    glassJS.onload = function () { glassUp(); };
+    document.head.appendChild(glassJS);
+  }
 
   var TEXT = {
     en: {
+      loginTitle: "Sign in to X6",
+      groupOn: "Connected", groupOff: "Installed, not connected", groupMissing: "Not installed", justNow: "Just connected", org: "Organization", program: "App", uiLang: "Interface",
       refresh: "Refresh", pay: "Recharge", settings: "Settings", back: "Back",
       login: "Log in", retry: "Try again", line: "Route", china: "China", global: "Global", auto: "Auto",
       connected: "Connected", off: "Not connected", changed: "Config changed elsewhere",
       missing: "Not installed", installed: "Installed", unsupported: "Not supported yet",
       open: "Open", connect: "Connect", again: "Connect again", download: "Download",
       balance: "Balance", account: "Account", version: "Version", rules: "Rules", language: "Language",
-      follow: "Follow Windows", logout: "Log out",
+      follow: "Follow system", logout: "Log out",
       loginLead: "After you log in, installed apps appear here. One click connects them.",
       loginFail: "Sign-in did not finish.",
       loginWhy: "The browser was closed, or X6 did not return an account. The route you picked is unchanged.",
@@ -27,35 +38,43 @@
       just: " connected",
       minimize: "Minimize", close: "Close",
       relogin: "Sign in again to refresh the balance.",
-      orgDefault: "Default organization"
+      orgDefault: "Default organization",
+      cliTag: "CLI", appTag: "Desktop app", sharedTag: "CLI · Desktop app",
+      noCommand: "{name} is not installed here: install its CLI, or add it to PATH."
     },
     zh: {
+      loginTitle: "登录 X6",
+      groupOn: "已连接", groupOff: "已安装，未连接", groupMissing: "未安装", justNow: "刚刚接入", org: "组织", program: "程序", uiLang: "界面语言",
       refresh: "更新", pay: "充值", settings: "设置", back: "返回",
       login: "登录", retry: "再试一次", line: "线路", china: "中国", global: "全球", auto: "自动",
       connected: "已连接", off: "未连接", changed: "配置在别处被改过",
       missing: "未安装", installed: "已安装", unsupported: "暂不支持接入",
       open: "打开", connect: "连接", again: "重新接入", download: "下载",
       balance: "余额", account: "账户", version: "版本", rules: "规则", language: "语言",
-      follow: "跟随 Windows", logout: "退出登录",
+      follow: "跟随系统", logout: "退出登录",
       loginLead: "登录后，已安装的应用会显示在这里。点一下即可接入。",
       loginFail: "登录没有完成。",
       loginWhy: "浏览器被关掉了，或 X6 没有返回账户。选中的线路还在。",
       rulesNote: "签名校验通过后立即生效，不用重装。",
-      langNote: "中文系统（zh-*）显示中文，其他语言显示英文。",
+      langNote: "系统为中文（zh-*）时显示中文，其他显示英文。",
       updating: "正在更新…", rulesKept: "仍使用上一份规则。", modelsKept: "仍使用上次的模型列表。",
       just: "已接入 ",
       minimize: "最小化", close: "关闭",
       relogin: "请重新登录以刷新余额。",
-      orgDefault: "默认组织"
+      orgDefault: "默认组织",
+      cliTag: "CLI", appTag: "桌面应用", sharedTag: "CLI · 桌面应用通用",
+      noCommand: "未找到 {name} 的命令：请先安装 CLI，或把它加入 PATH。"
     },
     "zh-TW": {
+      loginTitle: "登入 X6",
+      groupOn: "已連線", groupOff: "已安裝，未連線", groupMissing: "未安裝", justNow: "剛剛接入", org: "組織", program: "程式", uiLang: "介面語言",
       refresh: "更新", pay: "充值", settings: "設定", back: "返回",
       login: "登入", retry: "再試一次", line: "線路", china: "中國", global: "全球", auto: "自動",
       connected: "已連線", off: "未連線", changed: "設定在別處被改過",
       missing: "未安裝", installed: "已安裝", unsupported: "暫不支援接入",
       open: "打開", connect: "連線", again: "重新接入", download: "下載",
       balance: "餘額", account: "帳戶", version: "版本", rules: "規則", language: "語言",
-      follow: "跟隨 Windows", logout: "登出",
+      follow: "跟隨系統", logout: "登出",
       loginLead: "登入後，已安裝的應用會顯示在這裡。點一下即可接入。",
       loginFail: "登入沒有完成。",
       loginWhy: "瀏覽器被關掉了，或 X6 沒有返回帳戶。選中的線路還在。",
@@ -65,7 +84,9 @@
       just: "已接入 ",
       minimize: "最小化", close: "關閉",
       relogin: "請重新登入以刷新餘額。",
-      orgDefault: "預設組織"
+      orgDefault: "預設組織",
+      cliTag: "CLI", appTag: "桌面應用", sharedTag: "CLI · 桌面應用通用",
+      noCommand: "找不到 {name} 的命令：請先安裝 CLI，或把它加入 PATH。"
     }
   };
 
@@ -78,17 +99,31 @@
   function say(key) { return (TEXT[lang()] || TEXT.en)[key]; }
 
   var GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-  var REFRESH = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 4v5h-5"/></svg>';
-  var PLUS = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>';
+  var REFRESH = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+  var LEFT = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  var MIN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 12h12"/></svg>';
+  var CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M17 7 7 17M7 7l10 10"/></svg>';
 
+  // The colour the glass shows. A real element, not ::before: the glass
+  // pictures the page from its elements.
+  var backdrop = document.createElement("div");
+  backdrop.id = "relayBg";
+  backdrop.innerHTML = "<i></i><i></i><i></i><i></i>";
+  document.body.appendChild(backdrop);
   var shell = document.createElement("div");
   shell.id = "relayShell";
   document.body.appendChild(shell);
+  function glassUp() {
+    if (typeof window.relayGlass === "function") try { window.relayGlass(shell); } catch (e) {}
+  }
   var home = null;
   var page = "home";
   var err = "";
   var signing = false;
   var just = "";
+  var justId = "";
   var linePick = "cn";
 
   function esc(s) {
@@ -127,16 +162,23 @@
   }
 
   function header(logged) {
-    var pay = logged
-      ? '<a class="rh-hbtn rh-pay" id="rhTopup" href="' + esc((home && home.console) || "https://console.x6.ai") + '">' + PLUS + '<span class="rh-hlabel">' + say("pay") + '</span></a>'
-      : "";
     var tools = logged
-      ? '<div class="rh-tools"><button class="rh-hbtn" id="rhRefresh" type="button" title="' + esc(say("refresh")) + '">' + REFRESH + '<span class="rh-hlabel">' + say("refresh") + '</span></button>' + pay
+      ? '<div class="rh-tools"><button class="rh-hbtn" id="rhRefresh" type="button" title="' + esc(say("refresh")) + '">' + REFRESH + '<span class="rh-hlabel">' + say("refresh") + '</span></button>'
         + '<button class="rh-hbtn" id="rhGear" type="button" title="' + esc(say("settings")) + '">' + GEAR + '<span class="rh-hlabel">' + say("settings") + '</span></button></div>'
       : "";
     return '<header class="rh-top"><img class="rh-mark" src="icons/x6-app.png" alt="" width="28" height="28">'
-      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc((home && home.version) || "") + '</span></div>'
+      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc(shortVer((home && home.version) || "")) + '</span></div>'
       + tools + caps() + '</header>';
+  }
+
+  // v0.1.24-relay reads v0.1.24 in the header; Settings shows it whole.
+  function shortVer(v) { return String(v).replace(/-relay$/, ""); }
+
+  // 60.78465 is drawn 60.78 with 465 quieter: cents are what people read.
+  function money(raw) {
+    var m = /^(-?[\d,]*)(?:\.(\d{0,2})(\d*))?$/.exec(String(raw == null ? "" : raw));
+    if (!raw || !m) return esc(raw || "—");
+    return esc(m[1] || "0") + (m[2] != null ? "." + esc(m[2]) : "") + (m[3] ? '<span class="rh-dec">' + esc(m[3]) + '</span>' : "");
   }
 
   // caps are the window's minimise and close. Close calls Window.Close,
@@ -145,8 +187,8 @@
   // WS_MINIMIZEBOX, which the main window keeps.
   function caps() {
     return '<div class="rh-win">'
-      + '<button type="button" class="rh-cap" data-cap="min" title="' + esc(say("minimize")) + '" aria-label="' + esc(say("minimize")) + '">&#xE921;</button>'
-      + '<button type="button" class="rh-cap rh-cap-close" data-cap="close" title="' + esc(say("close")) + '" aria-label="' + esc(say("close")) + '">&#xE8BB;</button>'
+      + '<button type="button" class="rh-cap" data-cap="min" title="' + esc(say("minimize")) + '" aria-label="' + esc(say("minimize")) + '">' + MIN + '</button>'
+      + '<button type="button" class="rh-cap rh-cap-close" data-cap="close" title="' + esc(say("close")) + '" aria-label="' + esc(say("close")) + '">' + CLOSE + '</button>'
       + '</div>';
   }
 
@@ -171,35 +213,49 @@
   // busy (the login still loading its model list behind the answer): a
   // connect that needs them waits disabled, then pullSession draws it on.
   function row(c, busy) {
-    var status, kind = "", label = "", act = "";
+    var meta = "", metaKind = "", kind = "", label = "", act = "";
     if (!c.installed) {
-      status = say("missing");
-      kind = "quiet"; label = say("download"); act = "dl";
+      kind = "quiet"; label = DL + say("download"); act = "dl";
     } else if (c.unsupported) {
-      status = say("unsupported");
+      meta = say("unsupported");
     } else if (c.drift) {
-      status = say("changed");
+      meta = say("changed"); metaKind = " warn";
       kind = "secondary"; label = say("again"); act = "reapply";
     } else if (!c.wired) {
-      status = say("off");
       kind = "primary"; label = say("connect"); act = "connect";
     } else {
-      status = say("connected");
       kind = "secondary"; label = say("open"); act = "open";
     }
-    var dot = c.wired && !c.drift ? "on" : (c.drift ? "warn" : "");
-    var ver = c.installed && c.version ? '<span class="rh-ver">' + esc(c.version) + '</span>' : "";
+    if (c.id === justId && c.wired && !c.drift) { meta = say("justNow"); metaKind = " ok"; }
+    else if (!meta && c.installed && c.version) meta = c.version;
     var btn = "";
     if (label) {
       if (act === "dl") btn = '<a class="rh-go quiet" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + label + '</a>';
       else btn = '<button class="rh-go ' + kind + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '"'
         + (busy && (act === "connect" || act === "reapply") ? " disabled" : "") + '>' + label + '</button>';
     }
-    return '<div class="rh-card' + (c.installed ? "" : " miss") + '">'
-      + '<div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div>'
-      + '<div><div class="rh-name">' + esc(c.name) + ver + '</div>'
-      + '<div class="rh-st"><i class="rh-dot ' + dot + '"></i>' + esc(status) + '</div></div>'
-      + btn + '</div>';
+    return '<div class="rh-row' + (c.id === justId ? " rh-new" : "") + '">'
+      + '<div class="rh-logo' + (/^(grok|xai|opencode|kimi|qoder|hermes|pi)$/.test(c.icon || "") ? " mono" : "") + '" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div>'
+      + '<span class="rh-name" title="' + esc(c.name) + '">' + esc(c.name) + '</span>'
+      + kindTag(c)
+      + (meta ? '<span class="rh-meta' + metaKind + '">' + esc(meta) + '</span>' : "")
+      + '<span class="rh-fill"></span>' + btn + '</div>';
+  }
+
+  // CLI or desktop app, from the card's kind: two cards can share a name
+  // (Codex), and a CLI-only card says so before it is opened.
+  function kindTag(c) {
+    // One config read by both the CLI and the desktop app.
+    if (c.shared) return '<span class="rh-kind" data-kind="shared">' + esc(say("sharedTag")) + '</span>';
+    if (c.kind !== "cli" && c.kind !== "app") return "";
+    return '<span class="rh-kind" data-kind="' + c.kind + '">' + esc(say(c.kind === "app" ? "appTag" : "cliTag")) + '</span>';
+  }
+
+  // Apps are grouped by what they need next: open, connect, or download.
+  function group(title, list, busy) {
+    if (!list.length) return "";
+    return '<div class="rh-group-apps"><div class="rh-sec"><b>' + title + '</b><span>' + list.length + '</span></div>'
+      + '<div class="rh-list">' + list.map(function (c) { return row(c, busy); }).join("") + '</div></div>';
   }
 
   function draw() {
@@ -212,34 +268,34 @@
     var top = header(logged);
     if (!logged) {
       var fail = err ? '<p class="rh-live" role="alert"><b>' + say("loginFail") + '</b> ' + say("loginWhy") + '</p>' : "";
-      shell.innerHTML = top + '<div class="rh-login"><p>' + say("loginLead") + '</p>' + fail
+      shell.innerHTML = top + '<div class="rh-body rh-center"><div class="rh-card-login">'
+        + '<img class="rh-bigmark" src="icons/x6-app.png" alt="" width="48" height="48">'
+        + '<h1>' + say("loginTitle") + '</h1><p>' + say("loginLead") + '</p>' + fail
         + '<div class="rh-field">' + say("line") + '</div><div class="rh-seg" id="rhLine">'
         + seg("cn", say("china")) + seg("global", say("global")) + seg("auto", say("auto"))
-        + '</div><div style="margin-top:16px"><button class="rh-go primary" id="rhLogin" type="button">'
+        + '</div><button class="rh-go primary" id="rhLogin" type="button"' + (signing ? " disabled" : "") + '>'
         + (err ? say("retry") : say("login")) + '</button></div></div>';
       wire();
+      glassUp();
       return;
     }
     var cards = home.cards || [];
-    var installed = cards.filter(function (c) { return c.installed; });
+    var on = cards.filter(function (c) { return c.installed && c.wired; });
+    var off = cards.filter(function (c) { return c.installed && !c.wired; });
     var missing = cards.filter(function (c) { return !c.installed; });
     var live = polite(err) ? '<div class="rh-live" role="alert">' + esc(polite(err)) + '</div>' : "";
     var again = s.needsLogin ? '<div class="rh-live" role="alert">' + esc(say("relogin")) + ' <button class="rh-go secondary" id="rhRelogin" type="button">' + say("login") + '</button></div>' : "";
-    var banner = just ? '<div class="rh-banner">' + esc(just) + '</div>' : "";
-    var narrow = '<div class="rh-acctline">' + accountHTML(s) + '</div>'
-      + '<div class="rh-body rh-rows">' + live + again + banner + cards.map(function (c) { return row(c, busy); }).join("") + '</div>';
-    var wide = '<div class="rh-wide">' + live + again + banner
-      + '<section class="rh-account"><div><div class="rh-org">' + accountHTML(s) + '</div><div class="rh-route">' + say("line") + ' ' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
-      + '<div class="rh-bal"><div class="rh-k">' + say("balance") + '</div><div class="rh-num">' + esc(s.balance || "—") + '<span>' + esc(s.currency || "USD") + '</span></div>'
-      + '<a class="rh-go primary" id="rhPayCard" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + '</a></div></section>'
-      + '<div class="rh-sec">' + say("installed") + '</div><div class="rh-grid">' + installed.map(function (c) { return row(c, busy); }).join("") + '</div>'
-      + (missing.length ? '<div class="rh-sec">' + say("missing") + '</div><div class="rh-missing">' + missing.map(function (c) {
-          return '<div class="rh-chip"><div class="rh-logo" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div><span>' + esc(c.name) + '</span>'
-            + '<a class="rh-go quiet" data-dl="' + esc(c.download) + '" href="' + esc(c.download) + '">' + say("download") + '</a></div>';
-        }).join("") + '</div>' : "")
+    var banner = just ? '<div class="rh-sr" role="status">' + esc(just) + '</div>' : "";
+    shell.innerHTML = top + '<div class="rh-body">'
+      + '<section class="rh-account"><div style="min-width:0">'
+      + '<div class="rh-num" title="' + esc(say("balance")) + '"><span class="rh-cur">' + esc(s.currency || "USD") + '</span>' + money(s.balance) + '</div>'
+      + '<div class="rh-acct"><span class="rh-orgtext">' + esc(orgLine(s)) + '</span></div></div>'
+      + '<a class="rh-pay" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + ARROW + '</a></section>'
+      + live + again + banner
+      + (cards.length ? '<section class="rh-panel rh-sheet">' + group(say("groupOn"), on, busy) + group(say("groupOff"), off, busy) + group(say("groupMissing"), missing, busy) + '</section>' : "")
       + '</div>';
-    shell.innerHTML = top + narrow + wide;
     wire();
+    glassUp();
   }
 
   function seg(value, label) {
@@ -251,26 +307,31 @@
     var s = home.session || {};
     var langs = [["system", say("follow")], ["zh", "简体中文"], ["zh-TW", "繁體中文"], ["en", "English"]];
     var cur = (window.bootPrefs && bootPrefs.lang) || "system";
-    shell.innerHTML = '<header class="rh-top"><button class="rh-back" id="rhBack" type="button">' + say("back") + '</button>'
-      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span><span class="rh-ver">' + esc(home.version || "") + '</span></div>'
+    function kv(k, v, cls) { return '<div class="rh-block"><div class="rh-k">' + k + '</div><div class="rh-v' + (cls || "") + '">' + v + '</div></div>'; }
+    var account = s.loggedIn
+      ? kv(say("org"), esc(orgName(s.org)), " rh-acct") + kv(say("line"), s.line === "global" ? say("global") : say("china"))
+        + kv("", '<button class="rh-out" id="rhOut" type="button">' + say("logout") + '</button>')
+      : kv(say("account"), esc(say("off")), " rh-acct");
+    shell.innerHTML = '<header class="rh-top"><button class="rh-back" id="rhBack" type="button">' + LEFT + say("settings") + '</button>'
+      + '<div class="rh-id"><span class="rh-word">Relay Launcher</span></div>'
       + caps() + '</header>'
-      + '<div class="rh-set"><h1>' + say("settings") + '</h1>'
-      + '<div class="rh-block"><div class="rh-k">' + say("version") + '</div><div class="rh-v">' + esc(home.version || "") + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("rules") + '</div><div class="rh-v">' + esc(home.rulesRevision || "") + '</div><div class="rh-credit">' + say("rulesNote") + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("line") + '</div><div class="rh-v">' + (s.line === "global" ? say("global") : say("china")) + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("language") + '</div><div class="rh-seg" id="rhLang">'
+      + '<div class="rh-body"><div class="rh-set"><h1>' + say("settings") + '</h1>'
+      + '<section class="rh-panel rh-sheet"><div class="rh-group"><h2>' + say("account") + '</h2>' + account + '</div>'
+      + '<div class="rh-group"><h2>' + say("language") + '</h2>'
+      + kv(say("uiLang"), '<div class="rh-seg" id="rhLang">'
       + langs.map(function (pair) {
           var on = cur === pair[0] ? " on" : "";
           var extra = pair[0] === "zh" ? ' lang="zh-CN"' : (pair[0] === "zh-TW" ? ' lang="zh-TW"' : "");
           return '<label class="' + on + '"' + extra + '><input type="radio" name="rhlang" value="' + pair[0] + '"' + (on ? " checked" : "") + '>' + pair[1] + '</label>';
-        }).join("")
-      + '</div><div class="rh-credit">' + say("langNote") + '</div></div>'
-      + '<div class="rh-block"><div class="rh-k">' + say("account") + '</div><div class="rh-v rh-acct">' + (s.loggedIn ? accountHTML(s) : esc(say("off"))) + '</div>'
-      + (s.loggedIn ? '<button class="rh-go secondary" id="rhOut" type="button" style="margin-top:8px">' + say("logout") + '</button>' : '')
-      + '</div>'
-      + '<div class="rh-block"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
-      + '</div>';
+        }).join("") + '</div>')
+      + '<div class="rh-credit">' + say("langNote") + '</div></div>'
+      + '<div class="rh-group"><h2>' + say("version") + '</h2>'
+      + kv(say("program"), esc(home.version || "")) + kv(say("rules"), esc(home.rulesRevision || ""))
+      + '<div class="rh-credit">' + say("rulesNote") + '</div></div></section>'
+      + '<div class="rh-foot"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
+      + '</div></div>';
     wire();
+    glassUp();
   }
 
   function cardBy(id) {
@@ -396,12 +457,23 @@
       if (c.link) { openURL(c.link); return; }
       call("relay/connect", { id: id }).then(function () {
         just = (lang() === "en" ? c.name + say("just") : say("just") + c.name);
+        justId = id;
         return refreshHome();
       });
       return;
     }
     if (act === "reapply") { call("relay/reapply", { id: id }).then(refreshHome); return; }
-    if (act === "open") { call("relay/open", { id: id, link: c.kind === "app" && c.link && !c.wired ? c.link : "" }); return; }
+    if (act === "open") {
+      if (window.relayFixture) return;
+      // A CLI with no program here says which card and what to do, in the
+      // window's language, not the server's sentence.
+      api("relay/open", { id: id, link: c.kind === "app" && c.link && !c.wired ? c.link : "" }).catch(function (e) {
+        var msg = (e && e.message) || String(e);
+        err = /command not found/i.test(msg) ? say("noCommand").replace("{name}", c.name) : polite(msg);
+        draw();
+      });
+      return;
+    }
   }
 
   // The WebView2 child window receives the click, so the parent's

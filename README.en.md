@@ -10,18 +10,20 @@ Log in once, then connect each app once. Requests go through the local gateway a
 
 [![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.23](https://img.shields.io/badge/release-v0.1.23--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.24](https://img.shields.io/badge/release-v0.1.24--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.23-relay**.
+The current Latest release is **v0.1.24-relay**.
 
 | | File | |
 | --- | --- | --- |
 | Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer. It installs WebView2 when that runtime is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip). Opening it installs WebView2 when the runtime is missing. |
 | macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | A universal binary (Apple silicon and Intel). Ad-hoc signature only. **Not** notarized by Apple. The first open may need Control-click → Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip). |
+
+In 0.1.24, three cards are added — Qoder CN CLI, Hermes Agent and Pi — and every card says whether it is a CLI or a desktop app. The Qoder CN desktop app alone counts as installed. Grok Build CLI with only a config and no program is no longer shown as connected, and opening a CLI that is missing names the command. The window has a liquid-glass look.
 
 In 0.1.23, four cards are added — Cline, Qoder, Qwen Code and Droid — together with every fix since v0.1.19: the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
 

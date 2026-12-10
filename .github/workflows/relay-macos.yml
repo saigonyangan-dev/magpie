@@ -1,8 +1,8 @@
 name: Relay Launcher macOS
 
 # Builds Relay Launcher as a real Mac app on a GitHub-hosted Mac.
-# The package version is v0.1.23-relay. This workflow does not upload:
-# v0.1.23-relay is not published yet, and these files must not be
+# The package version is v0.1.24-relay. This workflow does not upload:
+# v0.1.24-relay is not published yet, and these files must not be
 # attached to v0.1.17-relay.
 #
 # This is not .github/workflows/release.yml. Do not run that workflow.
@@ -38,5 +38,15 @@ jobs:
       - name: Leave the package unpublished
         run: |
           set -eu
-          echo "Built v0.1.23-relay. Not uploaded. v0.1.17-relay is left as it is."
+          echo "Built v0.1.24-relay. Not uploaded. v0.1.17-relay is left as it is."
           ls -l dist/RelayLauncher-macos.dmg dist/RelayLauncher-macos.zip dist/RelayLauncher-macos-SHA256SUMS.txt
+
+      - name: Keep the package as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelayLauncher-macos
+          path: |
+            dist/RelayLauncher-macos.dmg
+            dist/RelayLauncher-macos.zip
+            dist/RelayLauncher-macos-SHA256SUMS.txt
+          retention-days: 14

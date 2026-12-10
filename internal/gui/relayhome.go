@@ -174,7 +174,13 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 		}
 		run := agentCommand(a)
 		if run == "" {
-			fail(rw, fmt.Errorf("opening a terminal is only for the desktop app"))
+			name := a.Name
+			for _, s := range relayhome.Specs() {
+				if s.ID == in.ID {
+					name = s.Name
+				}
+			}
+			fail(rw, relayhome.ErrNoCommand(name, a.Bin))
 			return
 		}
 		if err := agentTerminal(run, a.Name, ""); err != nil {

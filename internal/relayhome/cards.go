@@ -1,6 +1,7 @@
 package relayhome
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -23,6 +24,7 @@ type Card struct {
 	Name        string   `json:"name"`
 	Icon        string   `json:"icon"`
 	Kind        string   `json:"kind"`
+	Shared      bool     `json:"shared,omitempty"`
 	Installed   bool     `json:"installed"`
 	Version     string   `json:"version,omitempty"`
 	Download    string   `json:"download,omitempty"`
@@ -71,7 +73,8 @@ func Build(version string, session x6harness.Status) Home {
 		if s.ID == "codex-app" && !app && cli {
 			continue
 		}
-		if s.ID == "codex" && !cli && app {
+		if s.ID == "codex" && app {
+			// One config: the app's card stands for both.
 			continue
 		}
 		if s.ID == "codex-app" && !app && !cli {
@@ -88,7 +91,7 @@ func Build(version string, session x6harness.Status) Home {
 
 func absent(s Spec) Card {
 	return Card{
-		ID: s.ID, Agent: AgentID(s), Name: s.Name, Icon: s.Icon, Kind: s.Kind,
+		ID: s.ID, Agent: AgentID(s), Name: s.Name, Icon: s.Icon, Kind: s.Kind, Shared: s.Shared,
 		Download: s.Download, Restore: s.Config == "fields",
 	}
 }
@@ -101,9 +104,18 @@ func cardFor(s Spec) Card {
 	}
 	switch {
 	case s.ID == "grok":
-		// The CLI lives under ~/.grok/bin before it has written a config,
-		// and a config left behind after uninstall is not the program.
-		c.Installed = grokProgram() || a.Detected()
+		// The CLI lives under ~/.grok/bin (or Homebrew's grok-build) before
+		// it has written a config. A config alone is not the program: the
+		// ~/.grok/config.toml that connecting writes, or one left behind
+		// after uninstall, made the card Connected with nothing to open.
+		c.Installed = grokProgram() || a.BinPath() != ""
+		c.Version = a.InstalledVersion()
+	case s.ID == "qoder-cn":
+		// The card is the CLI, qoderclicn. ~/.qoder-cn (the desktop app's
+		// status file, or a settings.json left behind) is no sign of it:
+		// with that alone the card read Connected and Open failed with
+		// command not found.
+		c.Installed = a.BinPath() != "" || a.InstalledVersion() != ""
 		c.Version = a.InstalledVersion()
 	case s.ID == "zcode":
 		c.Installed = zcodeProgram() || a.HasApp() || a.Detected()
@@ -133,9 +145,19 @@ func cardFor(s Spec) Card {
 	case s.Kind == "app":
 		c.Installed = a.HasApp() || a.AppVersion() != ""
 		c.Version = a.AppVersion()
+		// One config: the CLI alone is the agent installed too.
+		if !c.Installed && s.Shared && a.BinPath() != "" {
+			c.Installed = true
+			c.Version = a.InstalledVersion()
+		}
 	default:
 		c.Installed = !a.CLIMissing() && (a.BinPath() != "" || a.InstalledVersion() != "")
 		c.Version = a.InstalledVersion()
+		// One config: the desktop app alone is the agent installed too.
+		if !c.Installed && s.Shared && a.HasApp() {
+			c.Installed = true
+			c.Version = a.AppVersion()
+		}
 	}
 	if !c.Installed {
 		c.Version = ""
@@ -176,6 +198,17 @@ func cardFor(s Spec) Card {
 		c.Fast = &on
 	}
 	return c
+}
+
+// ErrNoCommand is what opening a CLI card says when its program is not
+// here: name is the card's, bin the command it runs ("" when the agent
+// finds its program by path only). It is not the desktop-only error,
+// which the window itself never hits.
+func ErrNoCommand(name, bin string) error {
+	if bin == "" {
+		return fmt.Errorf("%s: command not found. Install the CLI, or add it to PATH", name)
+	}
+	return fmt.Errorf("%s: command not found (%s). Install the CLI, or add it to PATH", name, bin)
 }
 
 func fileExists(path string) bool {
