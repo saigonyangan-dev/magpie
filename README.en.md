@@ -4,84 +4,89 @@
 
 <div align="center">
 
-Connect the coding apps already on this computer to one [x6.ai](https://x6.ai) account.
+Connect the coding apps already installed on this computer to one [x6.ai](https://x6.ai) account.
 
-Log in once, then connect each app once. Requests go through the local gateway at `127.0.0.1:3426`.
+Sign in once, then click Connect on each app. Requests go through the local gateway at `127.0.0.1:3426`.
 
-[![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
-[![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.23](https://img.shields.io/badge/release-v0.1.23--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-installer-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
+[![macOS](https://img.shields.io/badge/macOS-disk_image-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
+[![v0.1.24d](https://img.shields.io/badge/release-v0.1.24d--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.23-relay**.
+The current Latest release is **v0.1.24d-relay**.
 
 | | File | |
 | --- | --- | --- |
-| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer. It installs WebView2 when that runtime is missing. The portable zip is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip). Opening it installs WebView2 when the runtime is missing. |
-| macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg) | A universal binary (Apple silicon and Intel). Ad-hoc signature only. **Not** notarized by Apple. The first open may need Control-click → Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.zip). |
+| Windows | [RelayLauncher-Setup.exe](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe) | The installer, recommended. It installs WebView2 when that runtime is missing. The portable build is [RelayLauncher-windows-amd64.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-windows-amd64.zip). |
+| macOS | [RelayLauncher-macos.dmg](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg) | Universal (Apple silicon and Intel). Ad-hoc signature only, **not** notarized by Apple. The first time, Control-click Relay Launcher in Applications and choose Open. The app zip is [RelayLauncher-macos.zip](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.zip). |
 
-In 0.1.23, four cards are added — Cline, Qoder, Qwen Code and Droid — together with every fix since v0.1.19: the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
+Both systems' files are on [Latest](https://github.com/saigonyangan-dev/magpie/releases/latest); the release page lists every file's SHA-256.
 
-The Windows packages are on [Latest](https://github.com/saigonyangan-dev/magpie/releases/latest). The macOS files remain on [v0.1.17-relay](https://github.com/saigonyangan-dev/magpie/releases/tag/v0.1.17-relay).
+### Automatic updates
+
+From v0.1.24d, Relay Launcher checks for a new version itself: on start, then every 6 hours. When one is out, the home screen shows **Update and restart**, and a system notification appears while the window is in the tray or menu bar. One click downloads, verifies and installs it in place, then restarts in a few seconds. No more downloading the installer by hand. Settings → Updates has **Check now**.
+
+The update manifest is signed with a dedicated release key, and each file's SHA-256 is checked before installing; anything that does not match is not installed. 0.1.23 and earlier have no updater, so install v0.1.24d by hand once. On macOS, keep the app in Applications so it can replace itself.
+
+### Recent changes
+
+- **0.1.24d**: built-in automatic updates; new Qoder CN CLI, Hermes Agent and Pi cards; every card says CLI or Desktop app, and apps whose CLI and desktop app share one config are marked "CLI · Desktop app"; Codex is one card; new liquid-glass look.
+- **0.1.23**: new Cline, Qoder, Qwen Code and Droid cards, plus fixes for the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
 
 ## Main window
 
-The 0.1.17 main window. Installed apps can be connected. An app that is not installed gets its vendor's download page.
+The v0.1.24d main window. Connected apps open directly; installed ones connect with one click; missing ones link to their vendor's download page.
 
 | 简体中文 | English |
 | --- | --- |
-| <img src="docs/relay/main-zh.png" width="420" alt="Relay Launcher 0.1.17 Simplified Chinese main window: Codex and Claude connected"> | <img src="docs/relay/main-en.png" width="420" alt="Relay Launcher 0.1.17 English main window: Codex and Claude connected"> |
+| <img src="docs/relay/main-zh.png" width="420" alt="Relay Launcher 0.1.24d Simplified Chinese main window"> | <img src="docs/relay/main-en.png" width="420" alt="Relay Launcher 0.1.24d English main window"> |
 
 ## How to
 
 1. Install the Windows or macOS package above and open Relay Launcher.
-2. Click **Log in**. The browser opens x6.ai. Relay Launcher keeps the device key; you do not paste it. Before login you can pick a route: China, Global, or Auto.
-3. Install the coding app you want. On a row that is not installed, **Download** opens that vendor's own page.
-4. Back in Relay Launcher, click **Connect** on an installed app. That writes the app's config at the local gateway, so the app uses the x6.ai account you signed in with.
-5. A connected app has **Open**. If the config was changed somewhere else, the button becomes **Connect again**.
+2. Click **Sign in**. Your browser opens x6.ai; after you sign in, the key stays on this computer, with nothing to paste. Before signing in you can pick a line: China, Global or Auto.
+3. Install the coding apps you want first. Under Not installed, **Download** opens the vendor's own page.
+4. Back in Relay Launcher, click **Connect** on an app under Installed, not connected. It points that app's config at the local gateway, and from then on the app uses the x6.ai account you signed in with.
+5. Click **Open** on a connected app. If its config was changed elsewhere, the button becomes **Reconnect**.
 
-Closing the window does not quit. On Windows, close hides to the tray. On macOS, close hides to the menu-bar icon, and minimize goes to the Dock. Quit is on the tray or the menu, not on the window's close button.
+Closing the window does not quit. On Windows it goes to the tray; on macOS to the menu bar icon, and minimize goes to the Dock. Quit is in the tray or menu.
 
-## Apps with one-click connect
+## Apps you can connect
 
-These 17 cards are the whole main screen, in the program's order. Each one connects in one click, except Cherry Studio: that card opens an import link and does not write the database.
+The main window groups apps as Connected / Installed, not connected / Not installed. Every card says **CLI** or **Desktop app**; apps whose CLI and desktop app share one config are marked **CLI · Desktop app**, count as installed when either is present, and one Connect covers both.
 
-No card is detect-only.
+Every card connects in one click except Cherry Studio, which opens its own import link and does not write its database.
 
-The shared steps are: install the app, open Relay Launcher, sign in to x6, then click Connect.
+| App | Type | Where it is found | What Connect does |
+| --- | --- | --- | --- |
+| Codex | CLI · Desktop app | Desktop: Codex from the Microsoft Store on Windows; `ChatGPT.app` or `Codex.app` (`com.openai.codex`) on macOS. CLI: `codex` on `PATH`. | Writes `~/.codex/config.toml`, shared by both. One card when the desktop app is installed. |
+| Claude | Desktop app | Windows: Claude from the Microsoft Store / MSIX. macOS: `Claude.app`. | Points Claude Desktop at the local gateway. |
+| Claude Code | CLI | `claude` on `PATH`. | Writes `~/.claude/settings.json`. |
+| Hermes Agent | CLI · Desktop app | `hermes` on `PATH`. | Writes Hermes's config, shared by the CLI and desktop app. |
+| Pi | CLI | `pi` on `PATH`. | Writes Pi's model config. |
+| Antigravity | Desktop app | Windows: the per-user install. macOS: `Antigravity.app`. | Points its gateway address at this computer. |
+| WorkBuddy | Desktop app | macOS: `WorkBuddy.app` (`com.tencent.workbuddy.mac`). Windows: the data folder `~/.workbuddy` (or `WORKBUDDY_CONFIG_DIR`). | Writes its model list; requests go through the local gateway. |
+| DeepSeek Harness | CLI · Desktop app | Windows: the per-user install. macOS: `DeepSeek Harness.app`. | Writes its routes, Chat Completions by default. |
+| Gemini CLI | CLI | Gemini CLI on `PATH`. | Writes `~/.gemini/settings.json`. |
+| Kimi Code | CLI · Desktop app | Kimi Code on `PATH`. | Writes `~/.kimi/config.toml`. |
+| OpenCode | CLI · Desktop app | OpenCode on `PATH`. | Writes `opencode.json` (usually `~/.config/opencode/`). |
+| Cherry Studio | Desktop app | Always shown. On macOS, `Cherry Studio.app`. | **Does not write its database.** Opens `cherrystudio://providers/api-keys`. |
+| Grok Build CLI | CLI | `grok` in `~/.grok/bin` or on `PATH`. Not the Grok chat app. A config with no program does not count as connected. | Writes `~/.grok/config.toml`. |
+| ZCode | Desktop app | Windows: `%LOCALAPPDATA%\Programs\ZCode\ZCode.exe`. macOS: `ZCode.app`. | Writes `~/.zcode/v2/config.json` and `provider_config.json`. |
+| Cline | CLI | `cline` on `PATH`, data folder `~/.cline`. | Writes `~/.cline/data/settings/providers.json` and `models.json`. |
+| Qoder CLI | CLI | The Qoder command on `PATH`, or `~/.qoder`. | Writes `~/.qoder/settings.json`. |
+| Qoder CN CLI | CLI | The `qoderclicn` command. A `~/.qoder-cn` folder alone does not count as installed. | Writes `~/.qoder-cn/settings.json`. |
+| Qwen Code | CLI | `qwen` on `PATH`. | Writes `~/.qwen/settings.json`. |
+| Droid | CLI · Desktop app | `droid` on `PATH` (Factory). | Writes `~/.factory/settings.json`. |
 
-| App | Where it is found | What Connect does |
-| --- | --- | --- |
-| Codex (desktop app) | Windows: the Codex app from the Microsoft Store. macOS: `ChatGPT.app` or `Codex.app`, bundle id `com.openai.codex`. The ChatGPT chat app of the same name is not this one. | Writes `~/.codex/config.toml`, the same file the Codex CLI uses. |
-| Claude | Windows: Claude from the Microsoft Store / MSIX, not an exe under Programs. macOS: `Claude.app` in `/Applications` or `~/Applications`. | Points Claude Desktop at the local gateway. |
-| Claude Code | Windows and macOS: the `claude` command on `PATH`. | Writes `~/.claude/settings.json`. |
-| Codex (CLI) | Windows and macOS: the `codex` command on `PATH`. | Writes the same `~/.codex/config.toml`. |
-| Antigravity | Windows: the per-user Antigravity install. macOS: `Antigravity.app`. | Points Antigravity's gateway at this computer. |
-| WorkBuddy | macOS: `WorkBuddy.app` only (`com.tencent.workbuddy.mac`). A data folder left behind after the app is trashed does not count. Windows: the data folder `~/.workbuddy` (or `WORKBUDDY_CONFIG_DIR`) counts; there is no separate install-path check. | Writes WorkBuddy's model list so requests use the local gateway. |
-| DeepSeek Harness | Windows: the per-user DeepSeek Harness install. macOS: `DeepSeek Harness.app`, including one folder down inside Applications. | Writes its routes. The default route is Chat Completions. |
-| Gemini CLI | Windows and macOS: Gemini CLI on `PATH`. | Writes `~/.gemini/settings.json`. |
-| Kimi Code | Windows and macOS: Kimi Code on `PATH`. | Writes `~/.kimi/config.toml`. |
-| OpenCode | Windows and macOS: OpenCode on `PATH`. | Writes OpenCode's `opencode.json` (usually `~/.config/opencode/`). |
-| Cherry Studio | This card is always shown. On macOS the app is `Cherry Studio.app`. Connect does not wait until an install is found. | **Does not write the database.** Opens Cherry Studio's own provider link, `cherrystudio://providers/api-keys`. Disconnect does not restore a database. |
-| Grok Build | Windows and macOS: `grok` under `~/.grok/bin`, or that command on `PATH`. This is not the Grok chat app. | Writes `~/.grok/config.toml`. |
-| ZCode | Windows: `%LOCALAPPDATA%\Programs\ZCode\ZCode.exe`. macOS: `ZCode.app` in `/Applications` or `~/Applications` (the executable is `Contents/MacOS/ZCode`). After it has written config, `~/.zcode` also counts as installed. | Writes both `~/.zcode/v2/config.json` and `provider_config.json`. |
-| Cline | Windows and macOS: the `cline` command on `PATH`, data folder `~/.cline`. | Writes `~/.cline/data/settings/providers.json` and a `models.json` beside it. |
-| Qoder | Windows and macOS: the Qoder command on `PATH`, or `~/.qoder` (the CN build uses `~/.qoder-cn`). | Writes `~/.qoder/settings.json`. |
-| Qwen Code | Windows and macOS: the `qwen` command on `PATH` (a Gemini CLI fork). | Writes `~/.qwen/settings.json`. |
-| Droid | Windows and macOS: the `droid` command on `PATH` (Factory CLI). | Writes `~/.factory/settings.json`. |
-
-The two Codex cards do not both appear for no reason. Only the desktop app is shown when only that is installed, only the CLI when only that is installed, both when both are installed, and only the desktop card (as not installed) when neither is.
-
-Opened from the Finder or the Dock, the Mac app also reads the login shell's `PATH`, so a CLI installed with Homebrew or npm can still be found.
+Opened from the Finder or the Dock, the Mac app also reads the login shell's `PATH`, so a CLI installed with Homebrew or npm is still found.
 
 ## Language
 
-When the system language is any `zh-*`, the window is Chinese: `zh-TW`, `zh-HK`, and `zh-Hant` are Traditional, and other Chinese tags are Simplified. Every other system language is English.
-
-Settings can override that. In 0.1.17 the four choices are **Follow Windows**, **简体中文**, **繁體中文**, and **English**. On macOS the first label still says Follow Windows; it still reads the system language. A saved Simplified, Traditional, or English choice wins.
+When the system language is any `zh-*`, the window is Chinese: `zh-TW`, `zh-HK` and `zh-Hant` are Traditional, other Chinese tags Simplified. Every other system language is English. Settings → Language can set **Follow system**, **简体中文**, **繁體中文** or **English**.
 
 ## Where files live
 
@@ -91,7 +96,7 @@ Settings can override that. In 0.1.17 the four choices are **Follow Windows**, *
 | Log | `%LOCALAPPDATA%\relay-launcher\logs` | `~/Library/Logs/relay-launcher` |
 | Gateway | `127.0.0.1:3426` | `127.0.0.1:3426` |
 
-Rules are signed. A file that verifies takes effect at once, with no reinstall.
+Capability rules are signed. A file that verifies takes effect at once, with no reinstall; new versions of the program itself arrive through the automatic updates above.
 
 ---
 
