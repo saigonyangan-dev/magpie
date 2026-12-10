@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "0.1.24d",
+  "tag": "relay-v0.1.24d",
+  "date": "2026-12-10",
+  "notes": {
+    "en": "Built-in auto update: new versions are announced in the app; click Update and restart.",
+    "zh": "内置自动更新：以后有新版会自动提醒，点「升级并重启」即可。"
+  },
+  "assets": {
+    "darwin": {
+      "name": "RelayLauncher-macos.zip",
+      "size": 93241119,
+      "sha256": "21e348ff563df7cfc0d2c6ebb4488210100d97085d1999640abba70b03eea52b",
+      "urls": [
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.24d/RelayLauncher-macos.zip"
+      ]
+    },
+    "windows": {
+      "name": "RelayLauncher-Setup.exe",
+      "size": 52947698,
+      "sha256": "ece545381b5e4f9f2b5118a530a81ef885b797bbf16727fd71f91bd20436693c",
+      "urls": [
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.24d/RelayLauncher-Setup.exe"
+      ]
+    }
+  }
+}
