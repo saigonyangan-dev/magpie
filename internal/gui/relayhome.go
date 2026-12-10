@@ -15,6 +15,7 @@ import (
 )
 
 func relayHomeRoutes(mux *http.ServeMux, w Windows) {
+	relayUpdateRoutes(mux, w)
 	mux.HandleFunc("GET /api/relay/home", func(rw http.ResponseWriter, r *http.Request) {
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})

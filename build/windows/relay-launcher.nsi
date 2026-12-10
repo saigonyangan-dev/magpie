@@ -33,6 +33,13 @@ ShowUninstDetails show
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
+
+; /UPDATE is the in-app update (internal/relayupdate): setup runs silently
+; (/S) over the folder the app runs from (/D), waits for the old
+; RelayLauncher.exe to be released, keeps the user's shortcuts as they
+; are, and starts the new version when it is done.
+Var IsUpdate
 
 ; Evergreen WebView2 client guid. A non-empty pv other than 0.0.0.0 means
 ; the runtime is installed (same rule as gui.webView2PVInstalled).
@@ -206,6 +213,41 @@ LangString RL_SEC_DESK_DESC ${LANG_TRADCHINESE} "在桌面放一個 Relay Launch
 ; Anything that is not Chinese is English.
 Function .onInit
   Call RelayPickLanguage
+  StrCpy $IsUpdate "0"
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $IsUpdate "1"
+  ${EndIf}
+FunctionEnd
+
+; The app quits right after it starts setup. Wait up to 30 s until its
+; program file can be opened for writing.
+Function WaitForOldApp
+  ${IfNot} ${FileExists} "$INSTDIR\RelayLauncher.exe"
+    Return
+  ${EndIf}
+  StrCpy $8 0
+  wait_old:
+    ClearErrors
+    FileOpen $9 "$INSTDIR\RelayLauncher.exe" a
+    ${IfNot} ${Errors}
+      FileClose $9
+      Return
+    ${EndIf}
+    IntOp $8 $8 + 1
+    ${If} $8 > 60
+      Return
+    ${EndIf}
+    Sleep 500
+    Goto wait_old
+FunctionEnd
+
+Function .onInstSuccess
+  ${If} $IsUpdate == "1"
+    Exec '"$INSTDIR\RelayLauncher.exe"'
+  ${EndIf}
 FunctionEnd
 
 Function un.onInit
@@ -249,6 +291,9 @@ FunctionEnd
 Section "$(RL_SEC_APP)" SecProgram
   SectionIn RO
   Call EnsureWebView2
+  ${If} $IsUpdate == "1"
+    Call WaitForOldApp
+  ${EndIf}
   SetOutPath $INSTDIR
   File "${ROOT}/dist/relay/RelayLauncher.exe"
   File "${ROOT}/dist/relay/RelayLauncher.com"
@@ -268,6 +313,11 @@ SectionEnd
 
 ; Selected by default, so a silent install (/S) creates it too.
 Section "$(RL_SEC_DESK)" SecDesktop
+  ; an update leaves a desktop shortcut the user removed removed
+  ${If} $IsUpdate == "1"
+  ${AndIfNot} ${FileExists} "$DESKTOP\Relay Launcher.lnk"
+    Return
+  ${EndIf}
   CreateDirectory "$DESKTOP"
   CreateShortcut "$DESKTOP\Relay Launcher.lnk" "$INSTDIR\RelayLauncher.exe" "" "$INSTDIR\RelayLauncher.exe" 0
 SectionEnd

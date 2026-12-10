@@ -180,6 +180,7 @@ func (h *host) watchAlerts() {
 		}
 	}
 	notifyProblem = n.problem
+	relayUpdateNotify = func(title, body string) { n.sendAs("relay-update-", title, body) }
 	go func() {
 		<-h.ready
 		// set before this run: asked now, so Settings can say if it was refused

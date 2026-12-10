@@ -40,7 +40,11 @@
       relogin: "Sign in again to refresh the balance.",
       orgDefault: "Default organization",
       cliTag: "CLI", appTag: "Desktop app", sharedTag: "CLI · Desktop app",
-      noCommand: "{name} is not installed here: install its CLI, or add it to PATH."
+      noCommand: "{name} is not installed here: install its CLI, or add it to PATH.",
+      updAvail: "Version {v} is available.", updGo: "Update and restart", updDl: "Downloading the update… {p}%",
+      updInst: "Installing. Relay Launcher restarts in a moment.", updFail: "The update did not finish.", updRetry: "Try again",
+      updLabel: "Updates", updCheck: "Check now", updLatest: "Up to date", updChecking: "Checking…", updNew: "{v} available",
+      updNote: "Checks for a new version on start and every 6 hours. The update installs in place; no setup to download."
     },
     zh: {
       loginTitle: "登录 X6",
@@ -63,7 +67,11 @@
       relogin: "请重新登录以刷新余额。",
       orgDefault: "默认组织",
       cliTag: "CLI", appTag: "桌面应用", sharedTag: "CLI · 桌面应用通用",
-      noCommand: "未找到 {name} 的命令：请先安装 CLI，或把它加入 PATH。"
+      noCommand: "未找到 {name} 的命令：请先安装 CLI，或把它加入 PATH。",
+      updAvail: "新版本 {v} 已发布。", updGo: "升级并重启", updDl: "正在下载新版本… {p}%",
+      updInst: "正在安装，马上自动重启。", updFail: "升级没有完成。", updRetry: "重试",
+      updLabel: "升级", updCheck: "检查更新", updLatest: "已是最新", updChecking: "正在检查…", updNew: "有新版本 {v}",
+      updNote: "启动时和每 6 小时自动检查新版本。升级在本机直接完成，不用重新下载安装包。"
     },
     "zh-TW": {
       loginTitle: "登入 X6",
@@ -86,7 +94,11 @@
       relogin: "請重新登入以刷新餘額。",
       orgDefault: "預設組織",
       cliTag: "CLI", appTag: "桌面應用", sharedTag: "CLI · 桌面應用通用",
-      noCommand: "找不到 {name} 的命令：請先安裝 CLI，或把它加入 PATH。"
+      noCommand: "找不到 {name} 的命令：請先安裝 CLI，或把它加入 PATH。",
+      updAvail: "新版本 {v} 已發佈。", updGo: "升級並重新啟動", updDl: "正在下載新版本… {p}%",
+      updInst: "正在安裝，馬上自動重新啟動。", updFail: "升級沒有完成。", updRetry: "重試",
+      updLabel: "升級", updCheck: "檢查更新", updLatest: "已是最新", updChecking: "正在檢查…", updNew: "有新版本 {v}",
+      updNote: "啟動時和每 6 小時自動檢查新版本。升級在本機直接完成，不用重新下載安裝程式。"
     }
   };
 
@@ -125,6 +137,7 @@
   var just = "";
   var justId = "";
   var linePick = "cn";
+  var upd = (window.relayFixture && window.relayFixture.update) || null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -258,6 +271,38 @@
       + '<div class="rh-list">' + list.map(function (c) { return row(c, busy); }).join("") + '</div></div>';
   }
 
+  // The app's own update (relayupdate): a line under the balance while a
+  // new version is offered, downloading or installing.
+  function updPct(u) { return u && u.total > 0 ? Math.min(100, Math.floor(u.done * 100 / u.total)) : 0; }
+  function updLine(u) {
+    if (!u || !u.supported) return "";
+    var v = "v" + esc(u.latest || "");
+    if (u.state === "available") return '<div class="rh-upd" role="status"><span>' + say("updAvail").replace("{v}", v) + '</span><button class="rh-go secondary" id="rhUpd" type="button">' + say("updGo") + '</button></div>';
+    if (u.state === "downloading") return '<div class="rh-upd" role="status"><span>' + say("updDl").replace("{p}", updPct(u)) + '</span><i class="rh-updbar"><b style="width:' + updPct(u) + '%"></b></i></div>';
+    if (u.state === "installing") return '<div class="rh-upd" role="status"><span>' + say("updInst") + '</span></div>';
+    if (u.state === "error" && u.latest && u.latest !== u.current) return '<div class="rh-upd" role="alert"><span>' + say("updFail") + '</span><button class="rh-go secondary" id="rhUpd" type="button">' + say("updRetry") + '</button></div>';
+    return "";
+  }
+  function updKey(u) { u = u || {}; return [u.state, u.latest, updPct(u), u.error].join("\n"); }
+  function pullUpdate() {
+    if (window.relayFixture || !home) return;
+    api("relay/update").then(function (u) {
+      if (updKey(u) === updKey(upd)) return;
+      upd = u;
+      draw();
+    }).catch(function () {});
+  }
+  function startUpdate() {
+    if (window.relayFixture) return;
+    api("relay/update/install", {}).then(function (u) { upd = u; draw(); }).catch(function () {});
+  }
+  function checkUpdate() {
+    if (window.relayFixture) return;
+    upd = Object.assign({}, upd || {}, { state: "checking" });
+    draw();
+    api("relay/update/check", {}).then(function (u) { upd = u; draw(); }).catch(function () {});
+  }
+
   function draw() {
     shell.hidden = false;
     if (!home) { shell.innerHTML = header(false); return; }
@@ -291,7 +336,7 @@
       + '<div class="rh-num" title="' + esc(say("balance")) + '"><span class="rh-cur">' + esc(s.currency || "USD") + '</span>' + money(s.balance) + '</div>'
       + '<div class="rh-acct"><span class="rh-orgtext">' + esc(orgLine(s)) + '</span></div></div>'
       + '<a class="rh-pay" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + ARROW + '</a></section>'
-      + live + again + banner
+      + updLine(upd) + live + again + banner
       + (cards.length ? '<section class="rh-panel rh-sheet">' + group(say("groupOn"), on, busy) + group(say("groupOff"), off, busy) + group(say("groupMissing"), missing, busy) + '</section>' : "")
       + '</div>';
     wire();
@@ -327,11 +372,29 @@
       + '<div class="rh-credit">' + say("langNote") + '</div></div>'
       + '<div class="rh-group"><h2>' + say("version") + '</h2>'
       + kv(say("program"), esc(home.version || "")) + kv(say("rules"), esc(home.rulesRevision || ""))
-      + '<div class="rh-credit">' + say("rulesNote") + '</div></div></section>'
+      + '<div class="rh-credit">' + say("rulesNote") + '</div></div>'
+      + updSettings() + '</section>'
       + '<div class="rh-foot"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
       + '</div></div>';
     wire();
     glassUp();
+  }
+
+  function updSettings() {
+    var u = upd || {};
+    if (u.supported === false) return "";
+    var st = u.state === "checking" ? say("updChecking")
+      : u.state === "available" ? say("updNew").replace("{v}", "v" + esc(u.latest || ""))
+      : u.state === "downloading" ? say("updDl").replace("{p}", updPct(u))
+      : u.state === "installing" ? say("updInst")
+      : u.state === "error" ? say("updFail")
+      : u.state === "latest" ? say("updLatest") : "";
+    var btn = u.state === "available" || (u.state === "error" && u.latest && u.latest !== u.current)
+      ? '<button class="rh-go secondary" id="rhUpd" type="button">' + say("updGo") + '</button>'
+      : '<button class="rh-go quiet" id="rhUpdCheck" type="button"' + (u.state === "checking" || u.state === "downloading" || u.state === "installing" ? " disabled" : "") + '>' + say("updCheck") + '</button>';
+    return '<div class="rh-group"><h2>' + say("updLabel") + '</h2>'
+      + '<div class="rh-block"><div class="rh-k">' + esc(st) + '</div><div class="rh-v">' + btn + '</div></div>'
+      + '<div class="rh-credit">' + say("updNote") + '</div></div>';
   }
 
   function cardBy(id) {
@@ -339,6 +402,10 @@
   }
 
   function wire() {
+    var updBtn = document.getElementById("rhUpd");
+    if (updBtn) updBtn.onclick = function () { updBtn.disabled = true; startUpdate(); };
+    var updCheck = document.getElementById("rhUpdCheck");
+    if (updCheck) updCheck.onclick = checkUpdate;
     ["rhTopup", "rhPayCard"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.onclick = function (e) { e.preventDefault(); openURL(el.getAttribute("href")); };
@@ -507,4 +574,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startHome);
   startHome();
   setInterval(pullSession, 2000);
+  setInterval(pullUpdate, 1500);
 })();

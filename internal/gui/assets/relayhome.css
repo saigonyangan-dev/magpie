@@ -333,3 +333,11 @@ html.relay-on[data-theme="dark"] .rh-logo.mono { filter: invert(1); }
   .rh-body > *, .rh-set > * { max-width: 720px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   .rh-body > .rh-set { max-width: none; }
 }
+
+/* The app's own update: one quiet line under the balance. The yellow
+   accent stays for Connect and Recharge. */
+.rh-upd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; padding: 0 8px; color: var(--ink, inherit); }
+.rh-upd > span { flex: 1 1 auto; min-width: 0; }
+.rh-updbar { flex: 1 1 100%; height: 3px; border-radius: 2px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+.rh-updbar > b { display: block; height: 100%; background: currentColor; opacity: .55; transition: width .3s ease; }
+html.relay-on[data-theme="dark"] .rh-updbar { background: rgba(255, 255, 255, .12); }

@@ -96,7 +96,7 @@ Settings stay in ~/.config/relay-launcher. The log is ~/Library/Logs/relay-launc
 The gateway listens on 127.0.0.1:3426.
 The window follows the Mac's preferred language: any Chinese (zh-*) is Chinese, and every other language is English. Settings can switch that: Follow system / 简体中文 / 繁體中文 / English.
 relay-rules.json in the app is the signed rules copy shipped with this build. The launcher uses the copy embedded in the binary, then a newer signed copy from GitHub when that file verifies, then x6.ai when that address is still configured.
-This build does not replace itself from an update feed.
+Relay Launcher checks for a new version on start and every 6 hours, and updates itself in place after you click Update and restart. Keep the app in Applications so it can replace itself.
 Built on magpie (MIT), © yetone.
 
 简体中文
@@ -107,7 +107,7 @@ Built on magpie (MIT), © yetone.
 网关监听 127.0.0.1:3426。
 窗口跟随 Mac 的首选语言：任何中文（zh-*）显示中文，其他语言显示英文。可以在设置里切换：跟随系统 / 简体中文 / 繁體中文 / English。
 应用里的 relay-rules.json 是随此版本附带的已签名规则。启动器使用嵌在程序里的副本，校验通过后使用 GitHub 上更新的签名副本，再使用仍配置着的 x6.ai 地址。
-此版本不会从更新源自行替换。
+Relay Launcher 启动时和每 6 小时检查新版本，点「升级并重启」后在本机直接升级。请把应用放在“应用程序”里，以便它能替换自己。
 基于 magpie（MIT），© yetone。
 
 繁體中文
@@ -118,7 +118,7 @@ Built on magpie (MIT), © yetone.
 閘道監聽 127.0.0.1:3426。
 視窗跟隨 Mac 的偏好語言：任何中文（zh-*）顯示中文，其他語言顯示英文。可以在設定裡切換：跟隨系統 / 简体中文 / 繁體中文 / English。
 應用程式裡的 relay-rules.json 是隨此版本附帶的已簽名規則。啟動器使用嵌在程式裡的複本，驗證通過後使用 GitHub 上更新的簽名複本，再使用仍設定著的 x6.ai 位址。
-此版本不會從更新來源自行替換。
+Relay Launcher 啟動時和每 6 小時檢查新版本，點「升級並重新啟動」後在本機直接升級。請把應用程式放在「應用程式」裡，以便它能替換自己。
 基於 magpie（MIT），© yetone。
 EOF
 
