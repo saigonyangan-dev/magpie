@@ -10,13 +10,13 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.24](https://img.shields.io/badge/release-v0.1.24--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.24d](https://img.shields.io/badge/release-v0.1.24d--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.24-relay**。
+当前 Latest 版本是 **v0.1.24d-relay**。
 
 | | 文件 | |
 | --- | --- | --- |

@@ -10,13 +10,13 @@ Log in once, then connect each app once. Requests go through the local gateway a
 
 [![Windows](https://img.shields.io/badge/Windows-Setup.exe-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-DMG-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/download/v0.1.17-relay/RelayLauncher-macos.dmg)
-[![v0.1.24](https://img.shields.io/badge/release-v0.1.24--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.24d](https://img.shields.io/badge/release-v0.1.24d--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.24-relay**.
+The current Latest release is **v0.1.24d-relay**.
 
 | | File | |
 | --- | --- | --- |
