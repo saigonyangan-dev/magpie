@@ -51,7 +51,9 @@ jobs:
           retention-days: 14
 
   macos:
-    runs-on: macos-latest
+    # Intel: GitHub's arm64 Macs were out of capacity on 2026-12-10. The
+    # script builds arm64 and amd64 either way and joins them with lipo.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
