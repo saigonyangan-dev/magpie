@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"time"
 
@@ -45,6 +46,7 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 				return
 			}
 		}
+		relayRestart(a)
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})
 	mux.HandleFunc("POST /api/relay/reapply", func(rw http.ResponseWriter, r *http.Request) {
@@ -61,6 +63,7 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 			fail(rw, err)
 			return
 		}
+		relayRestart(a)
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})
 	mux.HandleFunc("POST /api/relay/disconnect", func(rw http.ResponseWriter, r *http.Request) {
@@ -217,4 +220,24 @@ func kindOf(id string) string {
 		}
 	}
 	return ""
+}
+
+// relayRestart ends the agent's running copies right after Connect or
+// Reconnect, as the product owner asked (2026-12-10): a copy already
+// running read its config at start and keeps its old endpoint. The desktop
+// app opens again by itself; a CLI that was running gets a new terminal.
+func relayRestart(a *agent.Agent) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+		defer cancel()
+		r := agent.ForceRestart(ctx, a.ID)
+		if r.Ended > 0 {
+			log.Printf("relay: restarted %s: ended %d, app %v, cli %v %s", a.ID, r.Ended, r.App, r.CLI, r.Err)
+		}
+		if r.CLI {
+			if run := agentCommand(a); run != "" {
+				_ = agentTerminal(run, a.Name, "")
+			}
+		}
+	}()
 }
