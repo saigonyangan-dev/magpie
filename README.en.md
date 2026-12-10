@@ -33,7 +33,7 @@ The update manifest is signed with a dedicated release key, and each file's SHA-
 
 ### Recent changes
 
-- **0.1.25**: after Connect or Reconnect, any running copy of that app (desktop and CLI) is force-quit right away; the desktop app opens again and a CLI gets a new terminal, so the new settings take effect without quitting by hand.
+- **0.1.25**: after Connect or Reconnect, any running copy of that app (desktop and CLI) is force-quit right away; the desktop app opens again and a CLI gets a new terminal, so the new settings take effect without quitting by hand. Quitting the launcher now puts connected apps back to their own settings by default, and the next start connects them again (Settings › On quit to turn off).
 - **0.1.24d**: built-in automatic updates; new Qoder CN CLI, Hermes Agent and Pi cards; every card says CLI or Desktop app, and apps whose CLI and desktop app share one config are marked "CLI · Desktop app"; Codex is one card; new liquid-glass look.
 - **0.1.23**: new Cline, Qoder, Qwen Code and Droid cards, plus fixes for the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
 

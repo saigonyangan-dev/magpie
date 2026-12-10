@@ -13,6 +13,7 @@ import (
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/relayfiles"
 	"github.com/yetone/magpie/internal/relayhome"
+	"github.com/yetone/magpie/internal/settings"
 )
 
 func relayHomeRoutes(mux *http.ServeMux, w Windows) {
@@ -64,6 +65,22 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 			return
 		}
 		relayRestart(a)
+		writeJSON(rw, relayhome.Build(Version, x6.Status()))
+	})
+	mux.HandleFunc("POST /api/relay/restore-on-quit", func(rw http.ResponseWriter, r *http.Request) {
+		var in struct {
+			On bool `json:"on"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			fail(rw, err)
+			return
+		}
+		s := settings.Load()
+		s.RelayKeepOnQuit = !in.On
+		if err := settings.Save(s); err != nil {
+			fail(rw, err)
+			return
+		}
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})
 	mux.HandleFunc("POST /api/relay/disconnect", func(rw http.ResponseWriter, r *http.Request) {

@@ -21,7 +21,7 @@ import (
 // serving its agents). A settings file that can't be read leaves them.
 func restoreOnQuit() bool {
 	s, err := settings.LoadChecked()
-	return err == nil && s.RestoreOnQuit && servedHere()
+	return err == nil && s.RestoresOnQuit() && servedHere()
 }
 
 // hooks, vars for the tests

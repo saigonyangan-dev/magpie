@@ -44,7 +44,9 @@
       updAvail: "Version {v} is available.", updGo: "Update and restart", updDl: "Downloading the update… {p}%",
       updInst: "Installing. Relay Launcher restarts in a moment.", updFail: "The update did not finish.", updRetry: "Try again",
       updLabel: "Updates", updCheck: "Check now", updLatest: "Up to date", updChecking: "Checking…", updNew: "{v} available",
-      updNote: "Checks for a new version on start and every 6 hours. The update installs in place; no setup to download."
+      updNote: "Checks for a new version on start and every 6 hours. The update installs in place; no setup to download.",
+      quitLabel: "On quit", quitRestore: "Put apps back", quitOn: "On", quitOff: "Off",
+      quitNote: "On: quitting puts every connected app back to its own settings, and the next start connects them again. Off: they stay pointed at the launcher and can't reach it until you open it again."
     },
     zh: {
       loginTitle: "登录 X6",
@@ -71,7 +73,9 @@
       updAvail: "新版本 {v} 已发布。", updGo: "升级并重启", updDl: "正在下载新版本… {p}%",
       updInst: "正在安装，马上自动重启。", updFail: "升级没有完成。", updRetry: "重试",
       updLabel: "升级", updCheck: "检查更新", updLatest: "已是最新", updChecking: "正在检查…", updNew: "有新版本 {v}",
-      updNote: "启动时和每 6 小时自动检查新版本。升级在本机直接完成，不用重新下载安装包。"
+      updNote: "启动时和每 6 小时自动检查新版本。升级在本机直接完成，不用重新下载安装包。",
+      quitLabel: "退出时", quitRestore: "恢复应用设置", quitOn: "开", quitOff: "关",
+      quitNote: "开：退出启动器时把已连接的应用恢复成原来的设置，下次启动自动重新连接。关：应用仍指向启动器，启动器没开时连不上。"
     },
     "zh-TW": {
       loginTitle: "登入 X6",
@@ -98,7 +102,9 @@
       updAvail: "新版本 {v} 已發佈。", updGo: "升級並重新啟動", updDl: "正在下載新版本… {p}%",
       updInst: "正在安裝，馬上自動重新啟動。", updFail: "升級沒有完成。", updRetry: "重試",
       updLabel: "升級", updCheck: "檢查更新", updLatest: "已是最新", updChecking: "正在檢查…", updNew: "有新版本 {v}",
-      updNote: "啟動時和每 6 小時自動檢查新版本。升級在本機直接完成，不用重新下載安裝程式。"
+      updNote: "啟動時和每 6 小時自動檢查新版本。升級在本機直接完成，不用重新下載安裝程式。",
+      quitLabel: "退出時", quitRestore: "還原應用設定", quitOn: "開", quitOff: "關",
+      quitNote: "開：退出啟動器時把已連接的應用還原成原本的設定，下次啟動自動重新連接。關：應用仍指向啟動器，啟動器沒開時連不上。"
     }
   };
 
@@ -373,11 +379,22 @@
       + '<div class="rh-group"><h2>' + say("version") + '</h2>'
       + kv(say("program"), esc(home.version || "")) + kv(say("rules"), esc(home.rulesRevision || ""))
       + '<div class="rh-credit">' + say("rulesNote") + '</div></div>'
-      + updSettings() + '</section>'
+      + quitSettings() + updSettings() + '</section>'
       + '<div class="rh-foot"><div class="rh-credit">Built on magpie (MIT), © yetone.</div><div class="rh-credit">Capability rules include ZCode (Apache-2.0), © Z.ai.</div></div>'
       + '</div></div>';
     wire();
     glassUp();
+  }
+
+  function quitSettings() {
+    var on = home.restoreOnQuit !== false;
+    return '<div class="rh-group"><h2>' + say("quitLabel") + '</h2>'
+      + kv(say("quitRestore"), '<div class="rh-seg" id="rhQuit">'
+      + [[true, say("quitOn")], [false, say("quitOff")]].map(function (pair) {
+          var sel = pair[0] === on ? " on" : "";
+          return '<label class="' + sel + '"><input type="radio" name="rhquit" value="' + (pair[0] ? "1" : "0") + '"' + (sel ? " checked" : "") + '>' + pair[1] + '</label>';
+        }).join("") + '</div>')
+      + '<div class="rh-credit">' + say("quitNote") + '</div></div>';
   }
 
   function updSettings() {
@@ -437,6 +454,13 @@
     if (relog) relog.onclick = function () { startLogin(); };
     shell.querySelectorAll('#rhLine input').forEach(function (input) {
       input.onchange = function () { linePick = input.value; draw(); };
+    });
+    shell.querySelectorAll('#rhQuit input').forEach(function (input) {
+      input.onchange = function () {
+        home.restoreOnQuit = input.value === "1";
+        draw();
+        call("relay/restore-on-quit", { on: home.restoreOnQuit }).then(function (h) { if (h && h.cards) home = h; draw(); });
+      };
     });
     shell.querySelectorAll('#rhLang input').forEach(function (input) {
       input.onchange = function () {

@@ -896,6 +896,10 @@ type Settings struct {
 	// a connected agent keeps magpie as it quits. A quit then needs no
 	// question, as nothing is left pointing at a gateway that's gone.
 	RestoreOnQuit bool `json:"restoreOnQuit,omitempty"`
+	// RelayKeepOnQuit turns Relay Launcher's put-back-on-quit off. Relay
+	// Launcher puts agents back on quit by default (2026-12-10, product
+	// owner), so its setting is stored as the opt-out.
+	RelayKeepOnQuit bool `json:"relayKeepOnQuit,omitempty"`
 	// KeepAwake keeps this computer from going to sleep by itself while
 	// agents work through the gateway and for a while after (xiao_wang24004
 	// on X; internal/awake). This computer's own (KeepOwn).

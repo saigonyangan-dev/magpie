@@ -8,6 +8,7 @@ import (
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/caps"
 	"github.com/yetone/magpie/internal/gateway"
+	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/x6harness"
 )
 
@@ -54,6 +55,8 @@ type Home struct {
 	RulesRevision string `json:"rulesRevision,omitempty"`
 	RulesSource   string `json:"rulesSource,omitempty"`
 	Cards         []Card `json:"cards"`
+	// RestoreOnQuit: quitting puts the agents back, the next start connects them again
+	RestoreOnQuit bool `json:"restoreOnQuit"`
 }
 
 // Build reads each spec from the agents installed here.
@@ -65,7 +68,7 @@ func Build(version string, session x6harness.Status) Home {
 	}
 	rev, banner := Notice()
 	rulesRev, rulesSrc, _ := caps.Status()
-	h := Home{Version: version, Gateway: gateway.URL(), Console: console, Revision: rev, Banner: banner, RulesRevision: rulesRev, RulesSource: rulesSrc}
+	h := Home{Version: version, Gateway: gateway.URL(), Console: console, Revision: rev, Banner: banner, RulesRevision: rulesRev, RulesSource: rulesSrc, RestoreOnQuit: settings.Load().RestoresOnQuit()}
 	codex, codexErr := agent.Find("codex")
 	app := codexErr == nil && (agent.CodexAppInstalled() || codex.HasApp())
 	cli := codexErr == nil && codex.BinPath() != ""
