@@ -10,13 +10,13 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.24d](https://img.shields.io/badge/release-v0.1.24d--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.26](https://img.shields.io/badge/release-v0.1.26--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.24d-relay**。
+当前 Latest 版本是 **v0.1.26-relay**。
 
 | | 文件 | |
 | --- | --- | --- |
@@ -33,6 +33,8 @@
 
 ### 最近更新
 
+- **0.1.26**：修复 0.1.25 设置页打开即报错「kv is not defined」；装在自定义目录的应用也能通过系统登记的安装位置找到并打开（WorkBuddy / WorkBuddy AI、ZCode、Cherry Studio、Claude、Antigravity、dsh、Grok、Pi/OpenCode）；启动器启动时只重新打开桌面应用，退出前已在运行的命令行会话不再被结束，只有启动器关闭期间新开的命令行会重启（尽量回到原工作目录）；Codex 的 Fast 模式在退出重启后保持开启；主界面新增一行提示：接入后模型调不通时，请彻底退出该 Agent 应用再重新打开。
+- **0.1.25**：点「连接」或「重新接入」后，自动强制结束正在运行的该应用（桌面端和命令行），桌面应用随即重新打开，命令行开一个新终端，新配置立即生效，不用再手动退出重开。退出启动器时默认把已连接的应用恢复成原来的设置，下次启动自动重新连接（设置 › 退出时 可关）。
 - **0.1.24d**：内置自动更新；新增 Qoder CN CLI、Hermes Agent、Pi 三张卡片；每张卡标明 CLI 或桌面应用，CLI 与桌面端共用配置的标「CLI · 桌面应用通用」；Codex 合并成一张卡；界面换成液态玻璃风格。
 - **0.1.23**：新增 Cline、Qoder、Qwen Code、Droid 四张卡片，并修复登录后窗口卡死、退出后无法重登、ZCode/WorkBuddy 打不开、Claude 切推理强度报 400。
 
@@ -50,7 +52,7 @@ v0.1.24d 的主窗口。已连接的应用直接打开；已安装的点连接�
 2. 点 **登录**。浏览器打开 x6.ai，登录完成后密钥留在本机，不用粘贴。登录前可以选线路：中国、全球或自动。
 3. 先装好要用的编程应用。主界面「未安装」里的应用，点 **下载** 会打开厂商自己的页面。
 4. 回到 Relay Launcher，对「已安装，未连接」里的应用点 **连接**。它把该应用的配置指到本机网关，之后这个应用用的是你登录的 x6.ai 账户。
-5. 已连接的应用点 **打开**。配置若在别处被改过，按钮变成 **重新接入**。
+5. 连接时如果该应用正开着，启动器会直接结束它再重新打开（命令行会开一个新终端），正在进行的对话会被中断。已连接的应用点 **打开**。配置若在别处被改过，按钮变成 **重新接入**。
 
 关掉窗口不会退出。Windows 上关闭收到托盘；macOS 上关闭收到菜单栏图标，最小化进程序坞。退出在托盘或菜单里。
 

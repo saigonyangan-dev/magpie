@@ -10,13 +10,13 @@ Sign in once, then click Connect on each app. Requests go through the local gate
 
 [![Windows](https://img.shields.io/badge/Windows-installer-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-disk_image-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.24d](https://img.shields.io/badge/release-v0.1.24d--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.26](https://img.shields.io/badge/release-v0.1.26--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.24d-relay**.
+The current Latest release is **v0.1.26-relay**.
 
 | | File | |
 | --- | --- | --- |
@@ -33,6 +33,8 @@ The update manifest is signed with a dedicated release key, and each file's SHA-
 
 ### Recent changes
 
+- **0.1.26**: fixes the "kv is not defined" error 0.1.25 showed on the Settings page; apps installed to a folder of your own are now found through the install location Windows registered (WorkBuddy / WorkBuddy AI, ZCode, Cherry Studio, Claude, Antigravity, dsh, Grok, Pi/OpenCode); at start-up the launcher only reopens desktop apps: CLI sessions running since before the quit are left alone, and only CLIs started while the launcher was closed are restarted (in their own working folder where possible); Codex Fast mode stays on across a quit and restart; the main screen adds a one-line hint to fully quit and reopen an agent app if models don't respond after connecting.
+- **0.1.25**: after Connect or Reconnect, any running copy of that app (desktop and CLI) is force-quit right away; the desktop app opens again and a CLI gets a new terminal, so the new settings take effect without quitting by hand. Quitting the launcher now puts connected apps back to their own settings by default, and the next start connects them again (Settings › On quit to turn off).
 - **0.1.24d**: built-in automatic updates; new Qoder CN CLI, Hermes Agent and Pi cards; every card says CLI or Desktop app, and apps whose CLI and desktop app share one config are marked "CLI · Desktop app"; Codex is one card; new liquid-glass look.
 - **0.1.23**: new Cline, Qoder, Qwen Code and Droid cards, plus fixes for the freeze after signing in, signing back in after signing out, ZCode/WorkBuddy not opening, and Claude's 400 when changing reasoning effort.
 
@@ -50,7 +52,7 @@ The v0.1.24d main window. Connected apps open directly; installed ones connect w
 2. Click **Sign in**. Your browser opens x6.ai; after you sign in, the key stays on this computer, with nothing to paste. Before signing in you can pick a line: China, Global or Auto.
 3. Install the coding apps you want first. Under Not installed, **Download** opens the vendor's own page.
 4. Back in Relay Launcher, click **Connect** on an app under Installed, not connected. It points that app's config at the local gateway, and from then on the app uses the x6.ai account you signed in with.
-5. Click **Open** on a connected app. If its config was changed elsewhere, the button becomes **Reconnect**.
+5. If the app is running when you connect it, the launcher ends it and opens it again (a CLI gets a new terminal); a session in progress is interrupted. Click **Open** on a connected app. If its config was changed elsewhere, the button becomes **Reconnect**.
 
 Closing the window does not quit. On Windows it goes to the tray; on macOS to the menu bar icon, and minimize goes to the Dock. Quit is in the tray or menu.
 
