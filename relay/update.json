@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.1.25",
-  "tag": "relay-v0.1.25",
-  "date": "2026-12-10",
+  "version": "0.1.26",
+  "tag": "relay-v0.1.26",
+  "date": "2026-12-11",
   "notes": {
-    "en": "After Connect or Reconnect, a running copy of the app is ended and opened again so new settings take effect. Quitting now puts apps back to their own settings by default and reconnects them at the next start (Settings to turn off).",
-    "zh": "点「连接」或「重新接入」后自动结束正在运行的该应用并重新打开，新配置立即生效；退出启动器时默认把应用恢复成原来的设置，下次启动自动重连（设置里可关）。"
+    "en": "Fix settings page error; support custom install folders; on start only reopen desktop apps and restart CLIs opened after quit; keep Codex Fast; add reconnect hint",
+    "zh": "修复设置页报错；支持自定义安装目录；启动时只重开桌面应用，只重启退出后打开的 CLI；保留 Codex Fast；新增接入提示"
   },
   "assets": {
     "darwin": {
       "name": "RelayLauncher-macos.zip",
-      "size": 93271918,
-      "sha256": "d9d6ffa81c22825604360604923650aa1543091b905d595f2c424458f832ad1d",
+      "size": 93300037,
+      "sha256": "7f7dd505cb4070e6bfebe6ce804d27e73e2a721eb996deeec189946c879b6722",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.25/RelayLauncher-macos.zip"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.26/RelayLauncher-macos.zip"
       ]
     },
     "windows": {
       "name": "RelayLauncher-Setup.exe",
-      "size": 52958749,
-      "sha256": "6772e60af3987bf332ddccc1ef0f47884979e69dfc8ce39f038ff2dfeac29cc0",
+      "size": 52973689,
+      "sha256": "e9b2976dddce01fec31a55e6a5a0c670a72a7fc243df853e1efea14ca2d0e3e0",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.25/RelayLauncher-Setup.exe"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.26/RelayLauncher-Setup.exe"
       ]
     }
   }
