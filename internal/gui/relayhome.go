@@ -5,9 +5,12 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"runtime"
+	"sync"
 	"time"
 
 	"github.com/yetone/magpie/internal/agent"
@@ -183,7 +186,20 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 		defer cancel()
 		if in.ID == "codex-app" || (in.ID != "codex" && kindOf(in.ID) == "app") {
-			if err := agent.OpenInstalledApp(ctx, id); err != nil {
+			err := agent.OpenInstalledApp(ctx, id)
+			if err != nil && in.ID != "codex-app" && sharedCard(in.ID) && errors.Is(err, agent.ErrAppNotInstalled) {
+				// One config (DeepSeek Harness): its card counts the CLI
+				// alone as the agent installed, so with no desktop app
+				// installed, the CLI opens in a terminal, as relayRestart's.
+				// A desktop app that is installed but didn't open (a Store
+				// launch, a timeout) is said, not swapped for the CLI.
+				if a, ferr := agent.Find(id); ferr == nil && a.BinPath() != "" {
+					if run := agentCommand(a); run != "" && agentTerminal(run, a.Name, "") == nil {
+						return
+					}
+				}
+			}
+			if err != nil {
 				fail(rw, err)
 			}
 			return
@@ -230,6 +246,17 @@ func relayhomeAgent(id string) string {
 	return id
 }
 
+// sharedCard says the card id is one config for the desktop app and the
+// CLI (relayhome.Spec.Shared).
+func sharedCard(id string) bool {
+	for _, s := range relayhome.Specs() {
+		if s.ID == id {
+			return s.Shared
+		}
+	}
+	return false
+}
+
 func kindOf(id string) string {
 	for _, s := range relayhome.Specs() {
 		if s.ID == id {
@@ -244,17 +271,49 @@ func kindOf(id string) string {
 // running read its config at start and keeps its old endpoint. The desktop
 // app opens again by itself; a CLI that was running gets a new terminal.
 func relayRestart(a *agent.Agent) {
+	relayRestartWith(a, agent.ForceRestart)
+}
+
+// relayRestartAtStart is the start's restart after a quit put the agents
+// back (agent.ForceRestartAtStart): the desktop app as relayRestart does,
+// a CLI only when it was started after the quit.
+func relayRestartAtStart(a *agent.Agent, quitAt time.Time) {
+	relayRestartWith(a, func(ctx context.Context, id string) agent.Restarted {
+		return agent.ForceRestartAtStart(ctx, id, quitAt)
+	})
+}
+
+// restarting holds the agents a restart is under way for, so the start's
+// restart and a Reconnect clicked meanwhile don't both end and open one.
+var restarting sync.Map
+
+func relayRestartWith(a *agent.Agent, restart func(context.Context, string) agent.Restarted) {
+	if _, busy := restarting.LoadOrStore(a.ID, true); busy {
+		log.Printf("relay: restart of %s already under way", a.ID)
+		return
+	}
 	go func() {
+		defer restarting.Delete(a.ID)
 		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
 		defer cancel()
-		r := agent.ForceRestart(ctx, a.ID)
+		r := restart(ctx, a.ID)
 		if r.Ended > 0 {
 			log.Printf("relay: restarted %s: ended %d, app %v, cli %v %s", a.ID, r.Ended, r.App, r.CLI, r.Err)
 		}
 		if r.CLI {
 			if run := agentCommand(a); run != "" {
-				_ = agentTerminal(run, a.Name, "")
+				_ = agentTerminal(inDir(run, r.Dir, runtime.GOOS), a.Name, "")
 			}
 		}
 	}()
+}
+
+// inDir has the shell line run start in folder dir, the one the CLI that
+// was ended ran in, on macOS and Linux; on Windows, or with no dir, run is
+// as it is (the terminal opens at home).
+func inDir(run, dir, goos string) string {
+	if dir == "" || goos == "windows" {
+		return run
+	}
+	return "cd " + shellQuote(dir) + " && " + run
 }

@@ -83,15 +83,37 @@ var restartApps = map[string]restartable{
 	// the Antigravity app (2.x) reads agy's sign-in from the keyring at
 	// start, so a switch of agy's account (provider.AgySwitchedAt, #1908)
 	// reaches it once it starts again; on Windows it is electron-builder's
-	// per-user %LOCALAPPDATA%\Programs\antigravity\Antigravity.exe
+	// per-user %LOCALAPPDATA%\Programs\antigravity\Antigravity.exe, or the
+	// folder its installer registered (one the user picked, D:\Tools\AG)
 	"antigravity": {mac: desktopApps["antigravity"], winExe: "Antigravity.exe", win: func(image string) bool {
-		return winBase(image, "Antigravity.exe") && winHas(image, `\antigravity\`)
+		if !winBase(image, "Antigravity.exe") {
+			return false
+		}
+		if winHas(image, `\antigravity\`) {
+			return true
+		}
+		dir, _ := desktopApps["antigravity"].registered()
+		return winInDir(image, dir)
 	}},
 }
 
 func winBase(image, name string) bool {
 	i := strings.LastIndexAny(image, `\/`)
 	return strings.EqualFold(image[i+1:], name)
+}
+
+// winInDir says whether the Windows image is a program right in folder
+// dir (case aside, either slash), false for no dir.
+func winInDir(image, dir string) bool {
+	if dir == "" {
+		return false
+	}
+	norm := func(p string) string {
+		return strings.TrimRight(strings.ToLower(strings.ReplaceAll(p, "/", `\`)), `\`)
+	}
+	img := norm(image)
+	i := strings.LastIndex(img, `\`)
+	return i > 0 && img[:i] == norm(dir)
 }
 
 func winHas(image, part string) bool {

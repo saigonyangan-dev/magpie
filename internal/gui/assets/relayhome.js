@@ -45,6 +45,7 @@
       updInst: "Installing. Relay Launcher restarts in a moment.", updFail: "The update did not finish.", updRetry: "Try again",
       updLabel: "Updates", updCheck: "Check now", updLatest: "Up to date", updChecking: "Checking…", updNew: "{v} available",
       updNote: "Checks for a new version on start and every 6 hours. The update installs in place; no setup to download.",
+      reopenHint: "If models don't respond after connecting, fully quit the agent app (including tray and background processes) and reopen it.",
       quitLabel: "On quit", quitRestore: "Put apps back", quitOn: "On", quitOff: "Off",
       quitNote: "On: quitting puts every connected app back to its own settings, and the next start connects them again. Off: they stay pointed at the launcher and can't reach it until you open it again."
     },
@@ -74,6 +75,7 @@
       updInst: "正在安装，马上自动重启。", updFail: "升级没有完成。", updRetry: "重试",
       updLabel: "升级", updCheck: "检查更新", updLatest: "已是最新", updChecking: "正在检查…", updNew: "有新版本 {v}",
       updNote: "启动时和每 6 小时自动检查新版本。升级在本机直接完成，不用重新下载安装包。",
+      reopenHint: "接入后如果模型调不通，请彻底退出该Agent应用（包括托盘和后台进程），再重新打开",
       quitLabel: "退出时", quitRestore: "恢复应用设置", quitOn: "开", quitOff: "关",
       quitNote: "开：退出启动器时把已连接的应用恢复成原来的设置，下次启动自动重新连接。关：应用仍指向启动器，启动器没开时连不上。"
     },
@@ -103,6 +105,7 @@
       updInst: "正在安裝，馬上自動重新啟動。", updFail: "升級沒有完成。", updRetry: "重試",
       updLabel: "升級", updCheck: "檢查更新", updLatest: "已是最新", updChecking: "正在檢查…", updNew: "有新版本 {v}",
       updNote: "啟動時和每 6 小時自動檢查新版本。升級在本機直接完成，不用重新下載安裝程式。",
+      reopenHint: "接入後如果模型呼叫失敗，請徹底結束該Agent應用（包括系統匣與背景程序），再重新開啟",
       quitLabel: "退出時", quitRestore: "還原應用設定", quitOn: "開", quitOff: "關",
       quitNote: "開：退出啟動器時把已連接的應用還原成原本的設定，下次啟動自動重新連接。關：應用仍指向啟動器，啟動器沒開時連不上。"
     }
@@ -115,6 +118,7 @@
     return "en";
   }
   function say(key) { return (TEXT[lang()] || TEXT.en)[key]; }
+  function kv(k, v, cls) { return '<div class="rh-block"><div class="rh-k">' + k + '</div><div class="rh-v' + (cls || "") + '">' + v + '</div></div>'; }
 
   var GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   var REFRESH = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>';
@@ -343,7 +347,8 @@
       + '<div class="rh-acct"><span class="rh-orgtext">' + esc(orgLine(s)) + '</span></div></div>'
       + '<a class="rh-pay" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + ARROW + '</a></section>'
       + updLine(upd) + live + again + banner
-      + (cards.length ? '<section class="rh-panel rh-sheet">' + group(say("groupOn"), on, busy) + group(say("groupOff"), off, busy) + group(say("groupMissing"), missing, busy) + '</section>' : "")
+      + (cards.length ? '<section class="rh-panel rh-sheet">' + group(say("groupOn"), on, busy) + group(say("groupOff"), off, busy) + group(say("groupMissing"), missing, busy) + '</section>'
+        + '<p class="rh-hint">' + esc(say("reopenHint")) + '</p>' : "")
       + '</div>';
     wire();
     glassUp();
@@ -358,7 +363,6 @@
     var s = home.session || {};
     var langs = [["system", say("follow")], ["zh", "简体中文"], ["zh-TW", "繁體中文"], ["en", "English"]];
     var cur = (window.bootPrefs && bootPrefs.lang) || "system";
-    function kv(k, v, cls) { return '<div class="rh-block"><div class="rh-k">' + k + '</div><div class="rh-v' + (cls || "") + '">' + v + '</div></div>'; }
     var account = s.loggedIn
       ? kv(say("org"), esc(orgName(s.org)), " rh-acct") + kv(say("line"), s.line === "global" ? say("global") : say("china"))
         + kv("", '<button class="rh-out" id="rhOut" type="button">' + say("logout") + '</button>')

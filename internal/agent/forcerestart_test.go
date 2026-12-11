@@ -11,7 +11,9 @@ import (
 // desktop app's own Claude Code.
 func TestForceRestartFindsCopiesWindows(t *testing.T) {
 	wasWin, wasMac, wasLinux, wasProcs, wasEnd := restartOnWindows, restartOnMac, restartOnLinux, winProcs, winEnd
-	t.Cleanup(func() { restartOnWindows, restartOnMac, restartOnLinux, winProcs, winEnd = wasWin, wasMac, wasLinux, wasProcs, wasEnd })
+	t.Cleanup(func() {
+		restartOnWindows, restartOnMac, restartOnLinux, winProcs, winEnd = wasWin, wasMac, wasLinux, wasProcs, wasEnd
+	})
 	restartOnWindows, restartOnMac, restartOnLinux = true, false, false
 	all := map[string][]winProc{
 		"claude.exe": {
@@ -57,7 +59,12 @@ func TestForceRestartFindsCopiesWindows(t *testing.T) {
 		t.Errorf("claude-desktop: %v, want [11]", got)
 	}
 	var ended []int
-	winEnd = func(pid int) error { ended = append(ended, pid); delete(all, "node.exe"); delete(all, "claude.exe"); return nil }
+	winEnd = func(pid int) error {
+		ended = append(ended, pid)
+		delete(all, "node.exe")
+		delete(all, "claude.exe")
+		return nil
+	}
 	r := ForceRestart(context.Background(), "claude")
 	if r.Ended != 2 || !r.CLI || r.App {
 		t.Errorf("ForceRestart(claude) = %+v", r)

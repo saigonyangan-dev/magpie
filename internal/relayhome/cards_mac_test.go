@@ -44,10 +44,10 @@ func TestZCodePlacesIncludeTheMacApp(t *testing.T) {
 }
 
 // The WorkBuddy card asks Detected. HasApp cannot see it: the bundle is
-// not in desktopApps. Off a Mac the data folder is the install.
+// not in desktopApps. Off a Mac and Windows the data folder is the install.
 func TestWorkBuddyCardUsesTheDetector(t *testing.T) {
-	if runtime.GOOS == "darwin" {
-		t.Skip("on a Mac the data folder is not the install; the bundle test is TestWorkBuddyOnMacIsItsApp")
+	if runtime.GOOS == "darwin" || runtime.GOOS == "windows" {
+		t.Skip("on a Mac and Windows the data folder is not the install; the program tests are TestWorkBuddyOnMacIsItsApp and TestWorkbuddyDetect*")
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)

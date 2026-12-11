@@ -529,6 +529,25 @@ func shimNames(bin, pkg string) bool {
 	return strings.Contains(strings.ReplaceAll(string(b), `\`, "/"), "node_modules/"+pkg+"/")
 }
 
+// grokHomeBin is grok's CLI in $GROK_HOME/bin (grok, grok.exe on
+// Windows), "" for another agent or when it isn't there.
+func grokHomeBin(id string) string {
+	h := os.Getenv("GROK_HOME")
+	if id != "grok" || h == "" || !filepath.IsAbs(h) {
+		return ""
+	}
+	names := []string{exe("grok")}
+	if names[0] != "grok" {
+		names = append(names, "grok")
+	}
+	for _, name := range names {
+		if bin := filepath.Join(h, "bin", name); isFile(bin) {
+			return bin
+		}
+	}
+	return ""
+}
+
 func exe(name string) string {
 	if runtime.GOOS == "windows" {
 		return name + ".exe"
@@ -866,6 +885,11 @@ func (a *Agent) cliBin() (string, cliSpec) {
 	spec, ok := cliSpecs[a.ID]
 	if !ok || a.WSL != "" {
 		return "", spec
+	}
+	// grok's installer puts it in $GROK_HOME/bin when GROK_HOME is set, the
+	// place relayhome's card counts it installed by first
+	if bin := grokHomeBin(a.ID); bin != "" {
+		return bin, spec
 	}
 	if a.Bin == "" {
 		// Homebrew's, where PATH has it: what a terminal runs, before a

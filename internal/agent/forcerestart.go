@@ -61,14 +61,18 @@ var forceSpecs = map[string]killSpec{
 	},
 	"dsh": {
 		app: ptrApp(desktopApps["dsh"]),
-		winApp: []restartable{{winExe: "DeepSeek Harness.exe", win: func(image string) bool {
-			return winBase(image, "DeepSeek Harness.exe")
-		}}},
+		// DeepSeek's own app and the community's DSH NEXT and DSH Desktop,
+		// the same runtime on ~/.dsh (desktopApps["dsh"])
+		winApp: []restartable{
+			{winExe: "DeepSeek Harness.exe", win: func(image string) bool { return winBase(image, "DeepSeek Harness.exe") }},
+			{winExe: "DSH NEXT.exe", win: func(image string) bool { return winBase(image, "DSH NEXT.exe") }},
+			{winExe: "DSH Desktop.exe", win: func(image string) bool { return winBase(image, "DSH Desktop.exe") }},
+		},
 		cli: "dsh",
 	},
 	"gemini":   {cli: "gemini", node: []string{"@google/gemini-cli/"}},
 	"kimi":     {cli: "kimi", node: []string{"kimi_cli", "kimi-cli"}},
-	"opencode": {cli: "opencode", node: []string{"opencode-ai/"}},
+	"opencode": {cli: "opencode", node: []string{"opencode-ai/", "@opencode/cli/"}},
 	"grok":     {cli: "grok"},
 	"cline":    {cli: "cline", node: []string{"node_modules/cline/"}},
 	"qoder":    {cli: "qodercli", node: []string{"@qoder-ai/qodercli/"}},
@@ -76,7 +80,7 @@ var forceSpecs = map[string]killSpec{
 	"qwen":     {cli: "qwen", node: []string{"@qwen-code/qwen-code/"}},
 	"droid":    {cli: "droid", node: []string{"@factory/cli/", "@factory-ai/"}},
 	"hermes":   {cli: "hermes", node: []string{"hermes_cli", "hermes-agent"}},
-	"pi":       {cli: "pi", node: []string{"@mariozechner/pi-coding-agent/"}},
+	"pi":       {cli: "pi", node: []string{"@mariozechner/pi-coding-agent/", "@earendil-works/pi-coding-agent/"}},
 }
 
 func ptrApp(a desktopApp) *desktopApp { return &a }
@@ -92,6 +96,9 @@ type Restarted struct {
 	CLI bool `json:"cli,omitempty"`
 	// Err is why the app didn't open again, when it didn't
 	Err string `json:"err,omitempty"`
+	// Dir is the working folder of an interactive CLI that was ended,
+	// where it could be read (macOS and Linux), for the new terminal
+	Dir string `json:"dir,omitempty"`
 }
 
 // background are the CLI subcommands that serve another program, not a
@@ -104,16 +111,54 @@ type forceProc struct {
 	app  bool
 	cli  bool // an interactive CLI session
 	main winProc
+	// start is when the process started, zero when it can't be read
+	start time.Time
 }
 
 // ForceRestart ends every running copy of agent id, desktop app and CLI,
 // and opens the desktop app again when it was running.
 func ForceRestart(ctx context.Context, id string) Restarted {
+	return forceRestart(ctx, id, nil)
+}
+
+// ForceRestartAtStart is the launcher's start after a quit put the agents
+// back: the desktop app is ended and opened again as ForceRestart does,
+// but a CLI only when it started after quitAt. A CLI running since before
+// the quit already calls the launcher's gateway and goes on once it is
+// back; one started while the launcher was closed read the config the
+// quit put back and is restarted. With no quitAt (a first start, a
+// crash), or a start that can't be read, the CLI is left alone.
+func ForceRestartAtStart(ctx context.Context, id string, quitAt time.Time) Restarted {
+	return forceRestart(ctx, id, func(p forceProc) bool { return p.app || startedAfter(p.start, quitAt) })
+}
+
+// startedAfter says whether a process that started at start started after
+// quitAt, false when either is unknown. A Mac's or Linux's start is read
+// to the second (ps etime), so one within a second of the quit is taken
+// as before it.
+func startedAfter(start, quitAt time.Time) bool {
+	return !start.IsZero() && !quitAt.IsZero() && start.After(quitAt.Add(time.Second))
+}
+
+func forceRestart(ctx context.Context, id string, keep func(forceProc) bool) Restarted {
 	spec, ok := forceSpecs[id]
 	if !ok {
 		return Restarted{}
 	}
-	ps := findForce(spec)
+	find := func() []forceProc {
+		ps := findForce(spec)
+		if keep == nil {
+			return ps
+		}
+		var out []forceProc
+		for _, p := range ps {
+			if keep(p) {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	ps := find()
 	var r Restarted
 	if len(ps) == 0 {
 		return r
@@ -128,12 +173,15 @@ func ForceRestart(ctx context.Context, id string) Restarted {
 		}
 		if p.cli {
 			r.CLI = true
+			if r.Dir == "" && !restartOnWindows {
+				r.Dir = procDir(p.pid)
+			}
 		}
 	}
 	r.Ended = endForce(ps)
 	// wait for them to be gone, so the app's single-instance lock is free
 	end := time.Now().Add(8 * time.Second)
-	for time.Now().Before(end) && len(findForce(spec)) > 0 {
+	for time.Now().Before(end) && len(find()) > 0 {
 		select {
 		case <-ctx.Done():
 			return r
@@ -149,6 +197,28 @@ func ForceRestart(ctx context.Context, id string) Restarted {
 		}
 	}
 	return r
+}
+
+// procDir is the working folder of process pid on macOS or Linux, "" when
+// it can't be read. A var for tests.
+var procDir = func(pid int) string {
+	if proc.Isolated() {
+		return ""
+	}
+	if restartOnLinux {
+		d, _ := os.Readlink("/proc/" + strconv.Itoa(pid) + "/cwd")
+		return d
+	}
+	out, err := proc.Command("lsof", "-a", "-p", strconv.Itoa(pid), "-d", "cwd", "-Fn").Output()
+	if err != nil {
+		return ""
+	}
+	for _, l := range strings.Split(string(out), "\n") {
+		if strings.HasPrefix(l, "n/") {
+			return strings.TrimSpace(l[1:])
+		}
+	}
+	return ""
 }
 
 func findForce(spec killSpec) []forceProc {
@@ -208,7 +278,7 @@ func findForceWin(spec killSpec) []forceProc {
 			pids[p.pid] = true
 		}
 		for _, p := range mine {
-			fp := forceProc{pid: p.pid, app: true}
+			fp := forceProc{pid: p.pid, app: true, start: p.start}
 			if !pids[p.parent] {
 				fp.main = p
 			}
@@ -220,7 +290,7 @@ func findForceWin(spec killSpec) []forceProc {
 			if seen[p.pid] || skipped(spec, p.image) || skipped(spec, p.cmd) {
 				continue
 			}
-			add(forceProc{pid: p.pid, cli: interactive(p.cmd)})
+			add(forceProc{pid: p.pid, cli: interactive(p.cmd), start: p.start})
 		}
 	}
 	if len(spec.node) > 0 {
@@ -229,7 +299,7 @@ func findForceWin(spec killSpec) []forceProc {
 				cmd := lowerSlash(p.cmd)
 				for _, n := range spec.node {
 					if strings.Contains(cmd, strings.ToLower(n)) && !skipped(spec, p.cmd) {
-						add(forceProc{pid: p.pid, cli: interactive(p.cmd)})
+						add(forceProc{pid: p.pid, cli: interactive(p.cmd), start: p.start})
 						break
 					}
 				}
@@ -263,9 +333,16 @@ var killPid = func(pid int) error {
 	return proc.Command("kill", "-9", strconv.Itoa(pid)).Run()
 }
 
-// pidsMatching lists the pid and command line of each process a pgrep -f
-// pattern matches. A var for tests.
-var pidsMatching = func(pat string) map[int]string {
+// unixProc is a process pidsMatching found: its command line and when it
+// started (zero when ps didn't say).
+type unixProc struct {
+	cmd   string
+	start time.Time
+}
+
+// pidsMatching lists the command line and start of each process a pgrep
+// -f pattern matches, by pid. A var for tests.
+var pidsMatching = func(pat string) map[int]unixProc {
 	if proc.Isolated() {
 		return nil
 	}
@@ -274,15 +351,70 @@ var pidsMatching = func(pat string) map[int]string {
 	if len(ids) == 0 {
 		return nil
 	}
-	out, _ = proc.Command("ps", "-o", "pid=,command=", "-p", strings.Join(ids, ",")).Output()
-	m := map[int]string{}
-	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		f, cmd, _ := strings.Cut(strings.TrimSpace(l), " ")
-		if pid, err := strconv.Atoi(f); err == nil {
-			m[pid] = strings.TrimSpace(cmd)
+	out, _ = proc.Command("ps", "-o", "pid=,etime=,command=", "-p", strings.Join(ids, ",")).Output()
+	return parsePS(string(out), time.Now())
+}
+
+// parsePS reads ps -o pid=,etime=,command= at now.
+func parsePS(out string, now time.Time) map[int]unixProc {
+	m := map[int]unixProc{}
+	for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+		f := strings.Fields(l)
+		if len(f) < 3 {
+			continue
 		}
+		pid, err := strconv.Atoi(f[0])
+		if err != nil {
+			continue
+		}
+		p := unixProc{}
+		if d, ok := parseEtime(f[1]); ok {
+			p.start = now.Add(-d)
+		}
+		// the command line as ps printed it, past the pid and etime
+		rest := strings.TrimSpace(l)
+		for i := 0; i < 2; i++ {
+			rest = strings.TrimLeft(rest[len(strings.Fields(rest)[0]):], " \t")
+		}
+		p.cmd = strings.TrimSpace(rest)
+		m[pid] = p
 	}
 	return m
+}
+
+// parseEtime reads ps's elapsed time, [[dd-]hh:]mm:ss.
+func parseEtime(s string) (time.Duration, bool) {
+	days := 0
+	if d, rest, ok := strings.Cut(s, "-"); ok {
+		n, err := strconv.Atoi(d)
+		if err != nil {
+			return 0, false
+		}
+		days, s = n, rest
+	}
+	parts := strings.Split(s, ":")
+	if len(parts) < 2 || len(parts) > 3 {
+		return 0, false
+	}
+	secs := 0
+	for _, x := range parts {
+		n, err := strconv.Atoi(x)
+		if err != nil || n < 0 {
+			return 0, false
+		}
+		secs = secs*60 + n
+	}
+	return time.Duration(days*86400+secs) * time.Second, true
+}
+
+// cliPattern is the pgrep -f pattern (ERE) for CLI program cli: the
+// program itself, or the script a node, bun or python runs, with any
+// flags before it (python3.12 …/hermes, /usr/bin/python3 -u …/hermes,
+// node --no-warnings …/hermes); not any command that merely names a file
+// called like it.
+func cliPattern(cli string) string {
+	c := regexp.QuoteMeta(cli)
+	return `^([^ ]*/)?` + c + `( |$)|^([^ ]*/)?(node|bun|python[0-9.]*)( -[^ ]+)* ([^ ]*/)?` + c + `( |$)`
 }
 
 func findForceUnix(spec killSpec) []forceProc {
@@ -293,28 +425,29 @@ func findForceUnix(spec killSpec) []forceProc {
 			if spec.app.id != "" && bundleExecutable(b, spec.app.id) == "" {
 				continue
 			}
-			for pid := range pidsMatching("^" + regexp.QuoteMeta(b+"/Contents/")) {
+			for pid, p := range pidsMatching("^" + regexp.QuoteMeta(b+"/Contents/")) {
 				if !seen[pid] {
 					seen[pid] = true
-					out = append(out, forceProc{pid: pid, app: true})
+					out = append(out, forceProc{pid: pid, app: true, start: p.start})
 				}
 			}
 		}
 	}
 	var pats []string
 	if spec.cli != "" {
-		pats = append(pats, `(^|/)`+regexp.QuoteMeta(spec.cli)+`( |$)`)
+		pats = append(pats, cliPattern(spec.cli))
 	}
 	for _, n := range spec.node {
 		pats = append(pats, regexp.QuoteMeta(n))
 	}
 	for _, pat := range pats {
-		for pid, cmd := range pidsMatching(pat) {
+		for pid, p := range pidsMatching(pat) {
+			cmd := p.cmd
 			if seen[pid] || strings.Contains(cmd, ".app/Contents/") || skipped(spec, cmd) || strings.Contains(cmd, "pgrep") {
 				continue
 			}
 			seen[pid] = true
-			out = append(out, forceProc{pid: pid, cli: interactive(cmd)})
+			out = append(out, forceProc{pid: pid, cli: interactive(cmd), start: p.start})
 		}
 	}
 	return out

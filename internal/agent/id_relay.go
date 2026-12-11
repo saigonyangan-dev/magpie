@@ -12,3 +12,6 @@ func productWord() string { return "Relay Launcher" }
 func commandName() string { return "RelayLauncher" }
 
 func actorHeader() string { return "relay-launcher" }
+
+// relayBuild says this is Relay Launcher's build.
+const relayBuild = true

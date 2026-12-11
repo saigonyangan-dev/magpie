@@ -539,10 +539,15 @@ const spotlightFresh = 5 * time.Minute
 // developer's own apps (#1823) from every package that asks for one.
 const spotlightSandbox = "MAGPIE_TEST_SANDBOX"
 
-// spotlightIDs are the bundle ids of every desktop app magpie knows.
+// spotlightIDs are the bundle ids of every desktop app magpie knows: in
+// desktopApps and the ones defined beside their agents (spotlightOthers).
 func spotlightIDs() []string {
 	var ids []string
+	apps := spotlightOthers()
 	for _, app := range desktopApps {
+		apps = append(apps, app)
+	}
+	for _, app := range apps {
 		for _, b := range app.builds() {
 			if b.id != "" && !slices.Contains(ids, b.id) {
 				ids = append(ids, b.id)
@@ -551,6 +556,18 @@ func spotlightIDs() []string {
 	}
 	slices.Sort(ids)
 	return ids
+}
+
+// spotlightOthers are the desktop apps defined outside desktopApps, each
+// beside its agent, whose bundles macBundles looks for too: without their
+// ids in the one mdfind, a WorkBuddy.app outside /Applications and
+// ~/Applications (an external disk, a folder two down) was never found.
+func spotlightOthers() []desktopApp {
+	return []desktopApp{
+		workbuddyApp, workbuddyAIApp, claudeDesktopApp, almaApp, hanakoApp, kiroCrewApp,
+		liveAgentApp, newMaxApp, obsidianApp, openBotApp, ombApp, openPencilApp,
+		piDesktopApp, popAgentApp, raycastApp,
+	}
 }
 
 // spotlightAttr separates a path from its bundle id in mdfind -attr's

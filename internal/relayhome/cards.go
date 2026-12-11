@@ -121,7 +121,10 @@ func cardFor(s Spec) Card {
 		c.Installed = a.BinPath() != "" || a.InstalledVersion() != ""
 		c.Version = a.InstalledVersion()
 	case s.ID == "zcode":
-		c.Installed = zcodeProgram() || a.HasApp() || a.Detected()
+		// The program, found by the lookup its 打开 button uses
+		// (agent.ZCodeProgram): ~/.zcode, which connecting writes and an
+		// uninstall leaves, is no sign of it.
+		c.Installed = zcodeProgram()
 		c.Version = a.AppVersion()
 	case s.ID == "codex-app":
 		c.Installed = agent.CodexAppInstalled() || a.HasApp()
@@ -129,7 +132,9 @@ func cardFor(s Spec) Card {
 	case s.ID == "workbuddy":
 		// WorkBuddy.app is not in desktopApps, so HasApp does not see it.
 		// Detected reads the bundle on a Mac (com.tencent.workbuddy.mac,
-		// in /Applications or ~/Applications) and the data folder elsewhere.
+		// in /Applications or ~/Applications, or where Spotlight has it)
+		// and WorkBuddy.exe on Windows (default folders, then the folder
+		// its installer registered), the lookups opening it uses.
 		c.Installed = a.Detected() || a.HasApp()
 		c.Version = a.AppVersion()
 	case s.ID == "claude-desktop":
@@ -239,30 +244,13 @@ func grokProgram() bool {
 	return false
 }
 
-// zcodeProgram is Zhipu's ZCode app. The per-user installer on Windows
-// puts ZCode.exe under %LOCALAPPDATA%\Programs\ZCode. On a Mac the app
-// is ZCode.app in /Applications or in the user's own Applications.
-func zcodeProgram() bool {
-	for _, p := range zcodePlaces() {
-		if fileExists(p) {
-			return true
-		}
-	}
-	return false
-}
+// zcodeProgram is Zhipu's ZCode app: its default places (zcodePlaces),
+// on Windows a folder its installer registered, on a Mac a ZCode.app
+// Spotlight has. The same lookup opening it uses.
+func zcodeProgram() bool { return agent.ZCodeProgram() != "" }
 
-// zcodePlaces are the programs that count as ZCode installed.
-func zcodePlaces() []string {
-	var out []string
-	if local := os.Getenv("LOCALAPPDATA"); local != "" {
-		out = append(out, filepath.Join(local, "Programs", "ZCode", "ZCode.exe"))
-	}
-	out = append(out, "/Applications/ZCode.app/Contents/MacOS/ZCode")
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		out = append(out, filepath.Join(home, "Applications", "ZCode.app", "Contents", "MacOS", "ZCode"))
-	}
-	return out
-}
+// zcodePlaces are the installers' default places of ZCode's program.
+func zcodePlaces() []string { return agent.ZCodePlaces() }
 
 func choices(opts []agent.Option) []Choice {
 	out := make([]Choice, 0, len(opts))

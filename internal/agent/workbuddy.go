@@ -72,20 +72,42 @@ var (
 // Mac; a var so a test forces either OS.
 var workbuddyOnMac = func() bool { return runtime.GOOS == "darwin" }
 
-// workbuddyHere reports whether a WorkBuddy build is installed. On a Mac it
-// is its app bundle (app): its data folder is no sign of it. Dragging
-// WorkBuddy.app to the Trash leaves ~/.workbuddy behind, and magpie writes
-// there itself (models.json when wired, mcp.json and skills/ from the
-// library), so the folder alone kept an uninstalled WorkBuddy on every
-// library row for good (@jiahao_jayden on X: 没安装的 WorkBuddy 也在技能
-// 那一排). Elsewhere, where magpie doesn't know its install folder, the
-// folder still counts, as before.
-func workbuddyHere(dir, path string, app desktopApp) bool {
+// workbuddyOnWindows says whether WorkBuddy is found by its exe, as on
+// Windows; a var so a test forces it.
+var workbuddyOnWindows = func() bool { return runtime.GOOS == "windows" }
+
+// workbuddyProgramOnly says WorkBuddy's data folder is no sign of it on
+// Windows either, Relay Launcher's rule. magpie's own build still counts
+// the folder there, as before, where no exe is found. A var for tests.
+var workbuddyProgramOnly = relayBuild
+
+// workbuddyHere reports whether WorkBuddy build id is installed: its
+// program, found by workbuddyProgram's own lookups, the ones Open uses. On
+// a Mac it is its app bundle (app): its data folder is no sign of it.
+// Dragging WorkBuddy.app to the Trash leaves ~/.workbuddy behind, and
+// magpie writes there itself (models.json when wired, mcp.json and skills/
+// from the library), so the folder alone kept an uninstalled WorkBuddy on
+// every library row for good (@jiahao_jayden on X: 没安装的 WorkBuddy 也在技能
+// 那一排). On Windows it is its exe, in the installer's default folders or
+// the one Windows' list of installed programs gives (D:\WorkBuddy\WorkBuddyAI
+// was "not installed", Chatwoot #680); in Relay Launcher the data folder
+// alone is not it there (workbuddyProgramOnly).
+// Elsewhere, where WorkBuddy ships no app magpie knows, the folder still
+// counts, as before.
+func workbuddyHere(id, dir, path string, app desktopApp) bool {
 	if Taken(dir) {
 		return false
 	}
 	if workbuddyOnMac() {
-		return macBundle(app)
+		return workbuddyMacBundle(app) != ""
+	}
+	if workbuddyOnWindows() {
+		if workbuddyWinProgram(id) != "" {
+			return true
+		}
+		if workbuddyProgramOnly {
+			return false
+		}
 	}
 	if _, err := os.Stat(path); err == nil {
 		return true
@@ -102,7 +124,7 @@ func workbuddyBuild(id, name, dir string, aliases []string, app desktopApp) *Age
 		ID: id, Name: name, Icon: "workbuddy-color", Aliases: aliases,
 		UA:  []string{id},
 		Dir: dir, Path: path,
-		detect: func() bool { return workbuddyHere(dir, path, app) },
+		detect: func() bool { return workbuddyHere(id, dir, path, app) },
 		Sync: func() error {
 			if !workbuddyWired(path) {
 				return nil

@@ -288,6 +288,8 @@ html.relay-on[data-theme="dark"] .rh-row:hover .rh-go.quiet { border-color: rgba
   font: inherit; font-size: 13px; font-weight: 700; color: var(--danger); white-space: nowrap;
 }
 .rh-out:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the one quiet line under the apps: what to do when a model doesn't answer */
+.rh-hint { margin: 10px 4px 0; font-size: 12px; line-height: 1.5; color: var(--faint); white-space: normal; overflow-wrap: anywhere; }
 .rh-foot { padding: 8px 20px 0; font-size: 12px; color: var(--faint); line-height: 1.8; }
 .rh-foot .rh-credit { margin: 0; }
 

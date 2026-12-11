@@ -49,6 +49,13 @@ func UserBinDirs() []string {
 	for _, r := range fnmWinRoots(home, appdir.Getenv("APPDATA"), os.Getenv("FNM_DIR")) {
 		known = append(known, fnmWinBins(r)...)
 	}
+	// a custom npm prefix (npm config set prefix D:\npm-global): on
+	// Windows npm's shims are in the prefix itself, with no bin folder
+	known = append(known, npmWinPrefixes(home)...)
+	// pip install --user's scripts: %APPDATA%\Python\Python312\Scripts
+	if scripts, _ := filepath.Glob(filepath.Join(appdir.Getenv("APPDATA"), "Python", "Python3*", "Scripts")); len(scripts) > 0 {
+		known = append(known, scripts...)
+	}
 	var have []string
 	for _, d := range known {
 		if st, err := os.Stat(d); filepath.IsAbs(d) && err == nil && st.IsDir() {
@@ -56,6 +63,21 @@ func UserBinDirs() []string {
 		}
 	}
 	return have
+}
+
+// npmWinPrefixes are the npm prefixes set for this user, where npm puts
+// its global commands on Windows: npm_config_prefix, then %USERPROFILE%\.npmrc's.
+func npmWinPrefixes(home string) []string {
+	var out []string
+	if p := os.Getenv("npm_config_prefix"); filepath.IsAbs(p) {
+		out = append(out, filepath.Clean(p))
+	}
+	if b, err := os.ReadFile(filepath.Join(home, ".npmrc")); err == nil {
+		if p := npmrcPrefix(b, home); p != "" && (len(out) == 0 || !strings.EqualFold(p, out[0])) {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // LoginPath is the PATH the registry has now, the machine's then the
