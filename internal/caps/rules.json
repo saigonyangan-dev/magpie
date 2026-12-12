@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "2026-12-04",
+  "revision": "2026-12-12",
   "derivedFrom": {
     "zcode": "zai-org/ZCode config/provider/zcode-builtin.json revision 53",
     "license": "Apache-2.0",
@@ -1099,20 +1099,6 @@
       "sources": [
         "zcode:config/provider/zcode-builtin.json"
       ],
-      "api": "anthropic-messages",
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ]
-    },
-    {
-      "match": "^(?:(?:ox-alpha|glm-x-preview-f|x-preview-f-free))(?:-discount)?$",
-      "zcodeMatch": ".*(?:ox-alpha|glm-x-preview-f|x-preview-f-free).*",
-      "layer": "modelApiRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
       "api": "openai-chat-completions",
       "efforts": [
         "low",
@@ -1490,46 +1476,6 @@
       "vision": true
     },
     {
-      "match": "^(?:.*)(?:-discount)?$",
-      "zcodeMatch": ".*",
-      "layer": "providerSiteRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "vision": true
-    },
-    {
-      "match": "^(?:.*)(?:-discount)?$",
-      "zcodeMatch": ".*",
-      "layer": "providerSiteRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "vision": true
-    },
-    {
-      "match": "^(?:.*)(?:-discount)?$",
-      "zcodeMatch": ".*",
-      "layer": "providerSiteRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "vision": true
-    },
-    {
-      "match": "^(?:.*)(?:-discount)?$",
-      "zcodeMatch": ".*",
-      "layer": "providerSiteRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "vision": true
-    },
-    {
       "match": "^(?:deepseek-v4-flash(?:-vision-exp)?)(?:-discount)?$",
       "zcodeMatch": "deepseek-v4-flash(?:-vision-exp)?",
       "layer": "providerSiteRules",
@@ -1576,24 +1522,6 @@
       ]
     },
     {
-      "match": "^(?:gpt-6.1-sol)(?:-discount)?$",
-      "zcodeMatch": "gpt-6.1-sol",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1050000,
-      "vision": true
-    },
-    {
       "match": "^(?:gpt-6.1-terra)(?:-discount)?$",
       "zcodeMatch": "gpt-6.1-terra",
       "layer": "templateModelRules",
@@ -1611,59 +1539,6 @@
       ],
       "context": 1050000,
       "maxOutput": 128000,
-      "vision": true
-    },
-    {
-      "match": "^(?:gpt-6-luna)(?:-discount)?$",
-      "zcodeMatch": "gpt-6-luna",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1050000,
-      "vision": true
-    },
-    {
-      "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
-      "zcodeMatch": "claude-haiku-5-5",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "vision": true
-    },
-    {
-      "match": "^(?:grok-4.7)(?:-discount)?$",
-      "zcodeMatch": "grok-4.7",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh"
-      ],
-      "context": 500000,
       "vision": true
     },
     {
@@ -1841,88 +1716,6 @@
       "vision": true
     },
     {
-      "match": "^(?:gpt-6-luna)(?:-discount)?$",
-      "zcodeMatch": "gpt-6-luna",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1050000,
-      "vision": true
-    },
-    {
-      "match": "^(?:grok-4.7)(?:-discount)?$",
-      "zcodeMatch": "grok-4.7",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh"
-      ],
-      "context": 500000,
-      "vision": true
-    },
-    {
-      "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
-      "zcodeMatch": "claude-haiku-5-5",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "vision": true
-    },
-    {
-      "match": "^(?:hy3)(?:-discount)?$",
-      "zcodeMatch": "hy3",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "high"
-      ],
-      "context": 256000
-    },
-    {
-      "match": "^(?:hy4-preview)(?:-discount)?$",
-      "zcodeMatch": "hy4-preview",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "high"
-      ],
-      "context": 1024000,
-      "maxOutput": 64000
-    },
-    {
       "match": "^(?:hy3)(?:-discount)?$",
       "zcodeMatch": "hy3",
       "layer": "templateModelRules",
@@ -2042,44 +1835,6 @@
         "high"
       ],
       "context": 1024000,
-      "maxOutput": 65536,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:doubao-seed-2.1-lite)(?:-discount)?$",
-      "zcodeMatch": "doubao-seed-2.1-lite",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "low",
-        "medium",
-        "high"
-      ],
-      "context": 1024000,
-      "maxOutput": 65536,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:doubao-seed-2.1-pro)(?:-discount)?$",
-      "zcodeMatch": "doubao-seed-2.1-pro",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "none",
-        "low",
-        "medium",
-        "high"
-      ],
-      "context": 1024000,
       "maxOutput": 256000,
       "vision": true,
       "tools": true
@@ -2108,7 +1863,8 @@
       "zcodeMatch": "step-5-preview",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12"
       ],
       "api": null,
       "efforts": [
@@ -2120,7 +1876,7 @@
       "maxOutput": 64000,
       "vision": true,
       "tools": true,
-      "note": "ZCode r53 stepfun template says image and no video. StepFun's guide also accepts video (MP4 under 128 MB, under 5 minutes recommended). Live probe pending."
+      "note": "ZCode r53 stepfun template says image and no video. StepFun's guide also accepts video (MP4 under 128 MB, under 5 minutes recommended); x6 /v1/models lists video input too. Video is not probed. Probed 2026-12-12 on x6: chat, responses and messages answer; image and tools work on chat. The gateway accepted every effort word, including an invalid one, so the levels are ZCode's, not measured. x6 answers report a different upstream model: chat=gpt-6-luna, messages=gpt-6-luna. The model id may not be served by StepFun itself; reported to the operator, capability values stay on the vendor sources above."
     },
     {
       "match": "^(?:step-3.7-flash)(?:-discount)?$",
@@ -2300,73 +2056,6 @@
       "tools": true
     },
     {
-      "match": "^(?:k3)(?:-discount)?$",
-      "zcodeMatch": "k3",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 1048576,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:k3-256k)(?:-discount)?$",
-      "zcodeMatch": "k3-256k",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 262144,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:kimi-for-coding)(?:-discount)?$",
-      "zcodeMatch": "kimi-for-coding",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 1048576,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:kimi-for-coding-highspeed)(?:-discount)?$",
-      "zcodeMatch": "kimi-for-coding-highspeed",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "context": 262144,
-      "maxOutput": 98304,
-      "vision": true,
-      "tools": true
-    },
-    {
       "match": "^(?:MiniMax-M3.1-Flash-Preview)(?:-discount)?$",
       "zcodeMatch": "MiniMax-M3.1-Flash-Preview",
       "layer": "templateModelRules",
@@ -2387,62 +2076,8 @@
       "tools": true
     },
     {
-      "match": "^(?:kimi-k3.1-pro)(?:-discount)?$",
-      "zcodeMatch": "kimi-k3.1-pro",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 1048576,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
       "match": "^(?:kimi-k3.1-pro-highspeed)(?:-discount)?$",
       "zcodeMatch": "kimi-k3.1-pro-highspeed",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 1048576,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:k3.1-pro)(?:-discount)?$",
-      "zcodeMatch": "k3.1-pro",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "high",
-        "max"
-      ],
-      "context": 1048576,
-      "maxOutput": 131072,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:k3.1-pro-highspeed)(?:-discount)?$",
-      "zcodeMatch": "k3.1-pro-highspeed",
       "layer": "templateModelRules",
       "sources": [
         "zcode:config/provider/zcode-builtin.json"
@@ -2530,46 +2165,6 @@
       "vision": true,
       "tools": true,
       "note": "ZCode r53 moonshot-kimi template lists low, high, and max. The earlier row listed max only."
-    },
-    {
-      "match": "^(?:MiniMax-M3.1-Flash)(?:-discount)?$",
-      "zcodeMatch": "MiniMax-M3.1-Flash",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1000000,
-      "maxOutput": 524288,
-      "vision": true,
-      "tools": true
-    },
-    {
-      "match": "^(?:MiniMax-M3.1-Flash)(?:-discount)?$",
-      "zcodeMatch": "MiniMax-M3.1-Flash",
-      "layer": "templateModelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": null,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1000000,
-      "maxOutput": 524288,
-      "vision": true,
-      "tools": true
     },
     {
       "match": "^(?:minimax/minimax-m3.1-flash)(?:-discount)?$",
@@ -2674,7 +2269,8 @@
       "zcodeMatch": "qwen4-max",
       "layer": "modelRules",
       "sources": [
-        "docs:https://docs.qwencloud.com/developer-guides/getting-started/latest-model"
+        "docs:https://docs.qwencloud.com/developer-guides/getting-started/latest-model",
+        "probe:x6-2026-12-12"
       ],
       "api": "openai-chat-completions",
       "efforts": [
@@ -2686,35 +2282,15 @@
       "maxOutput": 131072,
       "vision": true,
       "tools": true,
-      "note": "ZCode r53 has no qwen4-max, so this is Qwen's guide, not the qwen3.8-max rule. Video input is supported, up to 2 hours or 2 GB. Non-thinking output is 131072 tokens; thinking plus the answer can be 262144. reasoning_effort is low, high, or xhigh; medium is mapped to high and max to xhigh. Live probe pending."
-    },
-    {
-      "match": "^(?:MiniMax-M4)(?:-discount)?$",
-      "zcodeMatch": "MiniMax-M4",
-      "layer": "modelRules",
-      "sources": [
-        "zcode:config/provider/zcode-builtin.json"
-      ],
-      "api": "anthropic-messages",
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "context": 1000000,
-      "maxOutput": 262144,
-      "vision": true,
-      "tools": true,
-      "note": "ZCode r53 minimax template. Video input is supported there and in MiniMax's guide (up to 30 minutes). Live probe pending."
+      "note": "ZCode r53 has no qwen4-max, so this is Qwen's guide, not the qwen3.8-max rule. Video input is supported, up to 2 hours or 2 GB. Non-thinking output is 131072 tokens; thinking plus the answer can be 262144. reasoning_effort is low, high, or xhigh; medium is mapped to high and max to xhigh. x6 /v1/models lists the same efforts, context and output. Probed 2026-12-12 on x6: chat, responses and messages answer; image (base64 PNG) and tools work on chat. The gateway accepted every effort word, so the levels are the guide's, not measured. x6 answers report a different upstream model: chat=deepseek-v4-1-flash, messages=gpt-6-luna. The model id may not be served by Qwen itself; reported to the operator, capability values stay on the vendor sources above."
     },
     {
       "match": "^(?:minimax-m4)(?:-discount)?$",
       "zcodeMatch": "minimax-m4",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12"
       ],
       "api": "anthropic-messages",
       "efforts": [
@@ -2728,7 +2304,52 @@
       "maxOutput": 262144,
       "vision": true,
       "tools": true,
-      "note": "Same ZCode r53 figures as MiniMax-M4. Video input is supported (MiniMax's guide: up to 30 minutes). Live probe pending."
+      "note": "ZCode r53 minimax template (also covers MiniMax-M4; matching ignores case). Video input is supported there and in MiniMax's guide (up to 30 minutes). x6 /v1/models lists the same efforts, context and output. Probed 2026-12-12 on x6: messages, chat and responses answer; image and tools work on messages. The gateway accepted every effort word, including an invalid one, so the levels are ZCode's, not measured. x6 answers report a different upstream model: chat=gpt-6-luna, messages=gpt-6-luna. The model id may not be served by MiniMax itself; reported to the operator, capability values stay on the vendor sources above."
+    },
+    {
+      "match": "^(?:gemini-4-neon)(?:-discount|-default)?$",
+      "zcodeMatch": ".*gemini-4-(?:carbon|neon|hydrogen|argon).*",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12",
+        "zcode:config/provider/zcode-builtin.json",
+        "x6:/v1/models"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 1048576,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true,
+      "note": "New on x6 2026-12-12 as google/gemini-4-neon-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input; its neon/hydrogen rule gives low, medium, high, xhigh. x6 /v1/models lists the same context, output and efforts. Probed 2026-12-12: image and tools work; the gateway accepted every effort word, so the levels are ZCode's, not measured. Context and max output not probed."
+    },
+    {
+      "match": "^(?:gpt-6\\.3-astra)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12",
+        "x6:/v1/models"
+      ],
+      "api": null,
+      "efforts": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "context": 1050000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "note": "New on x6 2026-12-12 as openai/gpt-6.3-astra-discount. ZCode r53 has no gpt-6.3-astra (its .*gpt-6-astra.* rule does not match it). Efforts are measured: Responses accepted none, minimal, low, medium, high, xhigh and max, and rejected an invalid word with exactly that list. Context 1050000 and max output 128000 are x6 /v1/models (not probed; the same context as ZCode's gpt-6-astra). Image and tools work on Responses. x6 lists audio and video input too, not probed."
     },
     {
       "match": "^claude\\-fable\\-5\\-1(?:-discount|-default)?$",
@@ -3216,6 +2837,7 @@
       "match": "^qwen4\\-max(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12",
         "docs:https://docs.qwencloud.com/developer-guides/getting-started/latest-model"
       ],
       "upstream_protocol": [
@@ -3223,12 +2845,13 @@
         "responses",
         "anthropic"
       ],
-      "note": "Live probe pending. Native API is Chat Completions. Responses and Anthropic Messages are documented fallbacks."
+      "note": "Probed 2026-12-12: chat, responses and messages all answer. Native API is Chat Completions, so chat stays first. Upstream model fields: chat=deepseek-v4-1-flash, messages=gpt-6-luna; responses echoes the requested id."
     },
     {
       "match": "^minimax\\-m4(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12",
         "zcode:config/provider/zcode-builtin.json",
         "docs:https://platform.minimax.io/docs/guides/text-generation"
       ],
@@ -3237,20 +2860,47 @@
         "chat",
         "responses"
       ],
-      "note": "Live probe pending. Native API is Anthropic Messages. Chat Completions and Responses are documented fallbacks. Also matches MiniMax-M4."
+      "note": "Probed 2026-12-12: messages, chat and responses all answer. Native API is Anthropic Messages, so it stays first. Upstream model fields: messages=gpt-6-luna, chat=gpt-6-luna; responses echoes the requested id. Also matches MiniMax-M4."
     },
     {
       "match": "^step\\-5\\-preview(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12",
         "zcode:config/provider/zcode-builtin.json",
         "docs:https://platform.stepfun.ai/docs/en/guides/models/step-5-preview"
       ],
       "upstream_protocol": [
         "chat",
+        "anthropic",
+        "responses"
+      ],
+      "note": "Probed 2026-12-12: chat, messages and responses all answer. Native API is Chat Completions, so it stays first; responses added as the last fallback. Upstream model fields: chat=gpt-6-luna, messages=gpt-6-luna; responses echoes the requested id."
+    },
+    {
+      "match": "^gemini\\-4\\-neon(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-12"
+      ],
+      "upstream_protocol": [
+        "responses",
         "anthropic"
       ],
-      "note": "Live probe pending. Native API is Chat Completions. The Messages API is the documented fallback."
+      "note": "Probed 2026-12-12: all three APIs answer, but chat reported upstream model gemini-3.8-flash while responses and messages reported gemini-4-neon, so chat is left out. Responses first, as for gemini-4-argon."
+    },
+    {
+      "match": "^gpt\\-6\\.3\\-astra(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-12"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat",
+        "anthropic"
+      ],
+      "note": "Probed 2026-12-12: responses, chat and messages all answer and report gpt-6.3-astra. Native API is Responses, so it is first."
     }
   ]
 }
