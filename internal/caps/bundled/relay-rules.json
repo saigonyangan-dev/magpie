@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-12.1",
+  "revision": "2026-12-12.2",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -2308,6 +2308,31 @@
       "sources": [
         "probe:x6-2026-12-12",
         "zcode:config/provider/zcode-builtin.json",
+        "x6:/v1/models",
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "context": 1048576,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true,
+      "note": "New on x6 2026-12-12 as google/gemini-4-neon-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input; its neon/hydrogen rule gives low, medium, high, xhigh. x6 /v1/models lists the same context, output and efforts. Probed 2026-12-12: image and tools work; the gateway accepted every effort word, so the levels are ZCode's, not measured. Context not probed. Probed 2026-12-12 on x6 with curl and with real agents: chat, responses and messages all answer; base64 image and tools work on each, and streams finish. Claude Code and Pi ran real tasks on it (file edit, shell, image)."
+    },
+    {
+      "match": "^(?:gemini-4-hydrogen)(?:-discount|-default)?$",
+      "zcodeMatch": ".*gemini-4-(?:carbon|neon|hydrogen|argon).*",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
+        "zcode:config/provider/zcode-builtin.json",
         "x6:/v1/models"
       ],
       "api": null,
@@ -2321,7 +2346,51 @@
       "maxOutput": 65536,
       "vision": true,
       "tools": true,
-      "note": "New on x6 2026-12-12 as google/gemini-4-neon-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input; its neon/hydrogen rule gives low, medium, high, xhigh. x6 /v1/models lists the same context, output and efforts. Probed 2026-12-12: image and tools work; the gateway accepted every effort word, so the levels are ZCode's, not measured. Context and max output not probed."
+      "note": "On x6 as google/gemini-4-hydrogen-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input. Probed 2026-12-12 on x6 with curl and with real agents: chat, responses and messages all answer; base64 image and tools work on each, and streams finish. Claude Code (messages) and Pi (chat, responses, messages) each fixed a file, ran it and read a PNG. The gateway accepts any effort word and any max_tokens up to 200000 without error, so levels and output cap cannot be measured; they follow ZCode r53 (x6 /v1/models lists low/medium/high and 131072 output). Context not probed."
+    },
+    {
+      "match": "^(?:gemini-4-carbon)(?:-discount|-default)?$",
+      "zcodeMatch": ".*gemini-4-(?:carbon|neon|hydrogen|argon).*",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
+        "zcode:config/provider/zcode-builtin.json",
+        "x6:/v1/models"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1048576,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true,
+      "note": "On x6 as google/gemini-4-carbon-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input. Probed 2026-12-12 on x6 with curl and with real agents: chat and responses answer reliably, messages is slow and once returned 400 on a 64-token budget (see the probe row); base64 image and tools work on each, and streams finish. Claude Code (messages, second try) and Pi (chat, responses) each fixed a file, ran it and read a PNG. The gateway accepts any effort word and any max_tokens up to 200000 without error, so levels and output cap cannot be measured; they follow ZCode r53 (x6 /v1/models lists low/medium/high and 131072 output). Context not probed."
+    },
+    {
+      "match": "^(?:gemini-4-argon)(?:-discount|-default)?$",
+      "zcodeMatch": ".*gemini-4-(?:carbon|neon|hydrogen|argon).*",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
+        "zcode:config/provider/zcode-builtin.json",
+        "x6:/v1/models"
+      ],
+      "api": null,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "context": 1048576,
+      "maxOutput": 65536,
+      "vision": true,
+      "tools": true,
+      "note": "On x6 as google/gemini-4-argon-default. ZCode r53 gemini-4 rule: 1048576 context, 65536 max output, image, video, audio and PDF input. Probed 2026-12-12 on x6 with curl and with real agents: chat, responses and messages all answer; base64 image and tools work on each, and streams finish. Claude Code (messages) and Pi (chat, responses, messages) each fixed a file, ran it and read a PNG. The gateway accepts any effort word and any max_tokens up to 200000 without error, so levels and output cap cannot be measured; they follow ZCode r53 (x6 /v1/models lists low/medium/high and 131072 output). Context not probed."
     },
     {
       "match": "^(?:gpt-6\\.3-astra)(?:-discount)?$",
@@ -2511,35 +2580,45 @@
       "match": "^gemini\\-4\\-argon(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
         "responses",
-        "chat"
+        "chat",
+        "anthropic"
       ],
-      "note": "Direct probes answered on all three APIs. Through the gateway only Responses returned a stream, so it is first."
+      "note": "All three protocols passed; responses stays first."
     },
     {
       "match": "^gemini\\-4\\-carbon(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
         "responses",
         "chat"
-      ]
+      ],
+      "note": "Messages is left out: a 64-token request returned 400 (thinking used the whole budget before any text) and Pi on messages timed out after 300 s; Claude Code passed only on a second, slow run. Chat and responses were reliable."
     },
     {
       "match": "^gemini\\-4\\-hydrogen(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
         "probe:upstream-2026-12-04"
       ],
       "upstream_protocol": [
-        "anthropic",
-        "responses"
-      ]
+        "responses",
+        "chat",
+        "anthropic"
+      ],
+      "note": "Chat and messages sometimes report upstream model gemini-3.8-flash; responses always reported gemini-4-hydrogen, so it is first."
     },
     {
       "match": "^minimax\\-m3\\.1\\-flash(?:-discount|-default)?$",
@@ -2876,13 +2955,16 @@
       "match": "^gemini\\-4\\-neon(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
+        "probe:x6-2026-12-12b",
+        "agent:claude-code,pi-2026-12-12",
         "probe:x6-2026-12-12"
       ],
       "upstream_protocol": [
         "responses",
-        "anthropic"
+        "anthropic",
+        "chat"
       ],
-      "note": "Probed 2026-12-12: all three APIs answer, but chat reported upstream model gemini-3.8-flash while responses and messages reported gemini-4-neon, so chat is left out. Responses first, as for gemini-4-argon."
+      "note": "Re-probed 2026-12-12 15:30: chat now reports gemini-4-neon (earlier gemini-3.8-flash), so chat is added as the last fallback. Answers alternate between two channels (about 1500 vs 50 prompt tokens for the same request)."
     },
     {
       "match": "^gpt\\-6\\.3\\-astra(?:-discount|-default)?$",
