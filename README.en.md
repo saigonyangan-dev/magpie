@@ -10,13 +10,13 @@ Sign in once, then click Connect on each app. Requests go through the local gate
 
 [![Windows](https://img.shields.io/badge/Windows-installer-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-disk_image-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.26](https://img.shields.io/badge/release-v0.1.26--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.27](https://img.shields.io/badge/release-v0.1.27--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.26-relay**.
+The current Latest release is **v0.1.27-relay**.
 
 | | File | |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ The update manifest is signed with a dedicated release key, and each file's SHA-
 
 ### Recent changes
 
+- **0.1.27**: while the model list loads after sign-in, Connect turns grey and reads "Loading models…" instead of looking like a yellow button that does nothing; when the model list fails to load, the home screen says so and what to do (sign in again, or check this computer can reach X6).
 - **0.1.26**: fixes the "kv is not defined" error 0.1.25 showed on the Settings page; apps installed to a folder of your own are now found through the install location Windows registered (WorkBuddy / WorkBuddy AI, ZCode, Cherry Studio, Claude, Antigravity, dsh, Grok, Pi/OpenCode); at start-up the launcher only reopens desktop apps: CLI sessions running since before the quit are left alone, and only CLIs started while the launcher was closed are restarted (in their own working folder where possible); Codex Fast mode stays on across a quit and restart; the main screen adds a one-line hint to fully quit and reopen an agent app if models don't respond after connecting.
 - **0.1.25**: after Connect or Reconnect, any running copy of that app (desktop and CLI) is force-quit right away; the desktop app opens again and a CLI gets a new terminal, so the new settings take effect without quitting by hand. Quitting the launcher now puts connected apps back to their own settings by default, and the next start connects them again (Settings › On quit to turn off).
 - **0.1.24d**: built-in automatic updates; new Qoder CN CLI, Hermes Agent and Pi cards; every card says CLI or Desktop app, and apps whose CLI and desktop app share one config are marked "CLI · Desktop app"; Codex is one card; new liquid-glass look.

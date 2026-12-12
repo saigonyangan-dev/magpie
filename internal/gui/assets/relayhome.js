@@ -38,6 +38,7 @@
       just: " connected",
       minimize: "Minimize", close: "Close",
       relogin: "Sign in again to refresh the balance.",
+      loading: "Loading models…", modelsFail: "Couldn't load the model list. Sign in again, or check that this computer can reach X6.",
       orgDefault: "Default organization",
       cliTag: "CLI", appTag: "Desktop app", sharedTag: "CLI · Desktop app",
       noCommand: "{name} is not installed here: install its CLI, or add it to PATH.",
@@ -68,6 +69,7 @@
       just: "已接入 ",
       minimize: "最小化", close: "关闭",
       relogin: "请重新登录以刷新余额。",
+      loading: "正在加载模型…", modelsFail: "模型列表没有拉到。请重新登录；如仍失败，请检查本机能否访问 X6。",
       orgDefault: "默认组织",
       cliTag: "CLI", appTag: "桌面应用", sharedTag: "CLI · 桌面应用通用",
       noCommand: "未找到 {name} 的命令：请先安装 CLI，或把它加入 PATH。",
@@ -98,6 +100,7 @@
       just: "已接入 ",
       minimize: "最小化", close: "關閉",
       relogin: "請重新登入以刷新餘額。",
+      loading: "正在載入模型…", modelsFail: "模型清單沒有拉到。請重新登入；如仍失敗，請檢查本機能否連到 X6。",
       orgDefault: "預設組織",
       cliTag: "CLI", appTag: "桌面應用", sharedTag: "CLI · 桌面應用通用",
       noCommand: "找不到 {name} 的命令：請先安裝 CLI，或把它加入 PATH。",
@@ -254,8 +257,14 @@
     var btn = "";
     if (label) {
       if (act === "dl") btn = '<a class="rh-go quiet" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + label + '</a>';
-      else btn = '<button class="rh-go ' + kind + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '"'
-        + (busy && (act === "connect" || act === "reapply") ? " disabled" : "") + '>' + label + '</button>';
+      else {
+        // waiting on the login's model list: the button says so and drops
+        // the yellow glass, since a disabled button that still looks live
+        // read as broken (Chatwoot #736)
+        var wait = busy && (act === "connect" || act === "reapply");
+        btn = '<button class="rh-go ' + (wait ? "secondary wait" : kind) + '" type="button" data-act="' + act + '" data-id="' + esc(c.id) + '"'
+          + (wait ? ' disabled aria-busy="true"' : "") + '>' + (wait ? say("loading") : label) + '</button>';
+      }
     }
     return '<div class="rh-row' + (c.id === justId ? " rh-new" : "") + '">'
       + '<div class="rh-logo' + (/^(grok|xai|opencode|kimi|qoder|hermes|pi)$/.test(c.icon || "") ? " mono" : "") + '" style="background-image:url(\'' + esc(iconURL(c.icon)) + '\')"></div>'
@@ -339,6 +348,9 @@
     var off = cards.filter(function (c) { return c.installed && !c.wired; });
     var missing = cards.filter(function (c) { return !c.installed; });
     var live = polite(err) ? '<div class="rh-live" role="alert">' + esc(polite(err)) + '</div>' : "";
+    // a model list that failed behind the login leaves Connect with nothing
+    // to write; the session says why, so the screen does too
+    var lost = !busy && !s.needsLogin && s.error && !polite(err) ? '<div class="rh-live" role="alert">' + esc(say("modelsFail")) + '</div>' : "";
     var again = s.needsLogin ? '<div class="rh-live" role="alert">' + esc(say("relogin")) + ' <button class="rh-go secondary" id="rhRelogin" type="button">' + say("login") + '</button></div>' : "";
     var banner = just ? '<div class="rh-sr" role="status">' + esc(just) + '</div>' : "";
     shell.innerHTML = top + '<div class="rh-body">'
@@ -346,7 +358,7 @@
       + '<div class="rh-num" title="' + esc(say("balance")) + '"><span class="rh-cur">' + esc(s.currency || "USD") + '</span>' + money(s.balance) + '</div>'
       + '<div class="rh-acct"><span class="rh-orgtext">' + esc(orgLine(s)) + '</span></div></div>'
       + '<a class="rh-pay" id="rhTopup" href="' + esc(home.console || "https://console.x6.ai") + '">' + say("pay") + ARROW + '</a></section>'
-      + updLine(upd) + live + again + banner
+      + updLine(upd) + live + lost + again + banner
       + (cards.length ? '<section class="rh-panel rh-sheet">' + group(say("groupOn"), on, busy) + group(say("groupOff"), off, busy) + group(say("groupMissing"), missing, busy) + '</section>'
         + '<p class="rh-hint">' + esc(say("reopenHint")) + '</p>' : "")
       + '</div>';
@@ -518,7 +530,7 @@
 
   function sessionKey(s) {
     s = s || {};
-    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin, s.busy].join("\n");
+    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin, s.busy, s.error].join("\n");
   }
 
   function refreshHome() {
