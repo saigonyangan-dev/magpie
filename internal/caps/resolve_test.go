@@ -62,7 +62,7 @@ func TestZCodeBeatsDocsWhenBothMatch(t *testing.T) {
 
 func TestX6FillsModelsZCodeDoesNotList(t *testing.T) {
 	levels := []string{"low", "medium", "high"}
-	for _, id := range []string{"x6-unlisted-model", "grok-4.5", "gpt-6-sol"} {
+	for _, id := range []string{"x6-unlisted-model", "x6-unlisted-chat", "x6-unlisted-vision"} {
 		got := Resolve("x6-relay/"+id+"-discount", Input{X6Efforts: levels, X6Known: true})
 		if strings.Join(got.Efforts, ",") != "low,medium,high" {
 			t.Fatalf("%s: %v", id, got.Efforts)
