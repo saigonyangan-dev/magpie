@@ -368,10 +368,15 @@
       "zcodeMatch": ".*gpt-6-astra.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": null,
       "efforts": [
+        "none",
+        "minimal",
         "low",
         "medium",
         "high",
@@ -379,7 +384,10 @@
         "max"
       ],
       "context": 1050000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "maxOutput": 128000,
+      "note": "Efforts: Responses rejected an invalid word with the same list as gpt-6.1-sol. Max output 128000 from x6 and models.dev. A 16x16 PNG gave wrong colours; a 256x256 red PNG answered red on Responses. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:gpt-5\\.4)(?:-discount)?$",
@@ -826,7 +834,10 @@
       "zcodeMatch": ".*deepseek-flash.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": null,
       "efforts": [
@@ -835,7 +846,10 @@
         "max"
       ],
       "maxOutput": 384000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "context": 1048576,
+      "note": "Context from x6 /v1/models and models.dev (agree). x6 serves it as deepseek-v4-1-flash (models.dev canonical id deepseek-v4.1-flash). Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:deepseek-v4[.-]1-flash)(?:-discount)?$",
@@ -1111,7 +1125,8 @@
       "zcodeMatch": "glm-5\\.3-flash",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": "openai-chat-completions",
       "efforts": [
@@ -1121,14 +1136,17 @@
       ],
       "context": 1000000,
       "maxOutput": 131072,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:glm-5\\.3)(?:-discount)?$",
       "zcodeMatch": "glm-5\\.3",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": "openai-chat-completions",
       "efforts": [
@@ -1138,7 +1156,9 @@
       ],
       "context": 1000000,
       "maxOutput": 131072,
-      "vision": false
+      "vision": false,
+      "tools": true,
+      "note": "Image confirmed unsupported on x6 (400 'value range [text]'). Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:glm-5\\.2)(?:-discount)?$",
@@ -1173,7 +1193,8 @@
       "zcodeMatch": "kimi-k3",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": "openai-chat-completions",
       "efforts": [
@@ -1181,7 +1202,9 @@
       ],
       "context": 1048576,
       "maxOutput": 131072,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "Image: messages answered red, chat returned 400 'invalid parameters' twice (x6 chat path), so prefer messages for images. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:kimi-k2\\.7-code)(?:-discount)?$",
@@ -1229,16 +1252,23 @@
       "zcodeMatch": "deepseek-v4-pro",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": "openai-chat-completions",
       "efforts": [
+        "low",
+        "medium",
         "high",
+        "xhigh",
         "max"
       ],
       "context": 1000000,
       "maxOutput": 384000,
-      "vision": false
+      "vision": false,
+      "tools": true,
+      "note": "Efforts measured 2026-12-12: chat rejected an invalid word with 'must be one of: low, medium, high, xhigh, max'. Image confirmed unsupported (answered white / 'unable to determine'), matching models.dev text-only. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:deepseek-v4-flash)(?:-discount)?$",
@@ -1279,24 +1309,31 @@
       "zcodeMatch": "mimo-v2\\.5",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": "openai-chat-completions",
       "context": 1000000,
       "maxOutput": 128000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:mimo-v2\\.5-pro)(?:-discount)?$",
       "zcodeMatch": "mimo-v2\\.5-pro",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models"
       ],
       "api": "openai-chat-completions",
       "context": 1048576,
       "maxOutput": 128000,
-      "vision": false
+      "vision": true,
+      "tools": true,
+      "note": "x6 2026-12-12: image answered red on chat and messages, upstream reported mimo-v2.5-pro; x6 /v1/models lists image. Was false from ZCode. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:hy4-preview)(?:-discount)?$",
@@ -1406,12 +1443,16 @@
       "zcodeMatch": "qwen3\\.7-max",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": "anthropic-messages",
       "context": 1000000,
       "maxOutput": 65536,
-      "vision": false
+      "vision": false,
+      "tools": true,
+      "note": "x6 2026-12-12: chat and messages report upstream gpt-6-luna and the model calls itself ChatGPT on all three protocols, so x6 is not serving Qwen here; vision kept false from ZCode and models.dev (text-only). Needs an x6 fix. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:qwen3\\.7-plus)(?:-discount)?$",
@@ -1462,7 +1503,8 @@
       "zcodeMatch": "grok-4\\.6",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": "openai-responses",
       "efforts": [
@@ -1473,7 +1515,9 @@
       ],
       "context": 500000,
       "maxOutput": 500000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30. Vision checked 2026-12-12 17:50: a 16x16 PNG gets 400 from xAI (too small) on every protocol, but a 256x256 PNG answered red, so vision is on."
     },
     {
       "match": "^(?:deepseek-v4-flash(?:-vision-exp)?)(?:-discount)?$",
@@ -1526,11 +1570,13 @@
       "zcodeMatch": "gpt-6.1-terra",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": null,
       "efforts": [
         "none",
+        "minimal",
         "low",
         "medium",
         "high",
@@ -1539,7 +1585,9 @@
       ],
       "context": 1050000,
       "maxOutput": 128000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "Efforts: Responses rejected an invalid word with the same list as gpt-6.1-sol (none to max). Image answered red. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:openai/gpt-6.1-sol)(?:-discount)?$",
@@ -1649,10 +1697,15 @@
       "zcodeMatch": "gpt-6.1-sol",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": null,
       "efforts": [
+        "none",
+        "minimal",
         "low",
         "medium",
         "high",
@@ -1660,7 +1713,10 @@
         "max"
       ],
       "context": 1050000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "maxOutput": 128000,
+      "note": "Efforts measured 2026-12-12: Responses rejected an invalid word with exactly none, minimal, low, medium, high, xhigh, max. Max output 128000 from x6 and models.dev (input limit 922000 of the 1050000 window per models.dev). A 16x16 PNG gave wrong colours; a 256x256 red PNG answered red on Responses. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:gpt-6-luna)(?:-discount)?$",
@@ -1686,7 +1742,9 @@
       "zcodeMatch": "grok-4.7",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models"
       ],
       "api": null,
       "efforts": [
@@ -1696,14 +1754,20 @@
         "xhigh"
       ],
       "context": 500000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "maxOutput": 128000,
+      "note": "Max output 128000 is x6 /v1/models (models.dev says 500000; gateway does not enforce either). Tools: get_weather called on x6 2026-12-12 17:30. Vision checked 2026-12-12 17:50: a 16x16 PNG gets 400 from xAI (too small) on every protocol, but a 256x256 PNG answered red, so vision is on."
     },
     {
       "match": "^(?:claude-haiku-5-5)(?:-discount)?$",
       "zcodeMatch": "claude-haiku-5-5",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": null,
       "efforts": [
@@ -1713,21 +1777,30 @@
         "xhigh",
         "max"
       ],
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "context": 1000000,
+      "maxOutput": 128000,
+      "note": "Context and max output from x6 /v1/models and models.dev (agree); not measurable through the gateway. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:hy3)(?:-discount)?$",
       "zcodeMatch": "hy3",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d",
+        "models.dev:api.json (magpie catalog)"
       ],
       "api": null,
       "efforts": [
         "none",
         "high"
       ],
-      "context": 256000
+      "context": 256000,
+      "tools": true,
+      "vision": false,
+      "note": "Image refused on x6 ('this model does not support image / tools / structured output' on messages); models.dev text-only. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:hy4-preview)(?:-discount)?$",
@@ -1957,7 +2030,8 @@
       "zcodeMatch": "qwen3.8-max",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": null,
       "efforts": [
@@ -1968,14 +2042,16 @@
       "context": 1000000,
       "maxOutput": 131072,
       "vision": true,
-      "tools": true
+      "tools": true,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:qwen3.8-flash)(?:-discount)?$",
       "zcodeMatch": "qwen3.8-flash",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": null,
       "efforts": [
@@ -1986,7 +2062,8 @@
       "context": 1000000,
       "maxOutput": 131072,
       "vision": true,
-      "tools": true
+      "tools": true,
+      "note": "x6 2026-12-12: chat and messages report upstream deepseek-v4-1-flash and the model calls itself ChatGPT; x6 routing problem, needs an x6 fix. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:k3)(?:-discount)?$",
@@ -2152,7 +2229,8 @@
       "zcodeMatch": "kimi-k3.1-pro",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": null,
       "efforts": [
@@ -2164,7 +2242,7 @@
       "maxOutput": 131072,
       "vision": true,
       "tools": true,
-      "note": "ZCode r53 moonshot-kimi template lists low, high, and max. The earlier row listed max only."
+      "note": "ZCode r53 moonshot-kimi template lists low, high, and max. The earlier row listed max only. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^(?:minimax/minimax-m3.1-flash)(?:-discount)?$",
@@ -2191,7 +2269,8 @@
       "zcodeMatch": "minimax-m3.1-flash",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-12d"
       ],
       "api": null,
       "efforts": [
@@ -2200,7 +2279,8 @@
       "context": 1000000,
       "maxOutput": 131072,
       "vision": true,
-      "tools": true
+      "tools": true,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
       "match": "^glm-5\\.4(?:-discount)?$",
@@ -2665,9 +2745,9 @@
       ],
       "context": 500000,
       "maxOutput": 128000,
-      "vision": false,
+      "vision": true,
       "tools": true,
-      "note": "Capability row added 2026-12-12: before this the model fell to the catch-all rule (vision false). Probed on x6 2026-12-12 16:15: Image failed on chat; tools called get_weather on chat. Context, max output and efforts are x6 /v1/models (not probed); ZCode r53 has no capability numbers for it. x6 /v1/models lists image input, but a base64 PNG returned 400 Upstream error on chat, responses and messages (twice) while text and tools work, so vision is off until it passes."
+      "note": "Capability row added 2026-12-12: before this the model fell to the catch-all rule (vision false). Probed on x6 2026-12-12 16:15: Image: a 16x16 PNG failed on chat; tools called get_weather on chat. Context, max output and efforts are x6 /v1/models (not probed); ZCode r53 has no capability numbers for it. Vision corrected 2026-12-12 17:50: a 16x16 PNG gets 400 from xAI (too small) on every protocol, but a 256x256 PNG answered red on chat and responses, so vision is on."
     },
     {
       "match": "^(?:hy4)(?:-discount|-default)?$",
@@ -2679,9 +2759,95 @@
       "api": null,
       "context": 1048576,
       "maxOutput": 131072,
-      "vision": false,
+      "vision": true,
       "tools": true,
-      "note": "Capability row added 2026-12-12: before this the model fell to the catch-all rule (vision false). Probed on x6 2026-12-12 16:15: Image failed on chat; tools called get_weather on chat. Context, max output and efforts are x6 /v1/models (not probed); ZCode r53 has no capability numbers for it. x6 /v1/models lists image input, but a base64 PNG returned 400 service unavailable on chat and messages (twice) while text and tools work, so vision is off until it passes. x6 lists no effort levels."
+      "note": "Capability row added 2026-12-12: before this the model fell to the catch-all rule (vision false). Probed on x6 2026-12-12 16:15: Image failed on chat; tools called get_weather on chat. Context, max output and efforts are x6 /v1/models (not probed); ZCode r53 has no capability numbers for it. x6 lists no effort levels. Vision stays on (2026-12-04 probe and models.dev list image input): on 2026-12-12 every image request (16x16 and 256x256 PNG, chat and messages) returned 400 '服务暂时不可用' while text and tools worked, which reads as an x6/upstream outage to report, not a missing capability."
+    },
+    {
+      "match": "^(?:glm-5\\.4)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d"
+      ],
+      "api": null,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true
+    },
+    {
+      "match": "^(?:claude-fable-5-1)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
+      ],
+      "api": null,
+      "note": "Context and max output from x6 /v1/models and models.dev (agree); not measurable through the gateway. Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true,
+      "context": 1000000,
+      "maxOutput": 128000
+    },
+    {
+      "match": "^(?:claude-fable-5)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
+      ],
+      "api": null,
+      "note": "Context and max output from x6 /v1/models and models.dev (agree); the gateway accepted max_tokens 256000 so the cap is not measurable. Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true,
+      "context": 1000000,
+      "maxOutput": 128000
+    },
+    {
+      "match": "^(?:claude-opus-5)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
+      ],
+      "api": null,
+      "note": "Context and max output from x6 /v1/models and models.dev (agree); not measurable through the gateway. Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true,
+      "context": 1000000,
+      "maxOutput": 128000
+    },
+    {
+      "match": "^(?:mimo-v2\\.6-flash)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d"
+      ],
+      "api": null,
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true
+    },
+    {
+      "match": "^(?:mimo-v2\\.6-pro)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d"
+      ],
+      "api": null,
+      "note": "x6 2026-12-12: chat and messages report upstream mimo-v2.6-flash (x6 routing). Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true
+    },
+    {
+      "match": "^(?:claude-sonnet-5)(?:-discount)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-12d",
+        "x6:/v1/models",
+        "models.dev:api.json (magpie catalog)"
+      ],
+      "api": null,
+      "note": "Context and max output from x6 /v1/models and models.dev (agree); not measurable through the gateway. Tools: get_weather called on x6 2026-12-12 17:30.",
+      "tools": true,
+      "context": 1000000,
+      "maxOutput": 128000
     },
     {
       "match": "^claude\\-fable\\-5\\-1(?:-discount|-default)?$",
@@ -3063,7 +3229,8 @@
       "upstream_protocol": [
         "chat",
         "responses"
-      ]
+      ],
+      "note": "2026-12-12: image requests (16x16 and 256x256 PNG) returned 400 '服务暂时不可用' on chat and messages for over 90 minutes while text and tools work, so vision is off (images are dropped instead of failing). Re-check: the error reads as an upstream outage, and models.dev lists image input."
     },
     {
       "match": "^grok\\-4\\.5(?:-discount|-default)?$",
