@@ -10,13 +10,13 @@ Sign in once, then click Connect on each app. Requests go through the local gate
 
 [![Windows](https://img.shields.io/badge/Windows-installer-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-disk_image-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.28](https://img.shields.io/badge/release-v0.1.28--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.29](https://img.shields.io/badge/release-v0.1.29--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## Download
 
-The current Latest release is **v0.1.28-relay**.
+The current Latest release is **v0.1.29-relay**.
 
 | | File | |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ The update manifest is signed with a dedicated release key, and each file's SHA-
 
 ### Recent changes
 
+- **0.1.29**: Gemini CLI 0.73 run from a new (untrusted) project no longer ignores the key the launcher wrote and asks for GEMINI_API_KEY: connecting turns Gemini's folder trust off, and disconnecting or switching back restores your own setting; models with no default reasoning level (Kimi Code, Droid, WorkBuddy and others) now default to high instead of the top level, max (faster, cheaper); the log now shows the rules URL actually fetched (it showed a non-existent RelayLauncher repository).
 - **0.1.28**: fixes the 400 (`content` is null) a Responses request got when the history had a blank assistant message; a failed rules fetch is retried after 1, 2, 5 and 10 minutes instead of an hour, from a new jsDelivr mirror reachable in mainland China too (still signature-checked), and an older mirror copy or cache never replaces newer rules; each fetch is written to app.log; WorkBuddy now defaults to a 200K context (1M is still in its menu), so long chats compact; bundled rules 2026-12-13.1 (gpt-6.3-astra prefers Chat).
 - **0.1.27**: while the model list loads after sign-in, Connect turns grey and reads "Loading models…" instead of looking like a yellow button that does nothing; when the model list fails to load, the home screen says so and what to do (sign in again, or check this computer can reach X6).
 - **0.1.26**: fixes the "kv is not defined" error 0.1.25 showed on the Settings page; apps installed to a folder of your own are now found through the install location Windows registered (WorkBuddy / WorkBuddy AI, ZCode, Cherry Studio, Claude, Antigravity, dsh, Grok, Pi/OpenCode); at start-up the launcher only reopens desktop apps: CLI sessions running since before the quit are left alone, and only CLIs started while the launcher was closed are restarted (in their own working folder where possible); Codex Fast mode stays on across a quit and restart; the main screen adds a one-line hint to fully quit and reopen an agent app if models don't respond after connecting.

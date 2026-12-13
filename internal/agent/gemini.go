@@ -31,6 +31,13 @@ func geminiIn(at place) *Agent {
 	envPath := filepath.Join(dir, ".env")
 	auth := jsonGet(path, "security.auth.selectedType")
 	model := jsonGet(path, "model.name")
+	// Gemini CLI 0.73+ turns folder trust on by default and, in a folder
+	// not in trustedFolders.json, never reads ~/.gemini/.env (only a few
+	// auth keys of ~/.env, never GOOGLE_GEMINI_BASE_URL): run from any new
+	// project it asks for GEMINI_API_KEY and talks to nobody. Routed, the
+	// .env is magpie's, so magpie turns folder trust off and puts the
+	// user's own setting back when it is taken out.
+	folderTrust := jsonGet(path, "security.folderTrust.enabled")
 	base := func() string { v, _ := edit.GetEnvFile(envPath, "GOOGLE_GEMINI_BASE_URL"); return v }
 	envKey := func() string { v, _ := edit.GetEnvFile(envPath, "GEMINI_API_KEY"); return v }
 	// routed: the .env names the gateway, or names it at an address it
@@ -76,6 +83,9 @@ func geminiIn(at place) *Agent {
 		} else if err := edit.DelJSON(path, "security.auth.selectedType"); err != nil {
 			return err
 		}
+		if err := restoreFolderTrust(path, unstash(at.key("gemini.folder_trust"))); err != nil {
+			return err
+		}
 		if m := unstash(at.key("gemini.model")); m != "" {
 			return edit.SetJSON(path, edit.KV{Path: "model.name", Value: m})
 		}
@@ -84,11 +94,15 @@ func geminiIn(at place) *Agent {
 	setModel := func(v string) error {
 		if v == "" {
 			if routed() {
-				forget(at.key("gemini.base_url"), at.key("gemini.api_key"), at.key("gemini.auth"), at.key("gemini.model"))
+				ft := unstash(at.key("gemini.folder_trust"))
+				forget(at.key("gemini.base_url"), at.key("gemini.api_key"), at.key("gemini.auth"), at.key("gemini.model"), at.key("gemini.folder_trust"))
 				if err := edit.DelEnvFile(envPath, "GOOGLE_GEMINI_BASE_URL", "GEMINI_API_KEY"); err != nil {
 					return err
 				}
 				if err := edit.DelJSON(path, "security.auth.selectedType"); err != nil {
+					return err
+				}
+				if err := restoreFolderTrust(path, ft); err != nil {
 					return err
 				}
 			}
@@ -96,12 +110,12 @@ func geminiIn(at place) *Agent {
 		}
 		if isMagpie(v) {
 			if !routed() {
-				stash(map[string]string{at.key("gemini.base_url"): base(), at.key("gemini.api_key"): envKey(), at.key("gemini.auth"): auth(), at.key("gemini.model"): model()})
+				stash(map[string]string{at.key("gemini.base_url"): base(), at.key("gemini.api_key"): envKey(), at.key("gemini.auth"): auth(), at.key("gemini.model"): model(), at.key("gemini.folder_trust"): folderTrust()})
 			}
 			if err := edit.SetEnvFile(envPath, edit.KV{Path: "GOOGLE_GEMINI_BASE_URL", Value: at.gw()}, edit.KV{Path: "GEMINI_API_KEY", Value: at.gwKey()}); err != nil {
 				return err
 			}
-			return edit.SetJSON(path, edit.KV{Path: "security.auth.selectedType", Value: "gemini-api-key"}, edit.KV{Path: "model.name", Value: v})
+			return edit.SetJSON(path, edit.KV{Path: "security.auth.selectedType", Value: "gemini-api-key"}, edit.KV{Path: "security.folderTrust.enabled", Value: false}, edit.KV{Path: "model.name", Value: v})
 		}
 		if err := unroute(); err != nil {
 			return err
@@ -267,6 +281,26 @@ func geminiIn(at place) *Agent {
 			},
 		},
 	}
+}
+
+// restoreFolderTrust puts back security.folderTrust.enabled as it was before
+// magpie turned it off: the user's true or false, or no key at all (and no
+// "folderTrust": {} left behind) when they had none.
+func restoreFolderTrust(path, was string) error {
+	switch was {
+	case "true", "false":
+		return edit.SetJSON(path, edit.KV{Path: "security.folderTrust.enabled", Value: was == "true"})
+	}
+	if _, ok := edit.GetJSON(path, "security.folderTrust.enabled"); !ok {
+		return nil
+	}
+	if err := edit.DelJSON(path, "security.folderTrust.enabled"); err != nil {
+		return err
+	}
+	if v, _ := edit.GetJSON(path, "security.folderTrust"); strings.TrimSpace(strings.Trim(strings.TrimSpace(v), "{}")) == "" && strings.HasPrefix(strings.TrimSpace(v), "{") {
+		return edit.DelJSON(path, "security.folderTrust")
+	}
+	return nil
 }
 
 // delModelName takes model.name out of Gemini CLI's settings.json, and the

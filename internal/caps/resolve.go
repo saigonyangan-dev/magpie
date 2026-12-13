@@ -257,7 +257,7 @@ func Resolve(id string, in Input) Fact {
 		out.Upstream = append([]string(nil), in.Probe.Upstream...)
 	}
 	if out.DefaultEffort == "" && len(out.Efforts) > 0 {
-		out.DefaultEffort = out.Efforts[len(out.Efforts)-1]
+		out.DefaultEffort = fallbackEffort(out.Efforts)
 	}
 	if out.EffortField == "" && len(out.Efforts) > 0 {
 		out.EffortField = "reasoning_effort"
@@ -318,4 +318,18 @@ func LoadProbe(id string) *Fact {
 		return nil
 	}
 	return &f
+}
+
+// fallbackEffort is the default for a model whose sources name none: high
+// where the model has it, else its top level. x6's /v1/models lists
+// reasoning_efforts with no default, and the top one (max) written as
+// Kimi Code's, Droid's and WorkBuddy's default_effort ran every turn of
+// GPT and Claude at their slowest, dearest level (deep test 2026-12-13).
+func fallbackEffort(efforts []string) string {
+	for _, e := range efforts {
+		if strings.EqualFold(e, "high") {
+			return e
+		}
+	}
+	return efforts[len(efforts)-1]
 }

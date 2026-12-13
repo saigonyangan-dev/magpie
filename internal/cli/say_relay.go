@@ -16,6 +16,17 @@ import (
 // printed by the terminal.
 var magpieWord = lazyre.New(`(?i)magpie`)
 
+// visibleURL is a web address or the name. An address in the
+// saigonyangan-dev/magpie repository (the rules feed, update downloads) is
+// kept as it is: it is where a request really goes, and "RelayLauncher" in
+// it named a repository that does not exist (deep test 2026-12-13: the log
+// said .../saigonyangan-dev/RelayLauncher/... while magpie was fetched).
+// Any other address is rewritten as before (help's http://magpie.lan:3425).
+var visibleURL = lazyre.New(`(?i)https?://[^\s"'<>]+|magpie`)
+
+// keptRepo is the repository whose addresses are printed as they are.
+const keptRepo = "saigonyangan-dev/magpie"
+
 func rewriteVisible(s string) string {
 	if !magpieWord.MatchString(s) {
 		return s
@@ -27,7 +38,25 @@ func rewriteVisible(s string) string {
 	s = strings.ReplaceAll(s, "github.com/yetone/magpie", "x6.ai")
 	s = strings.ReplaceAll(s, ".config/magpie", ".config/relay-launcher")
 	s = strings.ReplaceAll(s, `.config\magpie`, `.config\relay-launcher`)
-	return magpieWord.ReplaceAllString(s, "RelayLauncher")
+	return visibleURL.Regexp().ReplaceAllStringFunc(s, func(m string) string {
+		if len(m) > 6 && strings.EqualFold(m[:4], "http") {
+			if strings.Contains(strings.ToLower(m), keptRepo) {
+				return m
+			}
+			return magpieWord.ReplaceAllString(m, "RelayLauncher")
+		}
+		return "RelayLauncher"
+	})
+}
+
+// urlCut moves cut back to the start of a web address that runs up to it,
+// so the address is rewritten (kept) whole with the next read.
+func urlCut(hold []byte, cut int) int {
+	i := strings.LastIndex(strings.ToLower(string(hold[:cut])), "http")
+	if i < 0 || cut-i > 2048 || strings.ContainsAny(string(hold[i:cut]), " \t\r\n\"'<>") {
+		return cut
+	}
+	return i
 }
 
 // pump copies r to w, rewriting the product name. A real run's stdout is a
@@ -40,8 +69,10 @@ func pump(r, w *os.File) {
 		if n > 0 {
 			hold = append(hold, buf[:n]...)
 			cut := len(hold)
-			if err == nil && cut > 8 {
-				cut -= 8
+			// a read that ends a line is written whole; else the tail is
+			// held back so a name or address cut by the read is not split
+			if err == nil && cut > 8 && hold[cut-1] != '\n' {
+				cut = urlCut(hold, cut-8)
 			}
 			if cut > 0 {
 				_, _ = w.Write([]byte(rewriteVisible(string(hold[:cut]))))
