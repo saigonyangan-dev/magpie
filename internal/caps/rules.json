@@ -3405,14 +3405,15 @@
       "match": "^gpt\\-6\\.3\\-astra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:x6-2026-12-12"
+        "probe:x6-2026-12-12",
+        "field:chatwoot-814-2026-12-13"
       ],
       "upstream_protocol": [
-        "responses",
         "chat",
+        "responses",
         "anthropic"
       ],
-      "note": "Probed 2026-12-12: responses, chat and messages all answer and report gpt-6.3-astra. Native API is Responses, so it is first."
+      "note": "Probed 2026-12-12: responses, chat and messages all answer and report gpt-6.3-astra. 2026-12-13 (Chatwoot #814): WorkBuddy through the launcher had every chat call succeed 22:04-23:00 CST on 12-12, then intermittent upstream failures after the switch to responses (served by a different x6 channel without fallback). Chat is first until the responses channel is stable; responses and messages stay as fallbacks."
     }
   ]
 }

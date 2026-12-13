@@ -223,6 +223,22 @@
     "bugs": ["An openai provider is asked at baseUrl + /chat/completions, with reasoning_effort when the model says it takes one.", "Each model's effort is its own in model.preferences (1.1.6x); model.reasoningEffort is kept for the Qoders before preferences.", "Requests carry Bun's User-Agent and nothing of Qoder's, so they are told apart by the provider key, not the header.", "Qoder CN (qoder-cn) is the same CLI for the China site, its settings in ~/.qoder-cn."]
   },
   {
+    "id": "qoder-cn",
+    "name": "Qoder CN",
+    "protocol": "chat",
+    "path": "/v1/chat/completions",
+    "effortWhere": "reasoning_effort",
+    "effortNames": ["low", "medium", "high", "xhigh", "max"],
+    "stream": true,
+    "auth": "Authorization: Bearer",
+    "headers": {"User-Agent": "Bun"},
+    "tools": "OpenAI tools",
+    "image": "image_url",
+    "configFile": "~/.qoder-cn/settings.json",
+    "configKeys": ["providers.magpie.protocol", "providers.magpie.baseUrl", "providers.magpie.apiKey", "providers.magpie.model", "model.name", "model.preferences", "model.reasoningEffort"],
+    "bugs": ["The China-site build of Qoder: the same CLI (qoderclicn) and settings shape as qoder, kept in ~/.qoder-cn (QODERCN_CONFIG_DIR overrides it).", "An openai provider is asked at baseUrl + /chat/completions, with reasoning_effort when the model says it takes one.", "Each model's effort is its own in model.preferences; model.reasoningEffort is kept for builds before preferences.", "The Qoder CN desktop app records itself in ~/.qoder-cn/.qoder-app-status.json."]
+  },
+  {
     "id": "qwen",
     "name": "Qwen Code",
     "protocol": "chat",
@@ -253,5 +269,37 @@
     "configFile": "~/.factory/settings.json",
     "configKeys": ["customModels[].model", "customModels[].displayName", "customModels[].baseUrl", "customModels[].apiKey", "customModels[].provider", "sessionDefaultSettings.model"],
     "bugs": ["Each custom model's provider picks its native API: anthropic (Messages, /v1/messages, x-api-key), openai (Responses, /v1/responses), or generic-chat-completion-api (Chat). The gateway serves all three at the same /v1.", "magpie appends one entry per catalog model, id custom:magpie/<ref>, on the API its provider speaks natively, and sets sessionDefaultSettings.model.", "A model whose name reads as another vendor's is written on the provider droid asks for, and the gateway translates.", "baseUrl and apiKey are rewired at every sync; a field the user changed in settings.json stays theirs.", "The older ~/.factory/config.json custom_models is still read, merged under settings.json, and left alone."]
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes Agent",
+    "protocol": "chat",
+    "path": "/v1/chat/completions",
+    "effortWhere": "reasoning_effort",
+    "effortNames": ["none", "minimal", "low", "medium", "high", "xhigh"],
+    "stream": true,
+    "auth": "Authorization: Bearer",
+    "headers": {"User-Agent": "hermes-agent"},
+    "tools": "OpenAI tools, or Anthropic tools with input_schema under magpie-anthropic",
+    "image": "image_url, or base64 image block under magpie-anthropic",
+    "configFile": "~/.hermes/config.yaml",
+    "configKeys": ["providers.magpie.base_url", "providers.magpie.api_key", "providers.magpie.api_mode", "providers.magpie.extra_headers", "providers.magpie.models", "providers.magpie-anthropic", "model.provider", "model.default", "agent.reasoning_effort"],
+    "bugs": ["Two provider entries: magpie on chat_completions at /v1, and magpie-anthropic on anthropic_messages at the gateway root for models served best on Messages. Hermes takes the API from the entry, never per model.", "model.default holds <provider>/<model>; model.provider names the entry. The user's provider and model are stashed and put back on disconnect.", "Effort is agent.reasoning_effort, sent as reasoning_effort; none turns reasoning off, unset asks for medium.", "Each profile (bot) has its own config.yaml, which does not read the main one; magpie's entries go into every profile.", "On Windows the config is %LOCALAPPDATA%\\hermes\\config.yaml; HERMES_HOME overrides it."]
+  },
+  {
+    "id": "pi",
+    "name": "Pi",
+    "protocol": "chat",
+    "path": "/v1/chat/completions",
+    "effortWhere": "reasoning_effort",
+    "effortNames": ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
+    "stream": true,
+    "auth": "Authorization: Bearer",
+    "headers": {"User-Agent": "pi-"},
+    "tools": "OpenAI tools, Responses tools, or Anthropic tools with input_schema, per the model's api",
+    "image": "image_url, input_image, or base64 image block, per the model's api",
+    "configFile": "~/.pi/agent/models.json",
+    "configKeys": ["providers.magpie.baseUrl", "providers.magpie.apiKey", "providers.magpie.api", "providers.magpie.compat.sendSessionAffinityHeaders", "providers.magpie.models[].api", "providers.magpie.models[].reasoning", "providers.magpie.models[].thinkingLevelMap", "settings.json defaultProvider", "settings.json defaultModel", "settings.json defaultThinkingLevel", "settings.json enabledModels"],
+    "bugs": ["The provider is openai-completions at /v1; each model names the API its provider serves natively: openai-responses (/v1/responses, reasoning.effort) or anthropic-messages (the gateway root, Anthropic's SDK adds /v1). A protocol picked in Pi's row puts every model on it.", "Thinking is defaultThinkingLevel in settings.json; Pi clamps it to the levels the model's entry offers (reasoning, thinkingLevelMap).", "A model outside enabledModels never starts, so magpie adds the one it picks to that list when the list exists.", "sendSessionAffinityHeaders makes Pi send its session on Chat and Messages.", "The folder is ~/.pi/agent; PI_CODING_AGENT_DIR overrides it. The pi-magpie extension, when installed, serves the provider instead of models.json."]
   }
 ]
