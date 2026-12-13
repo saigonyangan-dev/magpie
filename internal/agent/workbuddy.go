@@ -481,9 +481,13 @@ func buddyModel(agent, id, name string, context, output int, images bool, effort
 	// WorkBuddy offers a choice of context in its model menu only for a
 	// model whose contextWindow lists two sizes or more (its own Opus has
 	// 200K and 1M); the session's budget is defaultLength, or the smallest
-	// size when it is missing, so it is set to the whole window as before
+	// size when it is missing. The default is the 200K size: with the whole
+	// window (1.05M on GPT-6.x) WorkBuddy hardly ever compacts, so requests
+	// grew past 110K-200K tokens and each failed one cost that much
+	// (Chatwoot #814). The whole window stays one pick away in the menu;
+	// a model whose window is 200K or less gets no menu and keeps its own.
 	if context > buddySmallWindow {
-		e["contextWindow"] = map[string]any{"supportedLengths": []int{buddySmallWindow, context}, "defaultLength": context}
+		e["contextWindow"] = map[string]any{"supportedLengths": []int{buddySmallWindow, context}, "defaultLength": buddySmallWindow}
 	}
 	// without it WorkBuddy caps every reply at its own default; output
 	// comes already trimmed (zcodeOutput) unless the user set it (outputOr)

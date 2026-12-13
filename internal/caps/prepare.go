@@ -139,6 +139,13 @@ func normalizeResponses(m map[string]any) bool {
 			if fillBlank(msg, false) {
 				changed = true
 			}
+			if emptyReply(msg) {
+				// A Responses message item must carry content; an
+				// assistant (or system) item left with none is dropped
+				// rather than sent as content:null (Chatwoot #814).
+				changed = true
+				continue
+			}
 			next = append(next, msg)
 		}
 		if len(next) == 0 {
@@ -204,7 +211,11 @@ func normalizeGemini(m map[string]any) bool {
 
 // fillBlank turns a whitespace-only user text into a dot, and drops
 // empty text blocks. An assistant turn and a tool result are left,
-// including an empty one a tool call needs beside it.
+// including an empty one a tool call needs beside it. A turn other than
+// the user's whose blocks were all blank never gets content:null: a tool
+// result keeps an empty string, and any other turn loses the field, so a
+// Chat assistant with tool calls goes on without it and the caller drops
+// one that has nothing left (droppableTurn, emptyReply).
 func fillBlank(msg map[string]any, blocks bool) bool {
 	// A Responses item that is not a message (a function call, its
 	// output, reasoning) has no content field. Putting one on it is
@@ -260,6 +271,14 @@ func fillBlank(msg map[string]any, blocks bool) bool {
 			}
 			return true
 		}
+		if len(keep) == 0 {
+			if role == "tool" {
+				msg["content"] = ""
+			} else {
+				delete(msg, "content")
+			}
+			return true
+		}
 		msg["content"] = keep
 		return true
 	default:
@@ -272,7 +291,31 @@ func fillBlank(msg map[string]any, blocks bool) bool {
 }
 
 func droppableTurn(msg map[string]any) bool {
-	if msg["tool_calls"] != nil || str(msg["tool_call_id"]) != "" || str(msg["role"]) == "tool" {
+	if msg["tool_calls"] != nil || msg["function_call"] != nil || str(msg["tool_call_id"]) != "" || str(msg["role"]) == "tool" {
+		return false
+	}
+	switch c := msg["content"].(type) {
+	case nil:
+		return true
+	case string:
+		return strings.TrimSpace(c) == ""
+	case []any:
+		return len(c) == 0
+	default:
+		return false
+	}
+}
+
+// emptyReply reports a Responses message item, other than the user's,
+// that has no content left: missing, null, an empty list or a blank
+// string. Items that are not messages (function calls, their output,
+// reasoning) never carry content and are not counted.
+func emptyReply(msg map[string]any) bool {
+	if kind := str(msg["type"]); kind != "" && kind != "message" {
+		return false
+	}
+	role := str(msg["role"])
+	if role == "" || role == "user" {
 		return false
 	}
 	switch c := msg["content"].(type) {

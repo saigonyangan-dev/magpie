@@ -18,8 +18,11 @@ func TestGitHubIsThePrimaryRulesHost(t *testing.T) {
 	if e.Primary != primary {
 		t.Fatalf("primary %s", e.Primary)
 	}
-	if len(e.Mirrors) != 1 || e.Mirrors[0] != "https://x6.ai/relay/rules.json" {
-		t.Fatalf("second host %v", e.Mirrors)
+	// jsDelivr first: reachable from mainland China when GitHub raw is
+	// not (Chatwoot #814). x6.ai stays as a later mirror.
+	want := []string{"https://cdn.jsdelivr.net/gh/saigonyangan-dev/relay-rules@main/relay-rules.json", "https://x6.ai/relay/rules.json"}
+	if strings.Join(e.Mirrors, " ") != strings.Join(want, " ") {
+		t.Fatalf("mirrors %v", e.Mirrors)
 	}
 }
 

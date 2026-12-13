@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -178,11 +180,72 @@ func decodeSig(b []byte) []byte {
 // accept verifies sig over body with pub, then parses and installs.
 // A failure leaves the document already in use.
 func accept(body, sig []byte, pub ed25519.PublicKey, source string) error {
+	st, err := verify(body, sig, pub, source)
+	if err != nil {
+		return err
+	}
+	current.Store(st)
+	return nil
+}
+
+// acceptNewer is accept for a fetched or cached document: one whose
+// revision is older than the document in use is refused, so a stale
+// mirror (a CDN copy can lag the primary by hours) or a cache left by an
+// older launcher never replaces newer rules. Revisions read as
+// YYYY-MM-DD.N; one that does not is not compared.
+func acceptNewer(body, sig []byte, pub ed25519.PublicKey, source string) error {
+	st, err := verify(body, sig, pub, source)
+	if err != nil {
+		return err
+	}
+	if in, _, _ := Status(); revisionOlder(st.revision, in) {
+		return fmt.Errorf("%w: %s is older than %s in use", errOlder, st.revision, in)
+	}
+	current.Store(st)
+	return nil
+}
+
+// errOlder is a document that verified but is older than the one in use.
+var errOlder = errors.New("rules revision is older")
+
+// revisionOlder reports a before b, for revisions of the form
+// YYYY-MM-DD.N. Either one in another form compares as not older.
+func revisionOlder(a, b string) bool {
+	ad, an, aok := splitRevision(a)
+	bd, bn, bok := splitRevision(b)
+	if !aok || !bok {
+		return false
+	}
+	if ad != bd {
+		return ad < bd
+	}
+	return an < bn
+}
+
+func splitRevision(r string) (string, int, bool) {
+	r = strings.TrimSpace(r)
+	i := strings.LastIndexByte(r, '.')
+	if i != len("2006-01-02") {
+		return "", 0, false
+	}
+	if _, err := time.Parse("2006-01-02", r[:i]); err != nil {
+		return "", 0, false
+	}
+	n, err := strconv.Atoi(r[i+1:])
+	if err != nil || n < 0 {
+		return "", 0, false
+	}
+	return r[:i], n, true
+}
+
+// verify checks sig over body with pub and parses the document, without
+// installing it.
+func verify(body, sig []byte, pub ed25519.PublicKey, source string) (*installed, error) {
 	if len(pub) != ed25519.PublicKeySize || len(sig) != ed25519.SignatureSize {
-		return errors.New("rules signature is the wrong size")
+		return nil, errors.New("rules signature is the wrong size")
 	}
 	if !ed25519.Verify(pub, body, sig) {
-		return errors.New("rules signature does not verify")
+		return nil, errors.New("rules signature does not verify")
 	}
 	var raw struct {
 		Schema    int         `json:"schema"`
@@ -192,24 +255,23 @@ func accept(body, sig []byte, pub ed25519.PublicKey, source string) error {
 		Overrides *[]Override `json:"overrides"`
 	}
 	if err := json.Unmarshal(body, &raw); err != nil {
-		return err
+		return nil, err
 	}
 	if raw.Schema != Schema {
-		return fmt.Errorf("rules schema %d is not %d", raw.Schema, Schema)
+		return nil, fmt.Errorf("rules schema %d is not %d", raw.Schema, Schema)
 	}
 	if strings.TrimSpace(raw.Revision) == "" || len(raw.Rules) == 0 || len(raw.Agents) == 0 || raw.Overrides == nil {
-		return errors.New("rules document is incomplete")
+		return nil, errors.New("rules document is incomplete")
 	}
 	compiled := compileRuleSlice(raw.Rules)
 	if len(compiled) == 0 {
-		return errors.New("rules document has no usable model rule")
+		return nil, errors.New("rules document has no usable model rule")
 	}
-	current.Store(&installed{
+	return &installed{
 		rules: compiled, agents: append([]AgentRule(nil), raw.Agents...),
 		overrides: append([]Override(nil), (*raw.Overrides)...),
 		revision:  raw.Revision, schema: raw.Schema, source: source,
-	})
-	return nil
+	}, nil
 }
 
 // FetchResult is what a refresh reports.
@@ -221,6 +283,10 @@ type FetchResult struct {
 	URL      string `json:"url,omitempty"`
 	Error    string `json:"error,omitempty"`
 	Kept     bool   `json:"kept,omitempty"`
+	// UpToDate is set on a refresh that installed nothing because every
+	// host that answered had a verified document no newer than the one
+	// in use. The hosts were reached, so it is not retried as a failure.
+	UpToDate bool `json:"upToDate,omitempty"`
 }
 
 // EndpointList is the bundled primary and mirrors.
@@ -231,7 +297,9 @@ func EndpointList() Endpoints {
 }
 
 // LoadLocal installs the bundled document, then the cache when that
-// cache still verifies. A cache that does not verify is left unused.
+// cache still verifies and is not older than the bundled one. A cache
+// that does not verify, or one an older launcher left behind, is left
+// unused.
 func LoadLocal(dir string) FetchResult {
 	_ = installBundled()
 	body, sig, err := readCache(dir)
@@ -239,7 +307,7 @@ func LoadLocal(dir string) FetchResult {
 		rev, src, schema := Status()
 		return FetchResult{OK: true, Revision: rev, Schema: schema, Source: src}
 	}
-	if err := accept(body, sig, pub(), "cache"); err != nil {
+	if err := acceptNewer(body, sig, pub(), "cache"); err != nil {
 		rev, src, schema := Status()
 		return FetchResult{OK: true, Revision: rev, Schema: schema, Source: src, Error: err.Error(), Kept: true}
 	}
@@ -256,13 +324,17 @@ func Refresh(ctx context.Context, dir string) FetchResult {
 
 func refresh(ctx context.Context, dir string, key ed25519.PublicKey, eps Endpoints) FetchResult {
 	var tried []string
+	older := false
 	try := func(url, source string) FetchResult {
 		body, sig, err := pull(ctx, url)
 		if err != nil {
 			tried = append(tried, url+": "+err.Error())
 			return FetchResult{}
 		}
-		if err := accept(body, sig, key, source); err != nil {
+		if err := acceptNewer(body, sig, key, source); err != nil {
+			if errors.Is(err, errOlder) {
+				older = true
+			}
 			tried = append(tried, url+": "+err.Error())
 			return FetchResult{}
 		}
@@ -274,6 +346,7 @@ func refresh(ctx context.Context, dir string, key ed25519.PublicKey, eps Endpoin
 	}
 	if eps.Primary != "" {
 		if got := try(eps.Primary, "primary"); got.OK {
+			logFetch(got, tried)
 			return got
 		}
 	}
@@ -282,35 +355,112 @@ func refresh(ctx context.Context, dir string, key ed25519.PublicKey, eps Endpoin
 			continue
 		}
 		if got := try(m, "mirror"); got.OK {
+			logFetch(got, tried)
 			return got
 		}
 	}
 	rev, src, schema := Status()
-	return FetchResult{Revision: rev, Schema: schema, Source: src, Error: strings.Join(tried, "; "), Kept: true}
+	got := FetchResult{Revision: rev, Schema: schema, Source: src, Error: strings.Join(tried, "; "), Kept: !older, UpToDate: older}
+	logFetch(got, tried)
+	return got
+}
+
+// logFetch puts a refresh's outcome in the app log (app.log on the
+// desktop): the revision in use, where it came from, and each source
+// that failed. URLs carry no key; the rules hosts are public.
+func logFetch(r FetchResult, tried []string) {
+	if r.OK {
+		if len(tried) > 0 {
+			log.Printf("rules: revision %s from %s %s (after: %s)", r.Revision, r.Source, r.URL, strings.Join(tried, "; "))
+			return
+		}
+		log.Printf("rules: revision %s from %s %s", r.Revision, r.Source, r.URL)
+		return
+	}
+	if r.UpToDate {
+		log.Printf("rules: revision %s (%s) in use is the newest found: %s", r.Revision, r.Source, r.Error)
+		return
+	}
+	log.Printf("rules: fetch failed, keeping revision %s (%s): %s", r.Revision, r.Source, r.Error)
 }
 
 var startOnce sync.Once
 
+// refreshEvery is the wait after a fetch that worked. retryAfter is the
+// wait after the first, second, third and later fetches that failed in a
+// row: a launcher that could not reach any host at start-up (GitHub
+// raw is often slow or blocked in mainland China) tries again within
+// minutes instead of running an hour on the bundled or cached rules
+// (Chatwoot #814).
+var (
+	refreshEvery = time.Hour
+	retryAfter   = []time.Duration{time.Minute, 2 * time.Minute, 5 * time.Minute, 10 * time.Minute}
+)
+
+// nextWait is the wait before the next fetch, after fails fetches that
+// failed in a row (0 when the last one worked).
+func nextWait(fails int) time.Duration {
+	if fails <= 0 {
+		return refreshEvery
+	}
+	if fails > len(retryAfter) {
+		return retryAfter[len(retryAfter)-1]
+	}
+	return retryAfter[fails-1]
+}
+
 // Start loads the cache, fetches once, and fetches again each hour
-// until ctx ends. A new document replaces the one in memory, so the
-// next request uses it without a restart.
+// until ctx ends; after a fetch that failed it tries again after 1, 2,
+// 5 and then every 10 minutes until one works. A new document replaces
+// the one in memory, so the next request uses it without a restart.
 func Start(ctx context.Context, dir string) {
-	LoadLocal(dir)
+	got := LoadLocal(dir)
+	if got.Error != "" {
+		log.Printf("rules: revision %s from %s (cache not used: %s)", got.Revision, got.Source, got.Error)
+	} else {
+		log.Printf("rules: revision %s from %s", got.Revision, got.Source)
+	}
 	startOnce.Do(func() {
-		go func() {
-			Refresh(ctx, dir)
-			t := time.NewTicker(time.Hour)
-			defer t.Stop()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case <-t.C:
-					Refresh(ctx, dir)
-				}
-			}
-		}()
+		go keepFresh(ctx, func(ctx context.Context) bool {
+			r := Refresh(ctx, dir)
+			return r.OK || r.UpToDate
+		}, sleep)
 	})
+}
+
+// keepFresh runs fetch now and again after each wait nextWait gives,
+// until ctx ends or pause reports it ended.
+func keepFresh(ctx context.Context, fetch func(context.Context) bool, pause func(context.Context, time.Duration) bool) {
+	fails := 0
+	for {
+		if ctx.Err() != nil {
+			return
+		}
+		if fetch(ctx) {
+			fails = 0
+		} else {
+			fails++
+		}
+		wait := nextWait(fails)
+		if fails > 0 {
+			log.Printf("rules: next fetch in %s", wait)
+		}
+		if !pause(ctx, wait) {
+			return
+		}
+	}
+}
+
+// sleep waits d, and reports false when ctx ended first.
+func sleep(ctx context.Context, d time.Duration) bool {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false
+	case <-t.C:
+		return true
+	}
 }
 
 func pull(ctx context.Context, base string) ([]byte, []byte, error) {

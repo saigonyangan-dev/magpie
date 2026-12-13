@@ -10,13 +10,13 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.27](https://img.shields.io/badge/release-v0.1.27--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.28](https://img.shields.io/badge/release-v0.1.28--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.27-relay**。
+当前 Latest 版本是 **v0.1.28-relay**。
 
 | | 文件 | |
 | --- | --- | --- |
@@ -33,6 +33,7 @@
 
 ### 最近更新
 
+- **0.1.28**：修复对话历史里出现空白助手消息时，转成 Responses 请求报 400（`content` 为 null）；规则拉取失败后 1、2、5、10 分钟内重试，不再等一小时，并新增国内可访问的 jsDelivr 镜像（同样验签），旧镜像或旧缓存不会覆盖更新的规则；拉取结果写进 app.log；WorkBuddy 默认上下文改为 200K（1M 仍可在菜单里选），长对话会正常压缩；内置规则更新到 2026-12-13.1（gpt-6.3-astra 优先走 Chat）。
 - **0.1.27**：登录后正在加载模型列表时，「连接」按钮会变灰并显示「正在加载模型…」，不再像黄色按钮点不动；模型列表拉取失败时会在主界面提示原因和处理办法（重新登录，或检查本机能否访问 X6）。
 - **0.1.26**：修复 0.1.25 设置页打开即报错「kv is not defined」；装在自定义目录的应用也能通过系统登记的安装位置找到并打开（WorkBuddy / WorkBuddy AI、ZCode、Cherry Studio、Claude、Antigravity、dsh、Grok、Pi/OpenCode）；启动器启动时只重新打开桌面应用，退出前已在运行的命令行会话不再被结束，只有启动器关闭期间新开的命令行会重启（尽量回到原工作目录）；Codex 的 Fast 模式在退出重启后保持开启；主界面新增一行提示：接入后模型调不通时，请彻底退出该 Agent 应用再重新打开。
 - **0.1.25**：点「连接」或「重新接入」后，自动强制结束正在运行的该应用（桌面端和命令行），桌面应用随即重新打开，命令行开一个新终端，新配置立即生效，不用再手动退出重开。退出启动器时默认把已连接的应用恢复成原来的设置，下次启动自动重新连接（设置 › 退出时 可关）。
