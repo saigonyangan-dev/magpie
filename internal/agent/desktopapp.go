@@ -219,6 +219,9 @@ var desktopApps = map[string]desktopApp{
 	// executableName Orca, registered under the UUID v5 of the appId. Its
 	// deb and rpm install /opt/Orca, executableName orca-ide, not orca:
 	// GNOME's screen reader has that name.
+	// OpenCode Desktop and OpenCode (Rune), each with opencode's CLI
+	// inside (opencode_desktop.go, from upstream magpie main)
+	"opencode": openCodeDesktop,
 	"orca": {id: "com.stablyai.orca", names: []string{"Orca.app"}, win: filepath.Join("orca", "Orca.exe"), guid: "2b325ec9-0ed1-575f-ad70-e08307aee879",
 		onLinux: &linuxApp{dirs: []string{"/opt/Orca"}, exe: "orca-ide", name: "Orca", scheme: "orca"}},
 }

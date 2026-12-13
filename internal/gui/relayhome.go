@@ -110,6 +110,9 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 			fail(rw, err)
 			return
 		}
+		if restartsOnDisconnect(id) {
+			relayRestart(a)
+		}
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})
 	mux.HandleFunc("POST /api/relay/pick", func(rw http.ResponseWriter, r *http.Request) {
@@ -209,6 +212,19 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 			fail(rw, err)
 			return
 		}
+		if appFirst(in.ID) && a.HasApp() {
+			// OpenCode: the desktop app first where one is installed
+			// (only it, or it beside the CLI); the CLI in a terminal only
+			// when no desktop app is here. One button, one clear rule:
+			// both read the same config, so either is the agent connected.
+			err := agent.OpenInstalledApp(ctx, id)
+			if err == nil || !errors.Is(err, agent.ErrAppNotInstalled) {
+				if err != nil {
+					fail(rw, err)
+				}
+				return
+			}
+		}
 		run := agentCommand(a)
 		if run == "" {
 			name := a.Name
@@ -256,6 +272,18 @@ func sharedCard(id string) bool {
 	}
 	return false
 }
+
+// appFirst says a CLI card opens its agent's desktop app when one is
+// installed, before the CLI: OpenCode, whose CLI and desktop apps read one
+// config (relayhome's Variant).
+func appFirst(id string) bool { return id == "opencode" }
+
+// restartsOnDisconnect says Disconnect ends the agent's running copies
+// and opens again what was open, as Connect does: OpenCode's desktop app,
+// TUI and the background service both share keep the config they read at
+// start (agent.forceSpecs), so without it they went on calling the
+// launcher's gateway after Disconnect put the user's config back.
+func restartsOnDisconnect(id string) bool { return id == "opencode" }
 
 func kindOf(id string) string {
 	for _, s := range relayhome.Specs() {

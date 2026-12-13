@@ -34,6 +34,20 @@ type killSpec struct {
 	// skip says a process that matched the CLI belongs to something else
 	// (the Claude desktop app's own Claude Code)
 	skip []string
+	// appBuilds: every build of app (desktopApp.more) is looked for on a
+	// Mac, not only the first (OpenCode, OpenCode Beta, OpenCode Dev and
+	// OpenCode (Rune) all read ~/.config/opencode)
+	appBuilds bool
+	// linuxApp are pgrep -f patterns (ERE) for the desktop app's own
+	// processes on Linux, which have no bundle (/opt/OpenCode/…)
+	linuxApp []string
+	// sidecar are the programs the desktop app carries to serve it in the
+	// background (OpenCode's opencode-cli serve --service): ended with the
+	// app, wherever they run from, but neither opened again as the app
+	// nor given a terminal. A service left running keeps the config it
+	// read at start, and the next app or TUI reuses it (anomalyco/opencode
+	// #58141, #64661), so it is ended even with no app open.
+	sidecar []string
 }
 
 var forceSpecs = map[string]killSpec{
@@ -70,9 +84,20 @@ var forceSpecs = map[string]killSpec{
 		},
 		cli: "dsh",
 	},
-	"gemini":   {cli: "gemini", node: []string{"@google/gemini-cli/"}},
-	"kimi":     {cli: "kimi", node: []string{"kimi_cli", "kimi-cli"}},
-	"opencode": {cli: "opencode", node: []string{"opencode-ai/", "@opencode/cli/"}},
+	"gemini": {cli: "gemini", node: []string{"@google/gemini-cli/"}},
+	"kimi":   {cli: "kimi", node: []string{"kimi_cli", "kimi-cli"}},
+	// OpenCode: the CLI and its desktop apps (opencode_desktop.go) read
+	// one ~/.config/opencode, and since OpenCode 2 both talk to one
+	// background service, opencode[-cli] serve --service, registered in
+	// $XDG_STATE_HOME/opencode/service.json. Connect ends the app, the
+	// TUI and that service, then opens again what was open.
+	"opencode": {
+		app: ptrApp(openCodeDesktop), appBuilds: true,
+		winApp:   openCodeWinApps(),
+		linuxApp: []string{`^/opt/OpenCode( Beta| Dev)?/`, `^([^ ]*/)?opencode-rune(-stable|-beta)?( |$)`, `^/usr/share/opencode-rune/`},
+		cli:      "opencode", node: []string{"opencode-ai/", "@opencode/cli/"},
+		sidecar: []string{"opencode-cli", "opencode"},
+	},
 	"grok":     {cli: "grok"},
 	"cline":    {cli: "cline", node: []string{"node_modules/cline/"}},
 	"qoder":    {cli: "qodercli", node: []string{"@qoder-ai/qodercli/"}},
@@ -290,7 +315,19 @@ func findForceWin(spec killSpec) []forceProc {
 			if seen[p.pid] || skipped(spec, p.image) || skipped(spec, p.cmd) {
 				continue
 			}
-			add(forceProc{pid: p.pid, cli: interactive(p.cmd), start: p.start})
+			add(forceProc{pid: p.pid, cli: interactive(p.cmd) && !sidecarOf(spec, p.cmd), start: p.start})
+		}
+	}
+	// the desktop app's background service (opencode-cli.exe serve), ended
+	// whether or not the app is open, never opened again by itself
+	for _, sc := range spec.sidecar {
+		if sc == spec.cli {
+			continue
+		}
+		for _, p := range winProcs(sc + ".exe") {
+			if !seen[p.pid] {
+				add(forceProc{pid: p.pid, start: p.start})
+			}
 		}
 	}
 	if len(spec.node) > 0 {
@@ -420,17 +457,36 @@ func cliPattern(cli string) string {
 func findForceUnix(spec killSpec) []forceProc {
 	var out []forceProc
 	seen := map[int]bool{os.Getpid(): true, os.Getppid(): true}
-	if spec.app != nil && restartOnMac {
-		for _, b := range macBundles(*spec.app) {
-			if spec.app.id != "" && bundleExecutable(b, spec.app.id) == "" {
+	addApp := func(pat string) {
+		for pid, p := range pidsMatching(pat) {
+			if seen[pid] {
 				continue
 			}
-			for pid, p := range pidsMatching("^" + regexp.QuoteMeta(b+"/Contents/")) {
-				if !seen[pid] {
-					seen[pid] = true
-					out = append(out, forceProc{pid: pid, app: true, start: p.start})
-				}
+			seen[pid] = true
+			if sidecarOf(spec, p.cmd) {
+				out = append(out, forceProc{pid: pid, start: p.start})
+				continue
 			}
+			out = append(out, forceProc{pid: pid, app: true, start: p.start})
+		}
+	}
+	if spec.app != nil && restartOnMac {
+		apps := []desktopApp{*spec.app}
+		if spec.appBuilds {
+			apps = spec.app.builds()
+		}
+		for _, app := range apps {
+			for _, b := range macBundles(app) {
+				if app.id != "" && bundleExecutable(b, app.id) == "" {
+					continue
+				}
+				addApp("^" + regexp.QuoteMeta(b+"/Contents/"))
+			}
+		}
+	}
+	if restartOnLinux {
+		for _, pat := range spec.linuxApp {
+			addApp(pat)
 		}
 	}
 	var pats []string
@@ -440,6 +496,11 @@ func findForceUnix(spec killSpec) []forceProc {
 	for _, n := range spec.node {
 		pats = append(pats, regexp.QuoteMeta(n))
 	}
+	for _, sc := range spec.sidecar {
+		if sc != spec.cli {
+			pats = append(pats, cliPattern(sc))
+		}
+	}
 	for _, pat := range pats {
 		for pid, p := range pidsMatching(pat) {
 			cmd := p.cmd
@@ -447,8 +508,34 @@ func findForceUnix(spec killSpec) []forceProc {
 				continue
 			}
 			seen[pid] = true
-			out = append(out, forceProc{pid: pid, cli: interactive(cmd), start: p.start})
+			out = append(out, forceProc{pid: pid, cli: interactive(cmd) && !sidecarOf(spec, cmd), start: p.start})
 		}
 	}
 	return out
+}
+
+// sidecarOf says whether command line cmd is one of spec's sidecars
+// serving in the background: its program is named so (a path's last part,
+// .exe aside) and it runs a background subcommand (serve). OpenCode's
+// TUI, opencode with no subcommand, is no sidecar.
+func sidecarOf(spec killSpec, cmd string) bool {
+	if len(spec.sidecar) == 0 || interactive(cmd) {
+		return false
+	}
+	l := lowerSlash(cmd)
+	for _, sc := range spec.sidecar {
+		n := strings.ToLower(sc)
+		for _, b := range background {
+			if !strings.HasPrefix(b, " ") {
+				continue
+			}
+			// the program itself, bare, quoted or as a path's last part
+			for _, form := range []string{n + b, n + `"` + b, n + ".exe" + b, n + `.exe"` + b} {
+				if strings.HasPrefix(l, form) || strings.HasPrefix(l, `"`+form) || strings.Contains(l, "/"+form) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }

@@ -39,6 +39,12 @@ type Card struct {
 	EffortLabel string   `json:"effortLabel,omitempty"`
 	Efforts     []Choice `json:"efforts,omitempty"`
 	Fast        *bool    `json:"fast,omitempty"`
+	// Variant says which of an agent with both a CLI and a desktop app on
+	// one config is installed: "cli", "app" or "both" (OpenCode). Each one
+	// found has its own version beside it.
+	Variant    string `json:"variant,omitempty"`
+	CLIVersion string `json:"cliVersion,omitempty"`
+	AppVersion string `json:"appVersion,omitempty"`
 	// Restore is false when disconnect would not put a config back
 	// (Cherry Studio's database is only read).
 	Restore bool   `json:"restore"`
@@ -126,6 +132,19 @@ func cardFor(s Spec) Card {
 		// uninstall leaves, is no sign of it.
 		c.Installed = zcodeProgram()
 		c.Version = a.AppVersion()
+	case s.ID == "opencode":
+		// The CLI and the desktop app (OpenCode, OpenCode Beta/Dev, OpenCode
+		// (Rune)) are told apart: the card says which is here, each with
+		// its version. Either one is OpenCode installed: they read one
+		// ~/.config/opencode, so one Connect covers both.
+		o := agent.OpenCodeInstalled(a)
+		c.Installed = o.CLI || o.App
+		c.Variant = o.Variant()
+		c.CLIVersion, c.AppVersion = o.CLIVersion, o.AppVersion
+		c.Version = o.CLIVersion
+		if c.Version == "" {
+			c.Version = o.AppVersion
+		}
 	case s.ID == "codex-app":
 		c.Installed = agent.CodexAppInstalled() || a.HasApp()
 		c.Version = a.AppVersion()
@@ -169,6 +188,7 @@ func cardFor(s Spec) Card {
 	}
 	if !c.Installed {
 		c.Version = ""
+		c.Variant, c.CLIVersion, c.AppVersion = "", "", ""
 		return c
 	}
 	c.Wired = a.Wired()

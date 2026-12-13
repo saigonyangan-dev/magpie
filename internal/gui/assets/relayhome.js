@@ -41,6 +41,7 @@
       loading: "Loading models…", modelsFail: "Couldn't load the model list. Sign in again, or check that this computer can reach X6.",
       orgDefault: "Default organization",
       cliTag: "CLI", appTag: "Desktop app", sharedTag: "CLI · Desktop app",
+      variantCli: "CLI", variantApp: "Desktop", variantBoth: "CLI + Desktop", verCli: "CLI {v}", verApp: "Desktop {v}",
       noCommand: "{name} is not installed here: install its CLI, or add it to PATH.",
       updAvail: "Version {v} is available.", updGo: "Update and restart", updDl: "Downloading the update… {p}%",
       updInst: "Installing. Relay Launcher restarts in a moment.", updFail: "The update did not finish.", updRetry: "Try again",
@@ -72,6 +73,7 @@
       loading: "正在加载模型…", modelsFail: "模型列表没有拉到。请重新登录；如仍失败，请检查本机能否访问 X6。",
       orgDefault: "默认组织",
       cliTag: "CLI", appTag: "桌面应用", sharedTag: "CLI · 桌面应用通用",
+      variantCli: "CLI", variantApp: "桌面版", variantBoth: "CLI + 桌面版", verCli: "CLI {v}", verApp: "桌面版 {v}",
       noCommand: "未找到 {name} 的命令：请先安装 CLI，或把它加入 PATH。",
       updAvail: "新版本 {v} 已发布。", updGo: "升级并重启", updDl: "正在下载新版本… {p}%",
       updInst: "正在安装，马上自动重启。", updFail: "升级没有完成。", updRetry: "重试",
@@ -103,6 +105,7 @@
       loading: "正在載入模型…", modelsFail: "模型清單沒有拉到。請重新登入；如仍失敗，請檢查本機能否連到 X6。",
       orgDefault: "預設組織",
       cliTag: "CLI", appTag: "桌面應用", sharedTag: "CLI · 桌面應用通用",
+      variantCli: "CLI", variantApp: "桌面版", variantBoth: "CLI + 桌面版", verCli: "CLI {v}", verApp: "桌面版 {v}",
       noCommand: "找不到 {name} 的命令：請先安裝 CLI，或把它加入 PATH。",
       updAvail: "新版本 {v} 已發佈。", updGo: "升級並重新啟動", updDl: "正在下載新版本… {p}%",
       updInst: "正在安裝，馬上自動重新啟動。", updFail: "升級沒有完成。", updRetry: "重試",
@@ -253,7 +256,7 @@
       kind = "secondary"; label = say("open"); act = "open";
     }
     if (c.id === justId && c.wired && !c.drift) { meta = say("justNow"); metaKind = " ok"; }
-    else if (!meta && c.installed && c.version) meta = c.version;
+    else if (!meta && c.installed && c.version) meta = versionMeta(c);
     var btn = "";
     if (label) {
       if (act === "dl") btn = '<a class="rh-go quiet" href="' + esc(c.download) + '" data-dl="' + esc(c.download) + '">' + label + '</a>';
@@ -277,10 +280,26 @@
   // CLI or desktop app, from the card's kind: two cards can share a name
   // (Codex), and a CLI-only card says so before it is opened.
   function kindTag(c) {
+    // Installed, a card that is a CLI and a desktop app on one config
+    // (OpenCode) says which of them is here: CLI, Desktop, or both.
+    if (c.installed && variants[c.variant]) return '<span class="rh-kind" data-kind="' + c.variant + '">' + esc(say(variants[c.variant])) + '</span>';
     // One config read by both the CLI and the desktop app.
     if (c.shared) return '<span class="rh-kind" data-kind="shared">' + esc(say("sharedTag")) + '</span>';
     if (c.kind !== "cli" && c.kind !== "app") return "";
     return '<span class="rh-kind" data-kind="' + c.kind + '">' + esc(say(c.kind === "app" ? "appTag" : "cliTag")) + '</span>';
+  }
+
+  var variants = { cli: "variantCli", app: "variantApp", both: "variantBoth" };
+
+  // The version beside the name: with both a CLI and a desktop app here,
+  // each one's, labelled, so a CLI 1.x is never read as the app's 2.x.
+  function versionMeta(c) {
+    if (c.variant === "both" && c.cliVersion && c.appVersion) {
+      return say("verCli").replace("{v}", c.cliVersion) + " · " + say("verApp").replace("{v}", c.appVersion);
+    }
+    if (c.variant === "both" && c.appVersion && !c.cliVersion) return say("verApp").replace("{v}", c.appVersion);
+    if (c.variant === "both" && c.cliVersion) return say("verCli").replace("{v}", c.cliVersion);
+    return c.version;
   }
 
   // Apps are grouped by what they need next: open, connect, or download.
