@@ -226,6 +226,16 @@ func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 			}
 		}
 		run := agentCommand(a)
+		if run == "" && sharedCard(in.ID) && a.HasApp() {
+			// One config, no CLI here (Kimi Code, Hermes Agent, Droid): the
+			// card counts the desktop app alone as the agent installed
+			// (relayhome's cardFor), so 打开 opens that app, found by the
+			// same lookup (HasApp, OpenInstalledApp)
+			if err := agent.OpenInstalledApp(ctx, id); err != nil {
+				fail(rw, err)
+			}
+			return
+		}
 		if run == "" {
 			name := a.Name
 			for _, s := range relayhome.Specs() {

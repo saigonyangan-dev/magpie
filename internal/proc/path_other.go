@@ -183,6 +183,7 @@ func userDirs(everyNode bool) []string {
 	for _, d := range []string{".local/bin", ".npm-global/bin", ".npm/bin", ".bun/bin", ".volta/bin", ".asdf/shims", ".local/share/mise/shims", ".cargo/bin", ".deno/bin", "Library/pnpm", ".opencode/bin"} {
 		known = append(known, filepath.Join(home, d))
 	}
+	known = append(known, vendorDirs(home)...)
 	// nvm's Node a terminal gets: its default, or with none usable the
 	// highest installed; none when the default is the system's Node
 	if nvm := nvmDir(home); nvm != "" {
@@ -199,7 +200,10 @@ func userDirs(everyNode bool) []string {
 	if everyNode {
 		known = append(known, filepath.Join(home, ".local/share/pnpm"), npmPrefix(home))
 		known = append(known, nodeBins(filepath.Join(home, ".local/share/mise/installs/node"))...)
-		fnm := []string{filepath.Join(home, ".local/share/fnm"), filepath.Join(home, "Library/Application Support/fnm")}
+		// ~/.fnm is where fnm kept its versions before it moved to the
+		// XDG folder, and where an older install still has them
+		// (UnixNodeBins reads it too)
+		fnm := []string{filepath.Join(home, ".local/share/fnm"), filepath.Join(home, "Library/Application Support/fnm"), filepath.Join(home, ".fnm")}
 		if d := os.Getenv("FNM_DIR"); filepath.IsAbs(d) {
 			fnm = append([]string{d}, fnm...)
 		}
@@ -208,6 +212,7 @@ func userDirs(everyNode bool) []string {
 		}
 	}
 	known = append(known, SystemDirs("/opt/homebrew/bin", "/usr/local/bin")...)
+	known = append(known, packagerDirs()...)
 	var have []string
 	for _, d := range known {
 		if st, err := os.Stat(d); d != "" && err == nil && st.IsDir() {

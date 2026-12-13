@@ -49,6 +49,7 @@ func UserBinDirs() []string {
 	for _, r := range fnmWinRoots(home, appdir.Getenv("APPDATA"), os.Getenv("FNM_DIR")) {
 		known = append(known, fnmWinBins(r)...)
 	}
+	known = append(known, winVendorDirs(home)...)
 	// a custom npm prefix (npm config set prefix D:\npm-global): on
 	// Windows npm's shims are in the prefix itself, with no bin folder
 	known = append(known, npmWinPrefixes(home)...)

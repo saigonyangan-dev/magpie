@@ -904,6 +904,11 @@ func (a *Agent) cliBin() (string, cliSpec) {
 		if bin := filepath.Join(home, filepath.FromSlash(exe(spec.at))); isFile(bin) {
 			return bin, spec
 		}
+		// Grok Build where its installer was told another folder, or from
+		// npm (grok_bin.go)
+		if bin := grokOtherBin(a.ID); bin != "" {
+			return bin, spec
+		}
 		return "", spec
 	}
 	bin := binAt(a.Bin)

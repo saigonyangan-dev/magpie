@@ -255,6 +255,9 @@ func openDesktopBuild(ctx context.Context, app desktopApp) error {
 		if dir, _ := app.registered(); dir != "" {
 			return winLaunch(winProc{image: filepath.Join(dir, filepath.Base(app.win))})
 		}
+		if exe := app.squirrelExe(); exe != "" {
+			return winLaunch(winProc{image: exe})
+		}
 		if app.win != "" {
 			for _, dir := range appFolders() {
 				exe := filepath.Join(dir, app.win)

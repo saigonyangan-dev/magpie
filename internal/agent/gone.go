@@ -105,6 +105,10 @@ func (a *Agent) cliHeld() (held, known bool) {
 	// leftover hid dsh's settings from v0.1.1239 (#2300, yangkai2; #2304,
 	// wlj521: 未找到 CLI, no model to pick).
 	_, hasApp := desktopApps[a.ID]
+	// an app found wherever it is installed (its registered folder, its
+	// MSIX, its Squirrel folder) was asked above (HasApp): not there, it
+	// holds nothing
+	hasApp = hasApp && !appFoundWherever[a.ID]
 	if goneOS == "windows" && (cliShared[a.ID] || hasApp) {
 		return false, false
 	}

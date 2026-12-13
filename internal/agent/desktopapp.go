@@ -48,6 +48,12 @@ type desktopApp struct {
 	linux    string
 	onLinux  *linuxApp
 	more     []desktopApp
+	// squirrel is the launcher a Squirrel.Windows installer puts under
+	// %LOCALAPPDATA% (Factory\factory-desktop.exe), and uninstall the
+	// DisplayName its entry in Windows' list of installed programs has,
+	// whose folder holds that launcher too (desktopapp_squirrel.go).
+	squirrel  string
+	uninstall string
 }
 
 var desktopApps = map[string]desktopApp{
@@ -58,6 +64,12 @@ var desktopApps = map[string]desktopApp{
 	// the WSL distro magpie-desktop). Its app-server reads ~/.codex, as the
 	// CLI does (pota on Discord: no account switch for it on Linux).
 	"codex": {id: "com.openai.codex", names: []string{"ChatGPT.app", "Codex.app"}, store: "OpenAI.Codex", publisher: "2p2nqsd0c76g0", linux: "/usr/lib/chatgpt"},
+	// The desktop apps of three CLI cards that share the CLI's config
+	// (relayhome's Shared): with the app alone the card read 未安装, as
+	// OpenCode's did (the launcher looked for the command only).
+	"kimi":   kimiDesktop,
+	"hermes": hermesDesktop,
+	"droid":  factoryDesktop,
 	// Claude Desktop from the Microsoft Store / MSIX setup (Claude_pzs8sxrjxfjjc,
 	// and the older Store family AnthropicPBC.Claude_fnn82j28hfe8t). The
 	// package has no exe under %LOCALAPPDATA%\Programs. HasApp reads the
@@ -713,6 +725,9 @@ func (app desktopApp) version() string {
 	if dir, v := app.registered(); dir != "" {
 		return v
 	}
+	if v := app.squirrelVersion(); v != "" {
+		return v
+	}
 	return app.linuxVersion()
 }
 
@@ -833,7 +848,7 @@ func (a *Agent) HasApp() bool {
 
 // installed reports whether app is installed on this machine (see HasApp).
 func (app desktopApp) installed() bool {
-	if app.version() != "" || app.linuxDir() != "" || app.onLinux.installed() {
+	if app.version() != "" || app.linuxDir() != "" || app.onLinux.installed() || app.squirrelExe() != "" {
 		return true
 	}
 	if app.win == "" {
