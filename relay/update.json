@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.1.27",
-  "tag": "relay-v0.1.27",
-  "date": "2026-12-12",
+  "version": "0.1.28",
+  "tag": "relay-v0.1.28",
+  "date": "2026-12-13",
   "notes": {
-    "en": "Connect shows Loading models while the model list loads; model list failures are shown",
-    "zh": "登录后加载模型时连接按钮显示正在加载；模型列表拉取失败时显示原因"
+    "en": "Fixes the 400 from blank assistant messages; faster rules retry with a mainland mirror; WorkBuddy 200K default context; bundled rules 2026-12-13.1",
+    "zh": "修复空白助手消息导致的 400；规则拉取失败快速重试并新增国内镜像；WorkBuddy 默认上下文 200K；内置规则 2026-12-13.1"
   },
   "assets": {
     "darwin": {
       "name": "RelayLauncher-macos.zip",
-      "size": 93299980,
-      "sha256": "eca1012cf9cd364d99323de2807b2dad31f4af38139fb8aa7d4505f996ac6a8e",
+      "size": 93326358,
+      "sha256": "4e6040272164184c47c1b606a946e66732fcc54c739884f1dda101c6387362ff",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.27/RelayLauncher-macos.zip"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.28/RelayLauncher-macos.zip"
       ]
     },
     "windows": {
       "name": "RelayLauncher-Setup.exe",
-      "size": 52973904,
-      "sha256": "826d6acc3a81f4682d7edea1fb5e8af83cf1e9774fc50100913b50d70c05b337",
+      "size": 52986616,
+      "sha256": "bc705b59c1485a920d258dcd3d743c12cc0fd88737c26c88ad852ccc71a8251e",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.27/RelayLauncher-Setup.exe"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.28/RelayLauncher-Setup.exe"
       ]
     }
   }
