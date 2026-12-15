@@ -10,13 +10,13 @@
 
 [![Windows](https://img.shields.io/badge/Windows-安装包-0078D4?logo=windows&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-Setup.exe)
 [![macOS](https://img.shields.io/badge/macOS-磁盘映像-000000?logo=apple&logoColor=white)](https://github.com/saigonyangan-dev/magpie/releases/latest/download/RelayLauncher-macos.dmg)
-[![v0.1.28](https://img.shields.io/badge/release-v0.1.28--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
+[![v0.1.29](https://img.shields.io/badge/release-v0.1.29--relay-111111)](https://github.com/saigonyangan-dev/magpie/releases/latest)
 
 </div>
 
 ## 下载
 
-当前 Latest 版本是 **v0.1.28-relay**。
+当前 Latest 版本是 **v0.1.29-relay**。
 
 | | 文件 | |
 | --- | --- | --- |
@@ -33,6 +33,7 @@
 
 ### 最近更新
 
+- **0.1.29**：修复 Gemini CLI 0.73 在新项目（未受信任的目录）里读不到启动器写入的 key、反复要求填 GEMINI_API_KEY：接入时关闭 Gemini 的文件夹信任，断开或换回原模型时还原你自己的设置；没有默认推理档位的模型（Kimi Code、Droid、WorkBuddy 等）默认用 high，不再默认最高的 max（更快、更省）；日志里的规则地址改为显示实际请求的仓库地址（之前误显示为不存在的 RelayLauncher 仓库）；识别 OpenCode 桌面版（只装桌面版也算已安装，卡片标明 CLI / 桌面版 / CLI + 桌面版，装了桌面版时「打开」优先开桌面版，接入后会一并重启桌面版与后台服务）；识别 Kimi Code、Hermes Agent、Droid（Factory）的桌面版（没有 CLI 时「打开」直接开桌面版）；识别更多安装路径（Kimi/Grok/Codex/Qwen/Pi 官方安装脚本目录、npm 版 Grok Build、Volta/asdf/mise/pnpm/yarn、MacPorts、Nix、Scoop、WinGet 等）；GPT-6.3 Astra 支持持续档（Persistent：档位列表末尾新增「持续」，经启动器发往中转站时用 Responses 的 reasoning.effort=disabled，不会成为默认档）；内置规则 2026-12-15.1。
 - **0.1.28**：修复对话历史里出现空白助手消息时，转成 Responses 请求报 400（`content` 为 null）；规则拉取失败后 1、2、5、10 分钟内重试，不再等一小时，并新增国内可访问的 jsDelivr 镜像（同样验签），旧镜像或旧缓存不会覆盖更新的规则；拉取结果写进 app.log；WorkBuddy 默认上下文改为 200K（1M 仍可在菜单里选），长对话会正常压缩；内置规则更新到 2026-12-13.1（gpt-6.3-astra 优先走 Chat）。
 - **0.1.27**：登录后正在加载模型列表时，「连接」按钮会变灰并显示「正在加载模型…」，不再像黄色按钮点不动；模型列表拉取失败时会在主界面提示原因和处理办法（重新登录，或检查本机能否访问 X6）。
 - **0.1.26**：修复 0.1.25 设置页打开即报错「kv is not defined」；装在自定义目录的应用也能通过系统登记的安装位置找到并打开（WorkBuddy / WorkBuddy AI、ZCode、Cherry Studio、Claude、Antigravity、dsh、Grok、Pi/OpenCode）；启动器启动时只重新打开桌面应用，退出前已在运行的命令行会话不再被结束，只有启动器关闭期间新开的命令行会重启（尽量回到原工作目录）；Codex 的 Fast 模式在退出重启后保持开启；主界面新增一行提示：接入后模型调不通时，请彻底退出该 Agent 应用再重新打开。
