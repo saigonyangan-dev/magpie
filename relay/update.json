@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.1.28",
-  "tag": "relay-v0.1.28",
-  "date": "2026-12-13",
+  "version": "0.1.29",
+  "tag": "relay-v0.1.29",
+  "date": "2026-12-15",
   "notes": {
-    "en": "Fixes the 400 from blank assistant messages; faster rules retry with a mainland mirror; WorkBuddy 200K default context; bundled rules 2026-12-13.1",
-    "zh": "修复空白助手消息导致的 400；规则拉取失败快速重试并新增国内镜像；WorkBuddy 默认上下文 200K；内置规则 2026-12-13.1"
+    "en": "GPT-6.3 Astra Persistent effort; OpenCode desktop and CLI detected separately; Kimi Code, Hermes and Droid desktop detection; more install folders; Gemini CLI folder-trust fix; default effort high; bundled rules 2026-12-15.1",
+    "zh": "GPT-6.3 Astra 支持持续档；OpenCode 桌面版与 CLI 分开识别；Kimi Code、Hermes、Droid 桌面版识别；更多安装目录；Gemini CLI 目录信任修复；默认档位 high；内置规则 2026-12-15.1"
   },
   "assets": {
     "darwin": {
       "name": "RelayLauncher-macos.zip",
-      "size": 93326358,
-      "sha256": "4e6040272164184c47c1b606a946e66732fcc54c739884f1dda101c6387362ff",
+      "size": 93369117,
+      "sha256": "649652635251275d4c71251062471b665615df5584a1a4566a757804f2afe6a7",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.28/RelayLauncher-macos.zip"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.29/RelayLauncher-macos.zip"
       ]
     },
     "windows": {
       "name": "RelayLauncher-Setup.exe",
-      "size": 52986616,
-      "sha256": "bc705b59c1485a920d258dcd3d743c12cc0fd88737c26c88ad852ccc71a8251e",
+      "size": 53018621,
+      "sha256": "4f7d62c936e93200f37439c0b7731484a5c0d39c1549590f5738bb9cde2f58c5",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.28/RelayLauncher-Setup.exe"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.29/RelayLauncher-Setup.exe"
       ]
     }
   }
