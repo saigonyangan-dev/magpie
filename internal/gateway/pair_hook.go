@@ -49,6 +49,12 @@ var skipPair = func(agent, model string) string { return "" }
 // it from the signed rules.
 var upstreamOrder = func(model string) []provider.Protocol { return nil }
 
+// rulesPersistent reports whether the signed rules give model Codex's
+// Persistent at p, whatever p's cached model list says: a list fetched
+// before the rules named it has no "persistent" among its levels. The
+// relay build fills it (caps.Fact.Persistent).
+var rulesPersistent = func(p provider.Provider, model string) bool { return false }
+
 // skippedPair is the answer for that pair, so nothing is sent upstream.
 func skippedPair(why string) *http.Response {
 	b, _ := json.Marshal(map[string]any{"error": map[string]any{"message": why, "type": "rules"}})

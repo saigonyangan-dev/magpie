@@ -29,10 +29,10 @@ func TestModelUpstreamOrderIsIndependentOfTheAgent(t *testing.T) {
 	if got := s.usable(p, "anthropic/claude-haiku-5-5-discount"); len(got) < 1 || got[0] != provider.Anthropic {
 		t.Fatalf("claude %v", got)
 	}
-	if !preferredElsewhere("google/gemini-4-argon-default", provider.Chat) {
+	if !preferredElsewhere("google/gemini-4-argon-default", provider.Chat, false) {
 		t.Fatal("a chat client was left on chat for a Responses model")
 	}
-	if preferredElsewhere("anthropic/claude-haiku-5-5-discount", provider.Anthropic) {
+	if preferredElsewhere("anthropic/claude-haiku-5-5-discount", provider.Anthropic, false) {
 		t.Fatal("Claude was moved off Messages")
 	}
 }

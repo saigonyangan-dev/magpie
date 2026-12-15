@@ -34,6 +34,12 @@ func init() {
 		}
 		return out
 	}
+	rulesPersistent = func(p provider.Provider, model string) bool {
+		if p.ID != "x6-relay" && p.Preset != "x6-relay" {
+			return false
+		}
+		return caps.Resolve(model, caps.Input{}).Persistent != ""
+	}
 	skipPair = func(agent, model string) string {
 		plan := caps.PlanFor(agent, model, caps.Resolve(model, caps.Input{}))
 		if !plan.Skip {

@@ -7075,7 +7075,10 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 	// the model's own upstream, when the agent spoke a different one:
 	// a chat client is translated onto Responses for a model the relay
 	// only answers there
-	if relay && preferredElsewhere(model, from) {
+	// Codex's persistent goes on the Responses API, the one that can say
+	// it, wherever the model is served there (persistentFirst)
+	persist := asksPersistent(p, model, from, body)
+	if relay && preferredElsewhere(model, from, persist) {
 		relay = false
 	}
 	// a web search offered is done by the provider, or by magpie for it,
@@ -7248,7 +7251,8 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 		msg := p.Name + " has no endpoint configured"
 		return writeError(w, from, 502, msg), msg
 	}
-	if ownAPI && slices.Contains(to, from) && !firstElsewhere(p, model, from) {
+	to = persistentFirst(to, persist)
+	if ownAPI && slices.Contains(to, from) && !firstElsewhere(p, model, from, persist) {
 		to = []provider.Protocol{from}
 	}
 	if id := prevLost(r); id != "" {
@@ -7261,17 +7265,22 @@ func (s *Server) attempt(w http.ResponseWriter, r *http.Request, from provider.P
 // firstElsewhere is whether model is best asked on an API other than
 // from at p, which usable puts first: Responses for an OpenAI model on
 // OpenAI's API, Messages for a Claude model where it is served.
-func firstElsewhere(p provider.Provider, model string, from provider.Protocol) bool {
-	if pref := upstreamOrder(model); len(pref) > 0 && pref[0] != from {
+func firstElsewhere(p provider.Provider, model string, from provider.Protocol, persist bool) bool {
+	if pref := persistentFirst(upstreamOrder(model), persist); len(pref) > 0 && pref[0] != from {
 		return true
+	}
+	if persist && from == provider.Responses {
+		// asked on the one API that says it (persistentFirst)
+		return false
 	}
 	return p.ResponsesFirst(model) && from != provider.Responses || p.MessagesFirst(model) && from != provider.Anthropic
 }
 
 // preferredElsewhere is whether the signed rules ask model on an API
-// other than the one the agent spoke.
-func preferredElsewhere(model string, from provider.Protocol) bool {
-	pref := upstreamOrder(model)
+// other than the one the agent spoke; for a request at Codex's persistent,
+// Responses first where the rules list it (persistentFirst).
+func preferredElsewhere(model string, from provider.Protocol, persist bool) bool {
+	pref := persistentFirst(upstreamOrder(model), persist)
 	return len(pref) > 0 && pref[0] != from
 }
 
@@ -8397,9 +8406,20 @@ func (s *Server) passthrough(w http.ResponseWriter, r *http.Request, p provider.
 	// reasoning off at a level the model turned away before (below), at its
 	// lowest
 	asked := bodyEffort(proto, body)
-	effort := s.fitTaken(p, model, fitFor(p, model, asked))
+	// Codex's persistent, which it sends as the Responses API's
+	// "disabled" (responsesEffort), fitted as one level whatever the word
+	want := asked
+	if strings.EqualFold(strings.TrimSpace(asked), "persistent") || proto == provider.Responses && responsesEffort(asked) == "persistent" {
+		want = "persistent"
+	}
+	effort := s.fitTaken(p, model, fitFor(p, model, want))
 	if offEffort(effort) && s.turnedAway(p, model, effort, proto) {
 		effort = onEffort(p, model)
+	}
+	if effort == "persistent" {
+		// in the API's own word, or the model's strongest where the API
+		// has none (persistentOn)
+		effort = persistentOn(p, model, proto)
 	}
 	if asked != "" && effort != asked {
 		body = withBodyEffort(proto, body, effort)
@@ -10006,6 +10026,12 @@ func (s *Server) forwardTranslated(ctx context.Context, p provider.Provider, to 
 		if offEffort(req.Effort) && s.turnedAway(p, model, req.Effort, to) {
 			r := *req
 			r.Effort, req = onEffort(p, model), &r
+		}
+		if req.Effort == "persistent" && to != provider.Responses {
+			// Codex's persistent, which only the Responses API can say
+			// (buildResponses): the model's strongest elsewhere
+			r := *req
+			r.Effort, req = persistentOn(p, model, to), &r
 		}
 		if e := s.fitTaken(p, model, req.Effort); e != req.Effort {
 			// at a level the vendor said the model takes (effortClamp)

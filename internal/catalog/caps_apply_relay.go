@@ -21,7 +21,9 @@ func applyCaps(m *Model) {
 		Probe:         caps.LoadProbe(m.ID),
 	})
 	if len(f.Efforts) > 0 {
-		m.Efforts = f.Efforts
+		// with Codex's Persistent after them where the model has it
+		// (caps.Fact.Levels); the default stays one of the model's own
+		m.Efforts = f.Levels()
 		m.EffortsKnown = true
 		m.Reasoning = true
 	}

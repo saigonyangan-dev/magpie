@@ -170,7 +170,19 @@ func Rewrite(agent, model, proto string, body []byte, fact Fact) []byte {
 	if dec.Decode(&m) != nil {
 		return body
 	}
-	if asked := effortOf(proto, m); asked != "" && len(efforts) > 0 {
+	if asked := effortOf(proto, m); asked != "" && len(efforts) > 0 && IsPersistent(proto, asked) {
+		// Codex's Persistent: the model's own word for it on Responses
+		// ("disabled"), else its strongest level, where the API can't say
+		// it, the model has none, or a pair override set its levels
+		// (persistent.go)
+		next := Nearest("max", efforts)
+		if proto == "responses" && fact.Persistent != "" && !(has && len(ov.Efforts) > 0) {
+			next = fact.Persistent
+		}
+		if next != "" && next != asked {
+			setEffort(proto, m, next)
+		}
+	} else if asked != "" && len(efforts) > 0 {
 		if next := Nearest(asked, efforts); next != "" && !strings.EqualFold(next, asked) {
 			setEffort(proto, m, next)
 		}

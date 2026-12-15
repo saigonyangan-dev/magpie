@@ -38,6 +38,10 @@ type Fact struct {
 	Upstream      []string   `json:"upstream_protocol,omitempty"`
 	Sources       []string   `json:"sources,omitempty"`
 	Conflicts     []Conflict `json:"conflicts,omitempty"`
+	// Persistent is the word the Responses API is sent for Codex's
+	// Persistent level (持续) on this model, "disabled" for GPT-6.3
+	// Astra; "" when the model has no such level. See persistent.go.
+	Persistent string `json:"persistent,omitempty"`
 }
 
 // Conflict is one field where two sources disagree.
@@ -76,7 +80,13 @@ type rule struct {
 	// first. A later matching rule replaces an earlier list. A live
 	// probe replaces the rules.
 	Upstream []string `json:"upstream_protocol,omitempty"`
-	re       *regexp.Regexp
+	// PersistentEffort names the Responses API's word for Codex's
+	// Persistent level on the model ("disabled"), or "off" for none.
+	// Optional: a launcher before v0.1.29 reads no such field and
+	// ignores it. A later matching rule replaces an earlier one; with no
+	// rule naming it, the built-in family rule decides (persistent.go).
+	PersistentEffort string `json:"persistentEffort,omitempty"`
+	re               *regexp.Regexp
 }
 
 var loadOnce sync.Once
@@ -252,7 +262,9 @@ func Resolve(id string, in Input) Fact {
 		p := in.Probe
 		take("probe", p.Efforts, p.DefaultEffort, p.Thinking, p.Context, p.MaxOutput, p.Vision, p.Tools, p.VisionSet, p.ToolsSet, p.EffortField, p.OutputField)
 	}
+	out.Efforts = stripPersistent(out.Efforts)
 	out.Upstream = upstreamOf(name)
+	out.Persistent = persistentOf(name, out.Efforts)
 	if in.Probe != nil && len(in.Probe.Upstream) > 0 {
 		out.Upstream = append([]string(nil), in.Probe.Upstream...)
 	}
@@ -321,8 +333,9 @@ func LoadProbe(id string) *Fact {
 }
 
 // fallbackEffort is the default for a model whose sources name none: high
-// where the model has it, else its top level. x6's /v1/models lists
-// reasoning_efforts with no default, and the top one (max) written as
+// where the model has it, else its top level. Persistent is never in
+// efforts (Fact.Levels adds it after), so it is never the default. x6's
+// /v1/models lists reasoning_efforts with no default, and the top one (max) written as
 // Kimi Code's, Droid's and WorkBuddy's default_effort ran every turn of
 // GPT and Claude at their slowest, dearest level (deep test 2026-12-13).
 func fallbackEffort(efforts []string) string {

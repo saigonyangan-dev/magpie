@@ -972,6 +972,10 @@ func sentEffort(proto provider.Protocol, body []byte, p provider.Provider, model
 	if e == "" {
 		return ""
 	}
+	if proto == provider.Responses && responsesEffort(e) == "persistent" {
+		// Codex's persistent by the API's word for it, as the log shows it
+		e = "persistent"
+	}
 	return fitFor(p, model, e)
 }
 
@@ -992,11 +996,59 @@ func sentEffortIf(p provider.Provider, model string, proto provider.Protocol, bo
 // A model whose levels just aren't known is asked as the agent asked.
 func fitFor(p provider.Provider, model, want string) string {
 	levels := p.Efforts(model)
+	if want == "persistent" && hasPersistent(p, model) {
+		// GPT-6.3 Astra where its list or the signed rules have it
+		// (caps.Fact.Levels), asked as the agent asked (persistentOn)
+		return want
+	}
 	e := fitEffort(want, levels)
 	if len(levels) == 0 && slices.Index(effortRank, e) > slices.Index(effortRank, "high") && p.Levelless(model) {
 		return "high"
 	}
 	return e
+}
+
+// persistentOn is the effort a request fitted to persistent goes to model
+// at, at p, on proto: the Responses API's "disabled", and on an API that
+// has no way to say it (Chat Completions, Anthropic's Messages, Gemini's),
+// the model's strongest level, max or the nearest below (fitFor).
+func persistentOn(p provider.Provider, model string, proto provider.Protocol) string {
+	if proto == provider.Responses {
+		return "disabled"
+	}
+	return fitFor(p, model, "max")
+}
+
+// asksPersistent reports whether a request asks for Codex's persistent and
+// model has it at p: "persistent" on any API, or a Responses request's
+// "disabled" (responsesEffort). Such a request is asked on the Responses
+// API where the model is served there, the one API that can say it
+// (persistentFirst).
+func asksPersistent(p provider.Provider, model string, proto provider.Protocol, body []byte) bool {
+	e := strings.ToLower(strings.TrimSpace(bodyEffort(proto, body)))
+	if e != "persistent" && !(proto == provider.Responses && e == "disabled") {
+		return false
+	}
+	return hasPersistent(p, model)
+}
+
+// hasPersistent reports whether model has Codex's persistent at p: its
+// levels list it, or the signed rules give it (rulesPersistent) to a
+// model whose levels are known.
+func hasPersistent(p provider.Provider, model string) bool {
+	levels := p.Efforts(model)
+	return slices.Contains(levels, "persistent") || len(levels) > 0 && rulesPersistent(p, model)
+}
+
+// persistentFirst is protos with Responses first when persist: the API a
+// persistent request is asked on wherever the model is served there.
+func persistentFirst(protos []provider.Protocol, persist bool) []provider.Protocol {
+	if !persist || len(protos) < 2 || protos[0] == provider.Responses || !slices.Contains(protos, provider.Responses) {
+		return protos
+	}
+	out := slices.Clone(protos)
+	sort.SliceStable(out, func(i, j int) bool { return out[i] == provider.Responses && out[j] != provider.Responses })
+	return out
 }
 
 // fitLevel is the level of the model's own nearest the one picked for it

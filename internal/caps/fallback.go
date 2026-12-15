@@ -1,6 +1,9 @@
 package caps
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Nearest is the closest effort in supported to asked, or "" when asked
 // should be omitted. "closest" walks the usual order and prefers the
@@ -9,6 +12,11 @@ func Nearest(asked string, supported []string) string {
 	asked = strings.ToLower(strings.TrimSpace(asked))
 	if asked == "" || len(supported) == 0 {
 		return ""
+	}
+	// Codex's Persistent where the list has no such level is sent as the
+	// strongest it has, as the gateway sends it (fitEffort)
+	if asked == PersistentLevel && !slices.ContainsFunc(supported, func(s string) bool { return strings.EqualFold(s, asked) }) {
+		asked = "max"
 	}
 	for _, s := range supported {
 		if strings.EqualFold(s, asked) {
