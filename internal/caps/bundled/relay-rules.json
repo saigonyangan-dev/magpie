@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "2026-12-15.1",
+  "revision": "2026-12-15.2",
   "rules": [
     {
       "match": "^(?:.*)(?:-discount)?$",
@@ -346,17 +346,24 @@
       "zcodeMatch": ".*gpt-5\\.3-codex.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": null,
       "efforts": [
+        "none",
         "low",
         "medium",
         "high",
         "xhigh"
       ],
       "context": 400000,
-      "vision": true
+      "vision": true,
+      "maxOutput": 128000,
+      "tools": true,
+      "note": "2026-12-15: x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: none, low, medium, high, xhigh (ZCode had low..xhigh)."
     },
     {
       "match": "^(?:gpt-6-astra)(?:-discount)?$",
@@ -385,11 +392,14 @@
       "note": "Efforts: Responses rejected an invalid word with the same list as gpt-6.1-sol. Max output 128000 from x6 and models.dev. A 16x16 PNG gave wrong colours; a 256x256 red PNG answered red on Responses. Tools: get_weather called on x6 2026-12-12 17:30."
     },
     {
-      "match": "^(?:gpt-5\\.4)(?:-discount)?$",
+      "match": "^(?:gpt-5\\.4(?:-2026-03-05)?)(?:-discount)?$",
       "zcodeMatch": ".*gpt-5\\.4.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": null,
       "efforts": [
@@ -400,7 +410,10 @@
         "xhigh"
       ],
       "context": 1050000,
-      "vision": true
+      "vision": true,
+      "maxOutput": 128000,
+      "tools": true,
+      "note": "2026-12-15: x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Upstream efforts none, low, medium, high, xhigh (same as ZCode). Dated id gpt-5.4-2026-03-05 added to the match (answered on chat and responses)."
     },
     {
       "match": "^(?:gpt-5\\.4-pro)(?:-discount)?$",
@@ -423,7 +436,10 @@
       "zcodeMatch": ".*gpt-5\\.4-mini.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": null,
       "efforts": [
@@ -434,14 +450,20 @@
         "xhigh"
       ],
       "context": 400000,
-      "vision": true
+      "vision": true,
+      "maxOutput": 128000,
+      "tools": true,
+      "note": "2026-12-15: x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Upstream efforts none, low, medium, high, xhigh (same as ZCode)."
     },
     {
       "match": "^(?:gpt-5\\.4-nano)(?:-discount)?$",
       "zcodeMatch": ".*gpt-5\\.4-nano.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": null,
       "efforts": [
@@ -452,7 +474,10 @@
         "xhigh"
       ],
       "context": 400000,
-      "vision": true
+      "vision": true,
+      "maxOutput": 128000,
+      "tools": true,
+      "note": "2026-12-15: x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Upstream efforts none, low, medium, high, xhigh (same as ZCode)."
     },
     {
       "match": "^(?:claude-(?:fable|opus|sonnet)-5)(?:-discount)?$",
@@ -472,16 +497,22 @@
       "vision": true
     },
     {
-      "match": "^(?:claude-haiku-4[.-]5)(?:-discount)?$",
+      "match": "^(?:claude-haiku-4[.-]5(?:-20251001)?)(?:-discount)?$",
       "zcodeMatch": ".*claude-haiku-4[.-]5.*",
       "layer": "modelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:docs.anthropic.com/en/docs/about-claude/models"
       ],
       "api": null,
       "context": 200000,
       "maxOutput": 64000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "2026-12-15 (new on x6): messages answered twice, chat and responses once; image answered red on messages and chat; get_weather called. Effort is refused upstream ('This model does not support the effort parameter'), so no efforts. Dated id -20251001 added to the match."
     },
     {
       "match": "^(?:claude-(?:fable|mythos)-5[.-]1)(?:-discount)?$",
@@ -1478,7 +1509,10 @@
       "zcodeMatch": "gpt-5\\.6-luna",
       "layer": "providerSiteRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": "openai-responses",
       "efforts": [
@@ -1491,7 +1525,9 @@
       ],
       "context": 1050000,
       "maxOutput": 128000,
-      "vision": true
+      "vision": true,
+      "tools": true,
+      "note": "2026-12-15 (new on x6): x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts max and minimal both accepted."
     },
     {
       "match": "^(?:grok-4\\.6)(?:-discount)?$",
@@ -1718,7 +1754,10 @@
       "zcodeMatch": "gpt-6-luna",
       "layer": "templateModelRules",
       "sources": [
-        "zcode:config/provider/zcode-builtin.json"
+        "zcode:config/provider/zcode-builtin.json",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json"
       ],
       "api": null,
       "efforts": [
@@ -1730,7 +1769,10 @@
         "max"
       ],
       "context": 1050000,
-      "vision": true
+      "vision": true,
+      "maxOutput": 128000,
+      "tools": true,
+      "note": "2026-12-15 (new on x6 since 12-12): x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Upstream efforts none, low, medium, high, xhigh, max ('minimal' refused)."
     },
     {
       "match": "^(?:grok-4.7)(?:-discount)?$",
@@ -2765,11 +2807,14 @@
       "match": "^(?:glm-5\\.4)(?:-discount)?$",
       "layer": "modelRules",
       "sources": [
-        "probe:x6-2026-12-12d"
+        "probe:x6-2026-12-12d",
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models"
       ],
       "api": null,
-      "note": "Tools: get_weather called on x6 2026-12-12 17:30.",
-      "tools": true
+      "note": "Tools: get_weather called on x6 2026-12-12 17:30. 2026-12-15: image (256x256 red PNG) answered red on chat, responses and messages; x6 /v1/models lists image. Vision set here as a measured value (it was already on through the GLM docs row).",
+      "tools": true,
+      "vision": true
     },
     {
       "match": "^(?:claude-fable-5-1)(?:-discount)?$",
@@ -2848,6 +2893,247 @@
       "maxOutput": 128000
     },
     {
+      "match": "^(?:gpt-4o(?:-2024-08-06|-2024-11-20)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 128000,
+      "maxOutput": 16384,
+      "vision": true,
+      "tools": true,
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Reasoning effort is refused upstream (400 'Unsupported parameter') on chat and responses, so no efforts are listed. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable. gpt-4o-2024-11-20 returned 429 'all upstream keys rate limited' on every call 2026-12-15, so only the base id and -2024-08-06 were measured."
+    },
+    {
+      "match": "^(?:gpt-4o-mini(?:-2024-07-18)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 128000,
+      "maxOutput": 16384,
+      "vision": true,
+      "tools": true,
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Reasoning effort is refused upstream (400 'Unsupported parameter') on chat and responses, so no efforts are listed. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable. gpt-4o-mini-2024-07-18 returned 429 'all upstream keys rate limited' on every call 2026-12-15; values follow gpt-4o-mini."
+    },
+    {
+      "match": "^(?:gpt-4\\.1(?:-mini|-nano)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 1047576,
+      "maxOutput": 32768,
+      "vision": true,
+      "tools": true,
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Reasoning effort is refused upstream (400 'Unsupported parameter') on chat and responses, so no efforts are listed. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:o3-mini(?:-2025-01-31)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 100000,
+      "vision": false,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "note": "Added 2026-12-15 (new on x6). Text, tools and efforts measured; image refused upstream on chat and responses ('does not support image inputs'), so vision is off. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: low, medium, high. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable. The dated id answered once then returned 429 'all upstream keys rate limited'."
+    },
+    {
+      "match": "^(?:gpt-5(?:-2025-08-07|-mini|-nano)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 400000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: minimal, low, medium, high; minimal is left out because x6 turned 'minimal' into 'none' for gpt-5-mini (400). Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:gpt-5\\.1(?:-2025-11-13)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 400000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: none, low, medium, high. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:gpt-5\\.1-codex-max)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 400000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: low, medium, high, xhigh. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:gpt-5\\.2)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 400000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: none, low, medium, high, xhigh. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:gpt-5\\.2-codex)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 400000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: low, medium, high, xhigh. Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:gpt-5\\.5)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:platform.openai.com/docs/models"
+      ],
+      "api": null,
+      "context": 1050000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "note": "Added 2026-12-15 (new on x6). x6 2026-12-15: chat and responses each answered twice, messages once; image (256x256 red PNG) answered red on chat and responses; get_weather called on chat and responses. Efforts are the list the upstream returned when asked for an unsupported word (x6's own check accepts none..max for every model). Upstream: none, low, medium, high, xhigh (x6 /v1/models also lists max; the upstream refuses it). Context and max output from OpenAI's model docs and x6 /v1/models (agree); the gateway clamps max_tokens itself, so the cap is not measurable."
+    },
+    {
+      "match": "^(?:claude-opus-4-5(?:-20251101)?)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:docs.anthropic.com/en/docs/about-claude/models"
+      ],
+      "api": null,
+      "context": 200000,
+      "maxOutput": 64000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "note": "Added 2026-12-15 (new on x6). messages answered twice, chat and responses once; image answered red on messages and chat; get_weather called. Efforts low, medium, high from models.dev and Anthropic docs (x6 also returned 200 for xhigh and max, not taken). Context and max output from models.dev and x6 /v1/models (agree)."
+    },
+    {
+      "match": "^(?:claude-sonnet-4-6)(?:-discount|-default)?$",
+      "layer": "modelRules",
+      "sources": [
+        "probe:x6-2026-12-15b",
+        "x6:/v1/models",
+        "models.dev:api.json",
+        "docs:docs.anthropic.com/en/docs/about-claude/models"
+      ],
+      "api": null,
+      "context": 1000000,
+      "maxOutput": 128000,
+      "vision": true,
+      "tools": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "note": "Added 2026-12-15 (new on x6). messages answered twice, chat and responses once; image answered red on messages and chat; get_weather called; effort low, xhigh, max returned 200. Efforts low, medium, high, max from models.dev and x6 /v1/models (agree). Context and max output from models.dev and x6 (agree)."
+    },
+    {
       "match": "^claude\\-fable\\-5\\-1(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
@@ -2893,15 +3179,17 @@
       "note": "Messages answered streaming text, tools, and an image. It is first."
     },
     {
-      "match": "^claude\\-opus\\-4\\-5(?:-discount|-default)?$",
+      "match": "^claude\\-opus\\-4\\-5(?:-20251101)?(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-04"
+        "probe:upstream-2026-12-04",
+        "probe:x6-2026-12-15b"
       ],
       "upstream_protocol": [
         "anthropic",
         "responses"
-      ]
+      ],
+      "note": "2026-12-15: messages, chat and responses all answered on x6 (base and -20251101)."
     },
     {
       "match": "^claude\\-opus\\-4\\-6(?:-discount|-default)?$",
@@ -3089,23 +3377,27 @@
       "match": "^gpt\\-5\\.6\\-sol(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-05"
+        "probe:upstream-2026-12-05",
+        "probe:x6-2026-12-15b"
       ],
       "upstream_protocol": [
         "responses",
         "chat"
-      ]
+      ],
+      "note": "2026-12-15: chat and responses both answered twice on -default and -discount (both report gpt-5.6-sol; image and tools fine). Kept Responses first: the 2026-12-05 probe found Responses the one that named an image colour, and launcher tests up to v0.1.29 (TestResponsesToolRefusalMovesGPTToMessages) pin Responses first for the 5.6/6 Sol, Terra and Astra ids; change together with that test."
     },
     {
       "match": "^gpt\\-5\\.6\\-terra(?:-discount|-default)?$",
       "layer": "probe",
       "sources": [
-        "probe:upstream-2026-12-05"
+        "probe:upstream-2026-12-05",
+        "probe:x6-2026-12-15b"
       ],
       "upstream_protocol": [
         "responses",
         "chat"
-      ]
+      ],
+      "note": "2026-12-15: kept Responses first. The -discount chat route still reports deepseek-v4.1-flash (wrong model, x6 routing, seen since 12-12) while its responses route reports gpt-5.6-terra; the -default id is fine on both. Rules match both ids, so Responses stays first until x6 fixes the chat route."
     },
     {
       "match": "^gpt\\-6\\-astra(?:-discount|-default)?$",
@@ -3412,6 +3704,90 @@
         "anthropic"
       ],
       "note": "Probed 2026-12-12: responses, chat and messages all answer and report gpt-6.3-astra. 2026-12-13 (Chatwoot #814): WorkBuddy through the launcher had every chat call succeed 22:04-23:00 CST on 12-12, then intermittent upstream failures after the switch to responses (served by a different x6 channel without fallback). Chat is first until the responses channel is stable; responses and messages stay as fallbacks."
+    },
+    {
+      "match": "^(?:gpt-4o(?:-mini)?|gpt-4\\.1(?:-mini|-nano)?|o3-mini)(?:-\\d{4}-\\d{2}-\\d{2})?(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ],
+      "note": "GPT before 6 on x6, 2026-12-15: chat and responses both answered on every call (text, image, tools, effort); responses on these -default channels echoes the requested id and reports no reasoning-token detail, which suggests x6 serves them over chat and converts Responses. Chat first for consistency with gpt-6.3-astra (Chatwoot #814), Responses as fallback."
+    },
+    {
+      "match": "^gpt-5(?:-\\d{4}-\\d{2}-\\d{2}|-mini|-nano)?(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ],
+      "note": "GPT before 6 on x6, 2026-12-15: chat and responses both answered on every call (text, image, tools, effort); responses on these -default channels echoes the requested id and reports no reasoning-token detail, which suggests x6 serves them over chat and converts Responses. Chat first for consistency with gpt-6.3-astra (Chatwoot #814), Responses as fallback."
+    },
+    {
+      "match": "^gpt-5\\.[1-5](?:-codex(?:-max)?|-mini|-nano)?(?:-\\d{4}-\\d{2}-\\d{2})?(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ],
+      "note": "GPT before 6 on x6, 2026-12-15: chat and responses both answered on every call (text, image, tools, effort); responses on these -default channels echoes the requested id and reports no reasoning-token detail, which suggests x6 serves them over chat and converts Responses. Chat first for consistency with gpt-6.3-astra (Chatwoot #814), Responses as fallback."
+    },
+    {
+      "match": "^gpt-5\\.6-luna(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "chat",
+        "responses"
+      ],
+      "note": "GPT before 6 on x6, 2026-12-15: chat and responses both answered on every call (text, image, tools, effort); responses on these -default channels echoes the requested id and reports no reasoning-token detail, which suggests x6 serves them over chat and converts Responses. Chat first for consistency with gpt-6.3-astra (Chatwoot #814), Responses as fallback."
+    },
+    {
+      "match": "^gpt-6-luna(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "responses",
+        "chat"
+      ],
+      "note": "2026-12-15 (new on x6): responses and chat both answered and report gpt-6-luna (native Responses, like the other GPT-6 rows); responses first as for gpt-6-sol / gpt-6.1 / gpt-6.2."
+    },
+    {
+      "match": "^claude-haiku-4[.-]5(?:-20251001)?(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ],
+      "note": "2026-12-15 (new on x6): messages, chat and responses all answered; messages first (native), chat second as for the other Claude rows."
+    },
+    {
+      "match": "^claude-sonnet-4-6(?:-discount|-default)?$",
+      "layer": "probe",
+      "sources": [
+        "probe:x6-2026-12-15b"
+      ],
+      "upstream_protocol": [
+        "anthropic",
+        "chat"
+      ],
+      "note": "2026-12-15 (new on x6): messages, chat and responses all answered; messages first (native), chat second."
     }
   ],
   "agents": [
