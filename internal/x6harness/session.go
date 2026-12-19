@@ -3,6 +3,7 @@ package x6harness
 import (
 	"context"
 	"errors"
+	"log"
 	"os"
 	"sync"
 	"time"
@@ -23,6 +24,21 @@ type Status struct {
 	Busy       bool   `json:"busy"`
 	NeedsLogin bool   `json:"needsLogin,omitempty"`
 	Error      string `json:"error,omitempty"`
+	// Waiting is a login whose browser page is out and whose callback has
+	// not come yet; LoginURL is that page, for 重新打开 and 复制链接.
+	Waiting  bool   `json:"waiting,omitempty"`
+	LoginURL string `json:"loginURL,omitempty"`
+}
+
+// ErrLoginCancelled is what a Login stopped by CancelLogin returns.
+var ErrLoginCancelled = errors.New("the X6 login was cancelled")
+
+// waitingLogin is the login whose browser page is out.
+type waitingLogin struct {
+	url       string
+	cancel    context.CancelFunc
+	cancelled bool          // under App.mu: CancelLogin, not the request, ended it
+	done      chan struct{} // closed once its Login has returned and busy is settled
 }
 
 // App is the install's harness session.
@@ -44,6 +60,8 @@ type App struct {
 	// a newer login stops instead of writing after them.
 	gen    uint64
 	models int
+	// wait is the login waiting for its browser callback, nil otherwise.
+	wait *waitingLogin
 }
 
 func (a *App) dir() string {
@@ -66,6 +84,11 @@ func (a *App) Status() Status {
 	defer a.mu.Unlock()
 	s, err := Load(a.dir())
 	st := Status{Line: s.Line, DeviceID: s.DeviceID, Busy: a.busy, NeedsLogin: a.needs, Error: a.err}
+	if a.wait != nil {
+		// a login under way, cancellable; its page once it is made
+		st.Waiting = true
+		st.LoginURL = a.wait.url
+	}
 	if err != nil {
 		st.Error = err.Error()
 		return st
@@ -94,34 +117,70 @@ func (a *App) Status() Status {
 }
 
 // Login runs the browser authorization on lineID (cn, global, or auto)
-// and saves the device key. open receives the authorize URL.
+// and saves the device key. open receives the authorize URL. A Login
+// while another waits for its browser opens that one's page again and
+// answers at once: the first Login still finishes it.
 func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open func(string) error) (Status, error) {
 	a.mu.Lock()
 	if a.busy {
+		w := a.wait
+		url := ""
+		if w != nil {
+			url = w.url
+		}
 		a.mu.Unlock()
-		return Status{}, errors.New("a login is already waiting")
+		if w == nil {
+			return Status{}, errors.New("a login is already waiting")
+		}
+		if url == "" {
+			return a.Status(), nil // its page is not made yet; it opens itself
+		}
+		if err := open(url); err != nil {
+			return a.Status(), err
+		}
+		return a.Status(), nil
 	}
 	a.busy = true
 	a.err = ""
 	a.gen++
 	gen := a.gen
 	a.models = 0
+	// cancellable from here until the browser's callback is in (CancelLogin);
+	// the page it opens is set once Begin has made it
+	wctx, wcancel := context.WithCancel(ctx)
+	defer wcancel()
+	wait := &waitingLogin{cancel: wcancel, done: make(chan struct{})}
+	a.wait = wait
 	a.mu.Unlock()
 	// busy stays true until settle is done, so a second login waits for the
 	// model list too; a login that fails here clears it as it returns.
+	// A CancelLogin waits for done, which closes after busy is cleared.
 	handed := false
 	defer func() {
-		if handed {
-			return
-		}
 		a.mu.Lock()
-		a.busy = false
+		if a.wait == wait {
+			a.wait = nil
+		}
+		if !handed {
+			a.busy = false
+		}
 		a.mu.Unlock()
+		close(wait.done)
 	}()
+	// a step that fails after CancelLogin says it was cancelled
+	stopped := func(err error) error {
+		a.mu.Lock()
+		c := wait.cancelled
+		a.mu.Unlock()
+		if c {
+			return ErrLoginCancelled
+		}
+		return err
+	}
 
-	line, err := a.pick(ctx, lineID)
+	line, err := a.pick(wctx, lineID)
 	if err != nil {
-		return Status{}, err
+		return Status{}, stopped(err)
 	}
 	s, err := Load(a.dir())
 	if err != nil {
@@ -147,11 +206,29 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 		return Status{}, err
 	}
 	defer pending.Listen.Close()
-	if err := open(raw); err != nil {
-		return Status{}, err
+	a.mu.Lock()
+	wait.url = raw
+	cancelled := wait.cancelled
+	a.mu.Unlock()
+	if cancelled {
+		return Status{}, ErrLoginCancelled
 	}
-	tokens, err := Finish(ctx, a.client(), pending)
+	// A browser that did not start is not the end of the login: the page
+	// shows the link to open again, copy, or cancel while it waits.
+	if err := open(raw); err != nil {
+		log.Printf("x6 login: opening the browser: %v", err)
+	}
+	tokens, err := Finish(wctx, a.client(), pending)
+	a.mu.Lock()
+	cancelled = wait.cancelled
+	if a.wait == wait {
+		a.wait = nil // no longer waiting for the browser
+	}
+	a.mu.Unlock()
 	if err != nil {
+		if cancelled {
+			return Status{}, ErrLoginCancelled
+		}
 		return Status{}, err
 	}
 	s.RefreshToken = tokens.RefreshToken
@@ -202,6 +279,28 @@ func (a *App) Login(ctx context.Context, lineID, deviceName, locale string, open
 	go a.settle(gen, line, s.APIKey, tokens.AccessToken)
 	st := a.Status()
 	return st, nil
+}
+
+// CancelLogin stops the login waiting for its browser callback: its
+// listener closes and busy is cleared before this returns, so Login can
+// be pressed again at once. False when no login was waiting.
+func (a *App) CancelLogin() bool {
+	a.mu.Lock()
+	w := a.wait
+	if w != nil {
+		w.cancelled = true
+		a.wait = nil
+	}
+	a.mu.Unlock()
+	if w == nil {
+		return false
+	}
+	w.cancel()
+	select {
+	case <-w.done:
+	case <-time.After(5 * time.Second):
+	}
+	return true
 }
 
 // settle loads the model list and the wallet behind an answer already given.
@@ -287,6 +386,8 @@ func (a *App) pick(ctx context.Context, id string) (Line, error) {
 // Logout revokes the harness session and deletes the local key. The
 // device id is kept.
 func (a *App) Logout(ctx context.Context) error {
+	// a login still waiting for its browser ends first
+	a.CancelLogin()
 	// stops a settle still running behind the login: gen moves on, and the
 	// empty key below keeps it from saving its provider again
 	a.mu.Lock()

@@ -31,6 +31,7 @@
       follow: "Follow system", logout: "Log out",
       loginLead: "After you log in, installed apps appear here. One click connects them.",
       loginFail: "Sign-in did not finish.",
+      loginWait: "Waiting for the browser…", notOpen: "Browser didn't open?", reopen: "Open again", copyLink: "Copy link", copied: "Copied", cancel: "Cancel",
       loginWhy: "The browser was closed, or X6 did not return an account. The route you picked is unchanged.",
       rulesNote: "A verified signature applies at once. No reinstall.",
       langNote: "Chinese Windows (zh-*) uses Chinese. Every other language uses English.",
@@ -63,6 +64,7 @@
       follow: "跟随系统", logout: "退出登录",
       loginLead: "登录后，已安装的应用会显示在这里。点一下即可接入。",
       loginFail: "登录没有完成。",
+      loginWait: "正在等待浏览器登录…", notOpen: "浏览器没打开？", reopen: "重新打开", copyLink: "复制链接", copied: "已复制", cancel: "取消",
       loginWhy: "浏览器被关掉了，或 X6 没有返回账户。选中的线路还在。",
       rulesNote: "签名校验通过后立即生效，不用重装。",
       langNote: "系统为中文（zh-*）时显示中文，其他显示英文。",
@@ -95,6 +97,7 @@
       follow: "跟隨系統", logout: "登出",
       loginLead: "登入後，已安裝的應用會顯示在這裡。點一下即可接入。",
       loginFail: "登入沒有完成。",
+      loginWait: "正在等待瀏覽器登入…", notOpen: "瀏覽器沒打開？", reopen: "重新打開", copyLink: "複製連結", copied: "已複製", cancel: "取消",
       loginWhy: "瀏覽器被關掉了，或 X6 沒有返回帳戶。選中的線路還在。",
       rulesNote: "簽名驗證通過後立即生效，不用重裝。",
       langNote: "中文系統（zh-*）顯示中文，其他語言顯示英文。",
@@ -150,6 +153,11 @@
   var page = "home";
   var err = "";
   var signing = false;
+  // the login page's link while a login waits for its browser, and whether
+  // 取消 ended it (its request then fails, and that is no failure to show)
+  var loginURL = "";
+  var cancelled = false;
+  var copied = false;
   var just = "";
   var justId = "";
   var linePick = "cn";
@@ -350,14 +358,18 @@
     var busy = !!s.busy;
     var top = header(logged);
     if (!logged) {
+      // a login out in the browser: this page's own, or one the session
+      // says is waiting (a page reloaded meanwhile)
+      var waiting = signing || !!s.waiting;
+      var url = s.loginURL || loginURL;
       var fail = err ? '<p class="rh-live" role="alert"><b>' + say("loginFail") + '</b> ' + say("loginWhy") + '</p>' : "";
       shell.innerHTML = top + '<div class="rh-body rh-center"><div class="rh-card-login">'
         + '<img class="rh-bigmark" src="icons/x6-app.png" alt="" width="48" height="48">'
         + '<h1>' + say("loginTitle") + '</h1><p>' + say("loginLead") + '</p>' + fail
         + '<div class="rh-field">' + say("line") + '</div><div class="rh-seg" id="rhLine">'
         + seg("cn", say("china")) + seg("global", say("global")) + seg("auto", say("auto"))
-        + '</div><button class="rh-go primary" id="rhLogin" type="button"' + (signing ? " disabled" : "") + '>'
-        + (err ? say("retry") : say("login")) + '</button></div></div>';
+        + '</div><button class="rh-go primary' + (waiting ? " wait" : "") + '" id="rhLogin" type="button"' + (waiting ? " disabled" : "") + '>'
+        + (waiting ? say("loginWait") : (err ? say("retry") : say("login"))) + '</button>' + waitRow(url) + '</div></div>';
       wire();
       glassUp();
       return;
@@ -383,6 +395,15 @@
       + '</div>';
     wire();
     glassUp();
+  }
+
+  // 浏览器没打开？ with 重新打开 · 复制链接 · 取消, under a login that waits
+  function waitRow(url) {
+    if (!(signing || (home.session && home.session.waiting))) return "";
+    return '<div class="rh-waitrow" id="rhWait"><span class="rh-waittext">' + say("notOpen") + '</span><span class="rh-waitbtns">'
+      + '<button class="rh-go quiet" id="rhReopen" type="button">' + say("reopen") + '</button>'
+      + '<button class="rh-go quiet" id="rhCopy" type="button"' + (url ? "" : " disabled") + '>' + (copied ? say("copied") : say("copyLink")) + '</button>'
+      + '<button class="rh-go quiet" id="rhCancel" type="button">' + say("cancel") + '</button></span></div>';
   }
 
   function seg(value, label) {
@@ -485,6 +506,12 @@
     if (back) back.onclick = function () { page = "home"; err = ""; draw(); };
     var login = document.getElementById("rhLogin");
     if (login) login.onclick = function () { startLogin(); };
+    var reopen = document.getElementById("rhReopen");
+    if (reopen) reopen.onclick = function () { reopenLogin(); };
+    var copy = document.getElementById("rhCopy");
+    if (copy) copy.onclick = function () { copyLogin(); };
+    var cancel = document.getElementById("rhCancel");
+    if (cancel) cancel.onclick = function () { cancelLogin(); };
     var relog = document.getElementById("rhRelogin");
     if (relog) relog.onclick = function () { startLogin(); };
     shell.querySelectorAll('#rhLine input').forEach(function (input) {
@@ -531,25 +558,70 @@
   }
 
   function startLogin() {
-    if (signing) return;
+    // one already out in the browser: its page again, not a second login
+    if (signing || (home && home.session && home.session.waiting)) { reopenLogin(); return; }
     signing = true;
+    cancelled = false;
+    copied = false;
+    loginURL = "";
     err = "";
     draw();
     if (window.relayFixture) { signing = false; return; }
     api("x6/login", { line: linePick, locale: document.documentElement.lang || "" }).then(function () {
       signing = false;
+      loginURL = "";
       just = "";
       return refreshHome();
     }).catch(function (e) {
       signing = false;
-      err = (e && e.message) || say("loginFail");
-      draw();
+      loginURL = "";
+      err = cancelled ? "" : ((e && e.message) || say("loginFail"));
+      cancelled = false;
+      refreshHome();
     });
+  }
+
+  // 重新打开: the server opens the waiting login's page again and answers
+  // at once; the login itself is still the first request's
+  function reopenLogin() {
+    if (window.relayFixture) { window.relayOpened = (home.session && home.session.loginURL) || loginURL; return; }
+    api("x6/login", { line: linePick, locale: document.documentElement.lang || "" }).then(function (s) {
+      if (s && s.loginURL) loginURL = s.loginURL;
+    }).catch(function () {});
+  }
+
+  // 复制链接: through the host's clipboard first, as the other pages copy
+  function copyLogin() {
+    var url = (home.session && home.session.loginURL) || loginURL;
+    if (!url) return;
+    var done = function () { copied = true; draw(); setTimeout(function () { copied = false; draw(); }, 1600); };
+    if (window.relayFixture) { window.relayCopied = url; done(); return; }
+    api("copy", { text: url }).then(done).catch(function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () {});
+    });
+  }
+
+  // 取消: the waiting login stops and 登录 can be pressed again
+  function cancelLogin() {
+    cancelled = true;
+    if (window.relayFixture) {
+      signing = false;
+      if (home.session) { home.session.waiting = false; home.session.loginURL = ""; home.session.busy = false; }
+      draw();
+      return;
+    }
+    api("x6/login/cancel", {}).then(function (s) {
+      signing = false;
+      loginURL = "";
+      err = "";
+      if (s && home) home.session = s;
+      draw();
+    }).catch(function () {});
   }
 
   function sessionKey(s) {
     s = s || {};
-    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin, s.busy, s.error].join("\n");
+    return [s.loggedIn, s.line, s.org, s.balance, s.currency, s.points, s.needsLogin, s.busy, s.error, s.waiting, s.loginURL].join("\n");
   }
 
   function refreshHome() {
@@ -567,11 +639,18 @@
   // The wallet poll lands after the first paint. Ask again so the saved
   // balance shows without a click, and a revoked session grows a re-login
   // hint without dropping the amount already on the line.
+  // While a login waits it is asked too: the session carries the page
+  // the browser was given, for 重新打开 and 复制链接.
   function pullSession() {
-    if (window.relayFixture || !home || signing) return;
+    if (window.relayFixture || !home) return;
     api("x6/session").then(function (s) {
       if (!s || sessionKey(s) === sessionKey(home.session)) return;
+      if (s.loginURL) loginURL = s.loginURL;
+      var was = home.session || {};
       home.session = s;
+      // a login another request was waiting on finished (a page reloaded
+      // while it waited): the cards come with the account
+      if (!signing && s.loggedIn && !was.loggedIn) { refreshHome(); return; }
       draw();
     }).catch(function () {});
   }

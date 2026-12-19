@@ -262,6 +262,11 @@ html.relay-on[data-theme="dark"] .rh-row:hover .rh-go.quiet { border-color: rgba
 .rh-card-login .rh-seg { display: flex; }
 .rh-card-login .rh-seg label { flex: 1; justify-content: center; }
 .rh-card-login .rh-go { width: 100%; height: 40px; margin-top: 20px; font-size: 14px; }
+/* A login out in the browser: one small line to open it again, copy it, or stop. */
+.rh-waitrow { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rh-waittext { font-size: 12px; color: var(--faint); }
+.rh-waitbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rh-card-login .rh-waitbtns .rh-go { width: auto; height: 28px; min-width: 0; margin-top: 0; padding: 0 12px; font-size: 12px; }
 
 /* Segmented control, for the route and the language. */
 .rh-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--seg); }
