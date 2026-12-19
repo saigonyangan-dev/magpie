@@ -19,8 +19,18 @@ import (
 	"github.com/yetone/magpie/internal/settings"
 )
 
+// relayModelsOnce starts the model list's keep once for the app.
+var relayModelsOnce sync.Once
+
 func relayHomeRoutes(mux *http.ServeMux, w Windows) {
 	relayUpdateRoutes(mux, w)
+	if w != nil {
+		// signed in: x6's /v1/models now and every 30 minutes, the
+		// connected apps written again when it changes
+		relayModelsOnce.Do(func() {
+			go relayhome.KeepModels(backendCtx, func() bool { return x6.Status().LoggedIn })
+		})
+	}
 	mux.HandleFunc("GET /api/relay/home", func(rw http.ResponseWriter, r *http.Request) {
 		writeJSON(rw, relayhome.Build(Version, x6.Status()))
 	})

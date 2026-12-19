@@ -57,6 +57,10 @@ func Refresh(ctx context.Context) RefreshResult {
 		out.Models = len(ms)
 		out.Saved = false
 		out.Error = ""
+		// 更新 is 刷新 and 重新接入 at once: every connected app's model
+		// list is written from the list just fetched, changed or not (a
+		// file another program held at the last sync is written now)
+		SyncWired()
 	}
 	if n, err := fetchNotice(ctx); err == nil {
 		out.Revision, out.Banner = n.Revision, n.Banner
