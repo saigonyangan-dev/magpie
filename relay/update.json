@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.1.29",
-  "tag": "relay-v0.1.29",
-  "date": "2026-12-15",
+  "version": "0.1.30",
+  "tag": "relay-v0.1.30",
+  "date": "2026-12-19",
   "notes": {
-    "en": "GPT-6.3 Astra Persistent effort; OpenCode desktop and CLI detected separately; Kimi Code, Hermes and Droid desktop detection; more install folders; Gemini CLI folder-trust fix; default effort high; bundled rules 2026-12-15.1",
-    "zh": "GPT-6.3 Astra 支持持续档；OpenCode 桌面版与 CLI 分开识别；Kimi Code、Hermes、Droid 桌面版识别；更多安装目录；Gemini CLI 目录信任修复；默认档位 high；内置规则 2026-12-15.1"
+    "en": "Connected apps get the model list refreshed at start and every 30 minutes; fixes signing in again when no browser appeared: reopen, copy the link or cancel while waiting",
+    "zh": "已接入应用的模型列表启动时与每 30 分钟自动更新；修复退出登录后再登录浏览器不弹出：等待时可重新打开、复制链接或取消"
   },
   "assets": {
     "darwin": {
       "name": "RelayLauncher-macos.zip",
-      "size": 93369117,
-      "sha256": "649652635251275d4c71251062471b665615df5584a1a4566a757804f2afe6a7",
+      "size": 93385021,
+      "sha256": "8ee9a58b05408af6e7a0a023dd887fb865db8add52f4651331e2134346e00baa",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.29/RelayLauncher-macos.zip"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.30/RelayLauncher-macos.zip"
       ]
     },
     "windows": {
       "name": "RelayLauncher-Setup.exe",
-      "size": 53018621,
-      "sha256": "4f7d62c936e93200f37439c0b7731484a5c0d39c1549590f5738bb9cde2f58c5",
+      "size": 53022697,
+      "sha256": "51c709b1b8c43c044d7167d2b69144f422be1f01391fd7513deb0b1bbe4230bf",
       "urls": [
-        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.29/RelayLauncher-Setup.exe"
+        "https://github.com/saigonyangan-dev/magpie/releases/download/relay-v0.1.30/RelayLauncher-Setup.exe"
       ]
     }
   }
